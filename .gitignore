@@ -5,3 +5,7 @@ __pycache__/
 secrets/
 .DS_Store
 data/processed/
+
+# RAG data
+data/raw/*.pdf
+data/chroma_db/
