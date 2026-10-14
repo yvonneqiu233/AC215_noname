@@ -11,3 +11,4 @@ data/raw/*.pdf
 data/chroma_db/
 
 app/runtime/
+backend/runtime/
