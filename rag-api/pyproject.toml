@@ -1,0 +1,11 @@
+
+[project]
+name = "pawguide-rag-api"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "chromadb",
+    "sentence-transformers",
+    "fastapi",
+    "uvicorn",
+]

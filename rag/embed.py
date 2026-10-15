@@ -2,70 +2,54 @@
 import json
 from pathlib import Path
 
-import chromadb
+import numpy as np
 from sentence_transformers import SentenceTransformer
 
-CHUNKS_PATH = Path("/app/data/processed/chunks.json")
-DB_PATH = "/app/data/chroma_db"
+DATA_DIR = Path("/app/data/processed")
+
+CHUNKS_FILE = DATA_DIR / "semantic_chunks.json"
+EMBEDDINGS_FILE = DATA_DIR / "embeddings.npy"
+METADATA_FILE = DATA_DIR / "embedding_metadata.json"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-COLLECTION_NAME = "veterinary_knowledge"
 
 
 def main():
-    chunks = json.loads(CHUNKS_PATH.read_text(encoding="utf-8"))
+    chunks = json.loads(
+        CHUNKS_FILE.read_text(encoding="utf-8")
+    )
 
     if not chunks:
-        raise ValueError("No chunks found. Run ingestion and chunking first.")
+        raise ValueError("No chunks found.")
 
-    print(f"Loaded {len(chunks)} chunks", flush=True)
-
-    # Load the embedding model
     model = SentenceTransformer(MODEL_NAME)
 
     texts = [chunk["text"] for chunk in chunks]
 
-    # Generate embeddings
     embeddings = model.encode(
         texts,
-        batch_size=32,
-        show_progress_bar=True,
         normalize_embeddings=True,
+        show_progress_bar=True,
     )
 
-    print(f"Embedding shape: {embeddings.shape}", flush=True)
+    np.save(EMBEDDINGS_FILE, embeddings)
 
-    # Connect to persistent ChromaDB
-    client = chromadb.PersistentClient(path=DB_PATH)
+    metadata = {
+        "model": MODEL_NAME,
+        "dimension": int(embeddings.shape[1]),
+        "count": len(chunks),
+        "chunks": chunks,
+    }
 
-    # Recreate collection so old chunks do not remain
-    try:
-        client.delete_collection(COLLECTION_NAME)
-    except chromadb.errors.NotFoundError:
-        pass
-
-    collection = client.create_collection(
-        name=COLLECTION_NAME,
-        metadata={"hnsw:space": "cosine"},
+    METADATA_FILE.write_text(
+        json.dumps(metadata, indent=2, ensure_ascii=False),
+        encoding="utf-8",
     )
 
-    # Store vectors, texts, and metadata
-    collection.add(
-        ids=[chunk["chunk_id"] for chunk in chunks],
-        embeddings=embeddings.tolist(),
-        documents=texts,
-        metadatas=[
-            {
-                "source": chunk["source"],
-                "page": chunk["page"],
-                "embedding_model": MODEL_NAME,
-            }
-            for chunk in chunks
-        ],
-    )
-
-    print(f"Stored {collection.count()} chunks in ChromaDB", flush=True)
-    print(f"Database location: {DB_PATH}", flush=True)
+    print(f"Embedded {len(chunks)} chunks")
+    print(f"Embedding dimensions: {embeddings.shape[1]}")
+    print(f"Saved vectors to {EMBEDDINGS_FILE}")
+    print(f"Saved metadata to {METADATA_FILE}")
 
 
 if __name__ == "__main__":

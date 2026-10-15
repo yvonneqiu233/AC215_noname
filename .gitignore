@@ -9,6 +9,8 @@ data/processed/
 # RAG data
 data/raw/*.pdf
 data/chroma_db/
+data/chroma_server/
 
+# Frontend and backend runtime data
 app/runtime/
 backend/runtime/

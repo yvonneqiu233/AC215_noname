@@ -1,52 +1,156 @@
 
 import json
+import re
 from pathlib import Path
 
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
 INPUT = Path("/app/data/processed/documents.json")
-OUTPUT = Path("/app/data/processed/chunks.json")
+OUTPUT = Path("/app/data/processed/semantic_chunks.json")
 
-CHUNK_SIZE = 1000
-OVERLAP = 150
+MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+
+MAX_CHARS = 1200
+MIN_CHARS = 250
+SIMILARITY_THRESHOLD = 0.55
 
 
-def split_text(text):
+def split_sentences(text):
+    """Split text into sentences using punctuation."""
+    return [
+        sentence.strip()
+        for sentence in re.split(r"(?<=[.!?])\s+", text)
+        if sentence.strip()
+    ]
+
+
+def merge_short_chunks(chunks, min_chars=250, max_chars=1200):
+    """Merge short chunks with neighboring chunks when possible."""
+    merged = []
+
+    for chunk in chunks:
+        if not merged:
+            merged.append(chunk)
+            continue
+
+        if len(chunk) < min_chars:
+            combined = merged[-1] + " " + chunk
+
+            if len(combined) <= max_chars:
+                merged[-1] = combined
+            else:
+                merged.append(chunk)
+        else:
+            merged.append(chunk)
+
+    # Merge a short first chunk forward when possible.
+    if len(merged) > 1 and len(merged[0]) < min_chars:
+        combined = merged[0] + " " + merged[1]
+
+        if len(combined) <= max_chars:
+            merged = [combined] + merged[2:]
+
+    return merged
+
+
+def is_noise_chunk(text):
+    """Identify obvious PDF headings or navigation fragments."""
+    cleaned = " ".join(text.split()).strip()
+
+    if not cleaned:
+        return True
+
+    # Standalone page numbers
+    if re.fullmatch(r"\d+", cleaned):
+        return True
+
+    # Very short navigation fragments, e.g. "5 Care"
+    if re.fullmatch(r"\d+\s+[A-Za-z ]+", cleaned) and len(cleaned) < 30:
+        return True
+
+    return False
+
+
+def semantic_chunk(text, model):
+    sentences = split_sentences(text)
+
+    if not sentences:
+        return []
+
+    embeddings = model.encode(
+        sentences,
+        normalize_embeddings=True,
+    )
+
     chunks = []
-    start = 0
+    current_sentences = [sentences[0]]
 
-    while start < len(text):
-        end = min(start + CHUNK_SIZE, len(text))
-        chunk = text[start:end].strip()
+    for i in range(1, len(sentences)):
+        current_text = " ".join(current_sentences)
+        next_sentence = sentences[i]
 
-        if chunk:
-            chunks.append(chunk)
+        similarity = float(
+            np.dot(embeddings[i - 1], embeddings[i])
+        )
 
-        if end == len(text):
-            break
+        should_split = (
+            len(current_text) >= MIN_CHARS
+            and similarity < SIMILARITY_THRESHOLD
+        )
 
-        start = end - OVERLAP
+        exceeds_max = (
+            len(current_text) + len(next_sentence) + 1
+            > MAX_CHARS
+        )
 
-    return chunks
+        if should_split or exceeds_max:
+            chunks.append(current_text)
+            current_sentences = [next_sentence]
+        else:
+            current_sentences.append(next_sentence)
+
+    if current_sentences:
+        chunks.append(" ".join(current_sentences))
+
+    return merge_short_chunks(chunks, MIN_CHARS, MAX_CHARS)
 
 
 def main():
-    documents = json.loads(INPUT.read_text(encoding="utf-8"))
+    documents = json.loads(
+        INPUT.read_text(encoding="utf-8")
+    )
+
+    model = SentenceTransformer(MODEL_NAME)
     results = []
 
     for document in documents:
-        for index, text in enumerate(split_text(document["text"])):
+        chunks = semantic_chunk(document["text"], model)
+
+        for index, text in enumerate(chunks):
+            if is_noise_chunk(text):
+                continue
             results.append({
-                "chunk_id": f"{document['source']}-p{document['page']}-c{index}",
+                "chunk_id": (
+                    f"{document['source']}"
+                    f"-p{document['page']}"
+                    f"-s{index}"
+                ),
                 "source": document["source"],
                 "page": document["page"],
                 "text": text,
             })
 
     OUTPUT.write_text(
-        json.dumps(results, indent=2, ensure_ascii=False),
+        json.dumps(
+            results,
+            indent=2,
+            ensure_ascii=False,
+        ),
         encoding="utf-8",
     )
 
-    print(f"Created {len(results)} chunks")
+    print(f"Created {len(results)} semantic chunks")
     print(f"Saved to {OUTPUT}")
 
 
