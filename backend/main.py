@@ -3,7 +3,9 @@ from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 import sqlite3
-
+import os
+import requests
+from fastapi import HTTPException
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
@@ -121,3 +123,46 @@ def get_records(puppy_id: str):
         "puppy_id": puppy_id,
         "records": [dict(row) for row in rows]
     }
+    
+RAG_API_URL = os.getenv(
+    "RAG_API_URL",
+    "http://localhost:8001"
+)
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1)
+    top_k: int = Field(default=3, ge=1, le=20)
+
+
+@app.post("/ask")
+def ask_pawguide(request: AskRequest):
+    try:
+        response = requests.post(
+            f"{RAG_API_URL}/retrieve",
+            json={
+                "query": request.question,
+                "top_k": request.top_k
+            },
+            timeout=60
+        )
+
+        response.raise_for_status()
+        rag_result = response.json()
+
+        return {
+            "question": request.question,
+            "passages": rag_result["results"]
+        }
+
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"RAG service unavailable: {exc}"
+        )
+
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Invalid RAG response: {exc}"
+        )

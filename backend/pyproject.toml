@@ -4,5 +4,6 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.143.1",
+    "requests>=2.34.2",
     "uvicorn[standard]>=0.54.0",
 ]
