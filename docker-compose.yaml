@@ -1,0 +1,106 @@
+
+services:
+
+  # FastAPI backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - backend_data:/app/runtime
+
+    environment:
+      RAG_API_URL: http://rag-api:8001
+
+    depends_on:
+      rag-api:
+        condition: service_started
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  # Streamlit frontend
+  frontend:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    environment:
+      PAWGUIDE_API_URL: http://backend:8000
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  # ChromaDB vector database
+  chromadb:
+    image: chromadb/chroma:latest
+
+    ports:
+      - "127.0.0.1:8002:8000"
+
+    volumes:
+      - ./data/chroma_server:/data
+
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /data
+
+    restart: unless-stopped
+
+  # Veterinary RAG indexing pipeline
+  rag-pipeline:
+    build: ./rag
+
+    profiles:
+      - indexing
+
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./data/processed:/app/data/processed
+
+    environment:
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+
+    depends_on:
+      - chromadb
+
+  # Veterinary RAG API
+  rag-api:
+    build: ./rag-api
+
+    ports:
+      - "127.0.0.1:8001:8001"
+
+    environment:
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+
+    depends_on:
+      - chromadb
+
+    restart: unless-stopped
+
+
+volumes:
+  backend_data:
