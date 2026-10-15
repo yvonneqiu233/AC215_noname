@@ -1,0 +1,229 @@
+"""Step 2: validate images, deduplicate and freeze train/val/test splits.
+
+Run from any directory; default paths are relative to the PawGuide repository.
+No training or inference is performed by this script yet.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import warnings
+from collections import Counter
+from pathlib import Path
+
+from PIL import Image, ImageOps
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
+
+ROOT = Path(__file__).resolve().parents[1]
+CLASSES = ["Diarrhoea", "LackOfWater", "Normal", "SoftPoop"]
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+MAX_BYTES = 10 * 1024 * 1024
+MAX_PIXELS = 24_000_000  # Offline dataset includes two 3936 x 5248 images.
+
+
+def digest(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def json_bytes(value) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2).encode()
+
+
+def read_groups(path: Path | None) -> dict[str, str]:
+    if path is None:
+        return {}
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not {"image_path", "group_id"} <= set(reader.fieldnames or []):
+            raise ValueError("Groups CSV needs image_path,group_id columns")
+        result = {}
+        for row in reader:
+            name, group = row["image_path"].strip(), row["group_id"].strip()
+            if not name or not group or name in result:
+                raise ValueError(f"Empty or repeated group mapping: {name}")
+            result[name] = group
+        return result
+
+
+def scan_images(data: Path, groups: dict, grouped: bool):
+    rows, duplicates, pixels_seen = [], [], {}
+    image_names = set()
+    for label in CLASSES:
+        folder = data / label
+        if not folder.is_dir():
+            raise ValueError(f"Missing class directory: {folder}")
+        for path in sorted(folder.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in IMAGE_SUFFIXES:
+                continue
+            if not path.resolve().is_relative_to(data.resolve()):
+                raise ValueError(f"Image points outside dataset: {path}")
+            name = path.relative_to(data).as_posix()
+            image_names.add(name)
+            if grouped and name not in groups:
+                raise ValueError(f"No group_id for {name}")
+            if path.stat().st_size > MAX_BYTES:
+                raise ValueError(f"Image exceeds 10 MiB: {name}")
+            raw = path.read_bytes()
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", Image.DecompressionBombWarning)
+                    with Image.open(path) as original:
+                        actual_format = original.format
+                        if actual_format not in IMAGE_FORMATS:
+                            raise ValueError("Actual file format must be JPEG, PNG or WebP")
+                        if original.width * original.height > MAX_PIXELS:
+                            raise ValueError(f"Image exceeds {MAX_PIXELS:,} pixels")
+                        if min(original.size) < 8:
+                            raise ValueError("Image is smaller than 8 x 8")
+                        original.load()
+                        image = ImageOps.exif_transpose(original).convert("RGB")
+                        pixel_hash = digest(str(image.size).encode() + image.tobytes())
+                        width, height = image.size
+            except Exception as exc:
+                raise ValueError(f"Invalid image {name}: {exc}") from exc
+            row = {
+                "image_path": name, "label": label,
+                "group_id": groups[name] if grouped else f"image:{pixel_hash}",
+                "sha256": digest(raw), "pixel_sha256": pixel_hash,
+                "width": width, "height": height, "image_format": actual_format,
+            }
+            if pixel_hash in pixels_seen:
+                previous = pixels_seen[pixel_hash]
+                if previous["label"] != label:
+                    raise ValueError(
+                        f"Conflicting duplicate labels: {previous['image_path']} / {name}"
+                    )
+                if grouped and previous["group_id"] != row["group_id"]:
+                    raise ValueError(
+                        f"Duplicate has different groups; reconcile groups first: "
+                        f"{previous['image_path']} / {name}"
+                    )
+                duplicates.append({"removed": name, "kept": previous["image_path"]})
+                continue
+            pixels_seen[pixel_hash] = row
+            rows.append(row)
+    if grouped and set(groups) != image_names:
+        raise ValueError("Groups CSV contains paths not found in this dataset")
+    return rows, duplicates
+
+
+def split_rows(rows: list[dict], grouped: bool, seed: int) -> list[dict]:
+    if grouped:
+        # Approx. 20% test, then 25% of the remaining 80% for validation.
+        def holdout(records, folds):
+            for label in CLASSES:
+                count = len({r["group_id"] for r in records if r["label"] == label})
+                if count < folds:
+                    raise ValueError(f"Need >= {folds} groups containing {label}")
+            splitter = StratifiedGroupKFold(folds, shuffle=True, random_state=seed)
+            left, right = next(splitter.split(
+                [0] * len(records),
+                [r["label"] for r in records],
+                [r["group_id"] for r in records],
+            ))
+            return [records[i] for i in left], [records[i] for i in right]
+
+        train_val, test = holdout(rows, 5)
+        train, val = holdout(train_val, 4)
+    else:
+        train_val, test = train_test_split(
+            rows, test_size=0.2, random_state=seed,
+            stratify=[r["label"] for r in rows],
+        )
+        train, val = train_test_split(
+            train_val, test_size=0.25, random_state=seed,
+            stratify=[r["label"] for r in train_val],
+        )
+    result, assignments = [], {}
+    for split, records in [("train", train), ("val", val), ("test", test)]:
+        if {r["label"] for r in records} != set(CLASSES):
+            raise ValueError(f"{split} lacks classes; review group composition/data coverage")
+        for row in records:
+            group = row["group_id"]
+            if group in assignments and assignments[group] != split:
+                raise ValueError(f"Group leakage: {group}")
+            assignments[group] = split
+            result.append({**row, "split": split})
+    return sorted(result, key=lambda r: r["image_path"])
+
+
+def upstream_commit(data: Path):
+    # Do not accidentally record the enclosing PawGuide repository's revision.
+    try:
+        top = subprocess.check_output(
+            ["git", "-C", str(data), "rev-parse", "--show-toplevel"],
+            text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+        if Path(top).resolve() == data.parent.resolve():
+            return subprocess.check_output(
+                ["git", "-C", str(data), "rev-parse", "HEAD"], text=True
+            ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return None
+
+
+def prepare(args):
+    if args.output.exists():
+        raise ValueError(f"Output already exists; reuse it or choose a new --output: {args.output}")
+    grouped = args.groups is not None
+    if not grouped and not args.allow_image_level_split:
+        raise ValueError(
+            "Provide --groups, or explicitly use --allow-image-level-split for "
+            "exploratory experiments without known dog/capture IDs."
+        )
+    groups = read_groups(args.groups)
+    rows, duplicates = scan_images(args.data, groups, grouped)
+    manifest = split_rows(rows, grouped, args.seed)
+    manifest_raw = json_bytes(manifest)
+    summary = {
+        split: dict(Counter(r["label"] for r in manifest if r["split"] == split))
+        for split in ["train", "val", "test"]
+    }
+    metadata = {
+        "dataset_id": "dfml-public-subset",
+        "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+        "source_commit": upstream_commit(args.data),
+        "class_order": CLASSES, "seed": args.seed,
+        "split_method": "stratified_group" if grouped else "stratified_image_exploratory",
+        "group_mapping_sha256": digest(args.groups.read_bytes()) if grouped else None,
+        "manifest_sha256": digest(manifest_raw),
+        "class_counts": summary, "duplicates_removed": len(duplicates),
+        "image_format_counts": dict(Counter(r["image_format"] for r in manifest)),
+        "limitations": [
+            "Labels are inherited from source folders and have not been expert-reviewed here.",
+            "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+            "Dataset usage rights and label definitions must be confirmed with the source.",
+        ] + ([] if grouped else [
+            "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+        ]),
+    }
+    # No files are written until all validation and split checks succeed.
+    args.output.mkdir(parents=True, exist_ok=False)
+    (args.output / "manifest.json").write_bytes(manifest_raw)
+    (args.output / "metadata.json").write_bytes(json_bytes(metadata))
+    (args.output / "duplicates.json").write_bytes(json_bytes(duplicates))
+    print(json.dumps({"output": str(args.output), **metadata}, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["prepare"])
+    parser.add_argument("--data", type=Path, default=ROOT / "data/vision/MC-SCMNet/datasets")
+    parser.add_argument("--output", type=Path, default=ROOT / "data/vision/prepared-v1")
+    parser.add_argument("--groups", type=Path)
+    parser.add_argument("--allow-image-level-split", action="store_true")
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    try:
+        prepare(args)
+    except (ValueError, OSError) as exc:
+        parser.exit(1, f"Preparation failed: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

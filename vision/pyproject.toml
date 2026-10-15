@@ -1,0 +1,12 @@
+[project]
+name = "pawguide-vision"
+version = "0.1.0"
+description = "PawGuide Task B: image audit and fixed dataset splits"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pillow>=11.1,<13",
+    "scikit-learn>=1.6,<2",
+]
+
+[tool.uv]
+package = false
