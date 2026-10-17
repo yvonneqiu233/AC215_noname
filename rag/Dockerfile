@@ -18,5 +18,9 @@ COPY . .
 # Use the container's virtual environment
 ENV PATH="/app/.venv/bin:$PATH"
 
-# Temporary command to verify the environment
-CMD ["python", "-c", "import fitz, chromadb, fastapi; print('RAG container ready')"]
+# --------------------------------------------------
+# Run the complete RAG indexing pipeline
+# The pipeline reads DVC-tracked PDFs from a bind mount.
+# --------------------------------------------------
+
+CMD ["python", "run_pipeline.py"]

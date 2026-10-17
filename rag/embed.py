@@ -34,7 +34,13 @@ def main():
 
     np.save(EMBEDDINGS_FILE, embeddings)
 
+    versions = {chunk["dataset_version"] for chunk in chunks}
+
+    if len(versions) != 1:
+        raise ValueError(f"Expected one dataset version, got: {versions}")
+
     metadata = {
+        "dataset_version": versions.pop(),
         "model": MODEL_NAME,
         "dimension": int(embeddings.shape[1]),
         "count": len(chunks),

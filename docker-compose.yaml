@@ -66,8 +66,9 @@ services:
       PERSIST_DIRECTORY: /data
 
     restart: unless-stopped
-
+  
   # Veterinary RAG indexing pipeline
+  # Reads DVC-tracked PDFs and builds a versioned ChromaDB collection.
   rag-pipeline:
     build: ./rag
 
@@ -75,17 +76,25 @@ services:
       - indexing
 
     volumes:
+      # Original PDFs tracked by DVC
       - ./data/raw:/app/data/raw:ro
+
+      # Generated documents, chunks, embeddings, and metadata
       - ./data/processed:/app/data/processed
 
     environment:
+      # Dataset version used in generated metadata
+      DATASET_VERSION: rag-data-v1
+
+      # ChromaDB connection inside the Docker network
       CHROMA_HOST: chromadb
       CHROMA_PORT: "8000"
 
     depends_on:
       - chromadb
 
-  # Veterinary RAG API
+  # Veterinary RAG retrieval API
+  # Queries the ChromaDB collection matching the dataset version.
   rag-api:
     build: ./rag-api
 
@@ -93,6 +102,9 @@ services:
       - "127.0.0.1:8001:8001"
 
     environment:
+      # Must match the dataset version used by rag-pipeline
+      DATASET_VERSION: rag-data-v1
+
       CHROMA_HOST: chromadb
       CHROMA_PORT: "8000"
 
@@ -100,6 +112,7 @@ services:
       - chromadb
 
     restart: unless-stopped
+
 
 
 volumes:
