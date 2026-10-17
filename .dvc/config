@@ -1,0 +1,4 @@
+[core]
+    remote = pawguide-storage
+['remote "pawguide-storage"']
+    url = gs://pawguide-dvc-yvonneqiu/dvc_store
