@@ -489,71 +489,96 @@ with tab3:
 
 
 # tab4: puppy's health assistant
-with tab4:
 
+# ============================================================
+# Tab 4: PawGuide Assistant
+# ============================================================
+
+with tab4:
     st.header("PawGuide Assistant")
 
     st.write(
-        "Ask questions about your puppy's health "
-        "and receive evidence-grounded veterinary "
-        "information."
-    )
-
-    st.info(
-        "The veterinary RAG service is not yet "
-        "connected to this interface."
+        "Ask a question about your puppy's health and "
+        "retrieve relevant information from veterinary documents."
     )
 
     question = st.text_area(
         "Ask PawGuide",
-        placeholder=(
-            "My puppy has had loose stool for "
-            "two days. What should I monitor?"
-        ),
+        placeholder="What should I monitor if my puppy has diarrhea?",
         height=120
     )
 
-    if st.button(
-        "Ask PawGuide",
-        type="primary"
-    ):
+    if st.button("Ask PawGuide", type="primary"):
 
         if not question.strip():
-
-            st.warning(
-                "Please enter a question."
-            )
+            st.warning("Please enter a question.")
 
         else:
+            with st.spinner("Searching veterinary documents..."):
 
-            st.success(
-                "Question received."
-            )
+                try:
+                    response = requests.post(
+                        f"{API_URL}/ask",
+                        json={
+                            "question": question.strip(),
+                            "top_k": 3
+                        },
+                        timeout=90
+                    )
 
-            st.write(
-                "**Your question:**",
-                question
-            )
+                    response.raise_for_status()
+                    result = response.json()
 
-            st.warning(
-                "No RAG retrieval or LLM response "
-                "has been generated. Integration "
-                "is pending."
-            )
+                    passages = result["passages"]
+
+                    if not passages:
+                        st.info(
+                            "No relevant veterinary passages were found."
+                        )
+
+                    else:
+                        st.subheader("Retrieved Veterinary Information")
+
+                        st.caption(
+                            "The following are retrieved excerpts "
+                            "from veterinary documents, not "
+                            "an AI-generated medical answer."
+                        )
+
+                        for index, passage in enumerate(
+                            passages, start=1
+                        ):
+                            source = passage.get(
+                                "source", "Unknown source"
+                            )
+                            page = passage.get("page", "Unknown")
+
+                            with st.expander(
+                                f"Source {index}: {source} "
+                                f"(Page {page})",
+                                expanded=(index == 1)
+                            ):
+                                st.write(
+                                    passage.get("text", "")
+                                )
+
+                except requests.RequestException as exc:
+                    st.error(
+                        f"Unable to retrieve veterinary information: {exc}"
+                    )
+
+                except (ValueError, KeyError, TypeError) as exc:
+                    st.error(
+                        f"Unexpected backend response: {exc}"
+                    )
 
     st.divider()
 
-    st.subheader("Planned Assistant Features")
-
-    st.markdown(
-        """
-        - Retrieve veterinary information through RAG.
-        - Use the puppy's recorded health history.
-        - Include stool-image model observations.
-        - Provide source references and uncertainty.
-        - Recommend veterinary consultation when appropriate.
-        """
+    st.caption(
+        "PawGuide provides educational information "
+        "and does not replace professional veterinary care."
     )
+
 
 
 # footnote
