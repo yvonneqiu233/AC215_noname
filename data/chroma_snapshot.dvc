@@ -1,0 +1,6 @@
+outs:
+- md5: 7eb34564cc8af5eb74a33b4f2eb1bf26.dir
+  size: 8700236
+  nfiles: 10
+  hash: md5
+  path: chroma_snapshot
