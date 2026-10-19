@@ -15,9 +15,12 @@ services:
 
     environment:
       RAG_API_URL: http://rag-api:8001
+      VISION_API_URL: http://vision-api:8003
 
     depends_on:
       rag-api:
+        condition: service_started
+      vision-api:
         condition: service_started
 
     restart: unless-stopped
@@ -102,7 +105,6 @@ services:
       - "127.0.0.1:8001:8001"
 
     environment:
-      # Must match the dataset version used by rag-pipeline
       DATASET_VERSION: rag-data-v1
 
       CHROMA_HOST: chromadb
@@ -112,8 +114,20 @@ services:
       - chromadb
 
     restart: unless-stopped
+   
+  # Vision API
+  vision-api:
+    build:
+      context: ./vision-api
+      dockerfile: Dockerfile
 
+    ports:
+      - "127.0.0.1:8003:8003"
 
+    environment:
+      VISION_MODE: placeholder
+
+    restart: unless-stopped
 
 volumes:
   backend_data:

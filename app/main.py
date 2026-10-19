@@ -129,24 +129,18 @@ tab1, tab2, tab3, tab4 = st.tabs([
 
 # tab1: daily health check-in
 with tab1:
-
     st.header("Daily Health Check-in")
 
     st.write(
-        "Record your puppy's health observations. "
-        "These records will be saved through the "
-        "PawGuide backend."
+        "Record your puppy's health observations "
+        "and optionally attach a stool photograph."
     )
 
-    with st.form(
-        "daily_checkin",
-        clear_on_submit=True
-    ):
+    with st.form("daily_checkin", clear_on_submit=True):
 
         col1, col2 = st.columns(2)
 
         with col1:
-
             st.text_input(
                 "Puppy name",
                 value=DEMO_PUPPY_NAME,
@@ -162,8 +156,7 @@ with tab1:
                 "Age (weeks)",
                 min_value=1,
                 max_value=104,
-                value=12,
-                step=1
+                value=12
             )
 
             weight_kg = st.number_input(
@@ -174,62 +167,38 @@ with tab1:
             )
 
             st.caption(
-                "Leave weight at 0 if it was not "
-                "measured today."
+                "Leave weight at 0 if not measured today."
             )
 
         with col2:
-
             appetite = st.selectbox(
                 "Appetite",
-                [
-                    "Unknown",
-                    "Normal",
-                    "Reduced",
-                    "Increased"
-                ]
+                ["Unknown", "Normal", "Reduced", "Increased"]
             )
 
             activity = st.selectbox(
                 "Activity level",
-                [
-                    "Unknown",
-                    "Normal",
-                    "Reduced",
-                    "Increased"
-                ]
+                ["Unknown", "Normal", "Reduced", "Increased"]
             )
 
             stool_consistency = st.selectbox(
                 "Stool consistency (owner observation)",
-                [
-                    "Unknown",
-                    "Formed",
-                    "Soft",
-                    "Loose",
-                    "Watery"
-                ]
+                ["Unknown", "Formed", "Soft", "Loose", "Watery"]
             )
 
-        notes = st.text_area(
-            "Additional observations",
-            placeholder=(
-                "Record diet changes, symptoms, "
-                "or other relevant observations."
-            )
-        )
+        notes = st.text_area("Additional observations")
 
         st.subheader("Stool Photograph")
 
         uploaded_image = st.file_uploader(
-            "Upload a stool photograph (optional)",
-            type=["jpg", "jpeg", "png"]
+            "Upload stool photograph (optional)",
+            type=["jpg", "jpeg", "png", "webp"]
         )
 
         st.caption(
-            "For MS2, photographs can be previewed, "
-            "but they are not yet saved to the backend "
-            "or analyzed by the vision model."
+            "The photograph will be linked to this check-in. "
+            "The vision model currently runs in placeholder mode "
+            "and will not generate a classification."
         )
 
         submitted = st.form_submit_button(
@@ -239,30 +208,14 @@ with tab1:
 
     if submitted:
 
+        # Validate image size before saving anything
         if (
             uploaded_image is not None
             and uploaded_image.size > 10 * 1024 * 1024
         ):
-            st.error(
-                "Please upload an image smaller than 10 MB."
-            )
+            st.error("Image exceeds 10 MiB.")
 
         else:
-
-            # Preview only: image is not stored
-            if uploaded_image is not None:
-                st.image(
-                    uploaded_image,
-                    caption="Uploaded stool image preview",
-                    width=300
-                )
-
-                st.info(
-                    "The photograph was previewed but "
-                    "not stored or analyzed. Vision "
-                    "integration is planned next."
-                )
-
             record = {
                 "observation_date": observation_date.isoformat(),
                 "age_weeks": int(age_weeks),
@@ -277,20 +230,89 @@ with tab1:
                 "notes": notes.strip()
             }
 
+            # Step A: Save the health record
             try:
-
-                result = save_checkin(record)
+                saved = save_checkin(record)
+                record_id = saved["record_id"]
 
                 st.success(
-                    "Check-in saved successfully! "
-                    f"Record ID: {result['record_id']}"
+                    f"Health check-in saved! "
+                    f"Record ID: {record_id}"
                 )
 
             except requests.RequestException as exc:
+                st.error(f"Failed to save check-in: {exc}")
 
-                st.error(
-                    f"Failed to save check-in: {exc}"
-                )
+            else:
+                # Step B: Attach the photograph to this record
+                if uploaded_image is not None:
+
+                    try:
+                        with st.spinner("Uploading stool photograph..."):
+                            response = requests.post(
+                                f"{API_URL}/records/{record_id}/image",
+                                files={
+                                    "file": (
+                                        uploaded_image.name,
+                                        uploaded_image.getvalue(),
+                                        uploaded_image.type
+                                    )
+                                },
+                                timeout=90
+                            )
+
+                            response.raise_for_status()
+                            image_result = response.json()
+
+                        st.success(
+                            "Photograph saved and linked "
+                            "to this health check-in."
+                        )
+
+                        analysis = image_result["analysis"]
+
+                        if analysis.get("status") == "not_analyzed":
+                            st.info(
+                                analysis.get(
+                                    "notice",
+                                    "Image stored. No classification "
+                                    "has been performed."
+                                )
+                            )
+
+                        elif analysis.get("status") == "success":
+                            st.write(
+                                "**Predicted stool class:**",
+                                analysis.get("predicted_label")
+                            )
+
+                            st.write(
+                                "**Class probabilities:**",
+                                analysis.get(
+                                    "class_probabilities", {}
+                                )
+                            )
+
+                        else:
+                            st.warning(
+                                "Image saved, but an unexpected "
+                                "analysis status was returned."
+                            )
+
+                    except requests.RequestException as exc:
+                        st.warning(
+                            "The health check-in was saved, "
+                            "but the image could not be attached. "
+                            f"Details: {exc}"
+                        )
+
+                    except (ValueError, KeyError, TypeError) as exc:
+                        st.warning(
+                            "The health check-in was saved, "
+                            "but the image response could not "
+                            f"be interpreted: {exc}"
+                        )
+
 
 
 # tab2: health overview
@@ -481,19 +503,83 @@ with tab3:
                         "**Additional notes:** None"
                     )
 
-                st.caption(
-                    "Stool-image storage and prediction "
-                    "history will be added after vision "
-                    "integration."
-                )
+                # Linked stool photograph and vision result
+                if record.get("has_image"):
+
+                    st.divider()
+                    st.subheader("Stool Photograph")
+
+                    image_url = (
+                        f"{API_URL}/records/"
+                        f"{int(record['id'])}/image"
+                    )
+
+                    try:
+                        image_response = requests.get(
+                            image_url,
+                            timeout=15
+                        )
+
+                        image_response.raise_for_status()
+
+                        st.image(
+                            image_response.content,
+                            caption="Saved stool photograph",
+                            width=300
+                        )
+
+                    except requests.RequestException:
+                        st.warning(
+                            "The saved photograph could not be loaded."
+                        )
+
+                    st.subheader("Vision Analysis")
+
+                    status = record.get("analysis_status")
+
+                    if status == "not_analyzed":
+                        st.info(
+                            record.get("image_notice")
+                            or (
+                                "The photograph was saved, "
+                                "but no classification was performed."
+                                )
+                            )
+
+                    elif status == "success":
+
+                        st.write(
+                            "**Predicted stool class:**",
+                            record.get("predicted_label")
+                        )
+
+                        st.write(
+                            "**Class probabilities:**"
+                        )
+
+                        st.json(
+                            record.get("class_probabilities") or {}
+                        )
+
+                    else:
+                        st.warning(
+                            "Analysis status is unavailable."
+                        )
+
+                    st.caption(
+                        f"Model mode: "
+                        f"{record.get('model_mode') or 'unknown'}"
+                    )
+
+                else:
+                    st.caption(
+                        "No stool photograph attached "
+                        "to this check-in."
+                    )
+
 
 
 # tab4: puppy's health assistant
-
-# ============================================================
-# Tab 4: PawGuide Assistant
-# ============================================================
-
 with tab4:
     st.header("PawGuide Assistant")
 
