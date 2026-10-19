@@ -1,4 +1,3 @@
-
 import json
 import re
 from pathlib import Path
@@ -6,18 +5,21 @@ from pathlib import Path
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
+# Input from PDF ingestion; output used by the embedding stage.
 INPUT = Path("/app/data/processed/documents.json")
 OUTPUT = Path("/app/data/processed/semantic_chunks.json")
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-
+# Size bounds are in characters, not model tokens.
 MAX_CHARS = 1200
 MIN_CHARS = 250
+# Lower adjacent-sentence similarity suggests a topic shift.
 SIMILARITY_THRESHOLD = 0.55
 
 
 def split_sentences(text):
-    """Split text into sentences using punctuation."""
+    """Split on punctuation followed by whitespace."""
+    # The lookbehind keeps punctuation with its sentence.
     return [
         sentence.strip()
         for sentence in re.split(r"(?<=[.!?])\s+", text)
@@ -26,7 +28,7 @@ def split_sentences(text):
 
 
 def merge_short_chunks(chunks, min_chars=250, max_chars=1200):
-    """Merge short chunks with neighboring chunks when possible."""
+    """Combine short chunks with neighbors when they fit."""
     merged = []
 
     for chunk in chunks:
@@ -34,9 +36,9 @@ def merge_short_chunks(chunks, min_chars=250, max_chars=1200):
             merged.append(chunk)
             continue
 
+        # Merge small fragments backward to retain useful context.
         if len(chunk) < min_chars:
             combined = merged[-1] + " " + chunk
-
             if len(combined) <= max_chars:
                 merged[-1] = combined
             else:
@@ -44,10 +46,9 @@ def merge_short_chunks(chunks, min_chars=250, max_chars=1200):
         else:
             merged.append(chunk)
 
-    # Merge a short first chunk forward when possible.
+    # The first chunk has no previous neighbor, so try merging forward.
     if len(merged) > 1 and len(merged[0]) < min_chars:
         combined = merged[0] + " " + merged[1]
-
         if len(combined) <= max_chars:
             merged = [combined] + merged[2:]
 
@@ -55,17 +56,16 @@ def merge_short_chunks(chunks, min_chars=250, max_chars=1200):
 
 
 def is_noise_chunk(text):
-    """Identify obvious PDF headings or navigation fragments."""
+    """Filter obvious page numbers and short navigation fragments."""
+    # Normalize whitespace before checking for PDF artifacts.
     cleaned = " ".join(text.split()).strip()
 
     if not cleaned:
         return True
 
-    # Standalone page numbers
     if re.fullmatch(r"\d+", cleaned):
         return True
 
-    # Very short navigation fragments, e.g. "5 Care"
     if re.fullmatch(r"\d+\s+[A-Za-z ]+", cleaned) and len(cleaned) < 30:
         return True
 
@@ -73,15 +73,14 @@ def is_noise_chunk(text):
 
 
 def semantic_chunk(text, model):
+    """Split at changes in adjacent-sentence meaning or at the size limit."""
     sentences = split_sentences(text)
-
     if not sentences:
         return []
 
-    embeddings = model.encode(
-        sentences,
-        normalize_embeddings=True,
-    )
+    # Encode each sentence to compare meaning, not just shared words.
+    # Normalized vectors let the dot product measure cosine similarity.
+    embeddings = model.encode(sentences, normalize_embeddings=True)
 
     chunks = []
     current_sentences = [sentences[0]]
@@ -90,20 +89,20 @@ def semantic_chunk(text, model):
         current_text = " ".join(current_sentences)
         next_sentence = sentences[i]
 
-        similarity = float(
-            np.dot(embeddings[i - 1], embeddings[i])
-        )
+        # Compare consecutive sentences, rather than the entire current chunk.
+        similarity = float(np.dot(embeddings[i - 1], embeddings[i]))
 
+        # Avoid semantic splits while the current chunk is still very short.
         should_split = (
             len(current_text) >= MIN_CHARS
             and similarity < SIMILARITY_THRESHOLD
         )
-
+        # Split if the next sentence would push the chunk past the size cap.
         exceeds_max = (
-            len(current_text) + len(next_sentence) + 1
-            > MAX_CHARS
+            len(current_text) + len(next_sentence) + 1 > MAX_CHARS
         )
 
+        # Finalize the current chunk, or keep growing it if neither applies.
         if should_split or exceeds_max:
             chunks.append(current_text)
             current_sentences = [next_sentence]
@@ -113,14 +112,13 @@ def semantic_chunk(text, model):
     if current_sentences:
         chunks.append(" ".join(current_sentences))
 
+    # A final pass reduces tiny chunks that may retrieve poorly on their own.
     return merge_short_chunks(chunks, MIN_CHARS, MAX_CHARS)
 
 
 def main():
-    documents = json.loads(
-        INPUT.read_text(encoding="utf-8")
-    )
-
+    # Ingested PDF pages already contain cleaned text and source metadata.
+    documents = json.loads(INPUT.read_text(encoding="utf-8"))
     model = SentenceTransformer(MODEL_NAME)
     results = []
 
@@ -130,6 +128,8 @@ def main():
         for index, text in enumerate(chunks):
             if is_noise_chunk(text):
                 continue
+
+            # Keep source/page metadata for tracing retrieval back to a PDF.
             results.append({
                 "chunk_id": (
                     f"{document['dataset_version']}-"
@@ -143,15 +143,11 @@ def main():
                 "text": text,
             })
 
+    # embed.py reads this file to create the vectors loaded into ChromaDB.
     OUTPUT.write_text(
-        json.dumps(
-            results,
-            indent=2,
-            ensure_ascii=False,
-        ),
+        json.dumps(results, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
-
     print(f"Created {len(results)} semantic chunks")
     print(f"Saved to {OUTPUT}")
 
