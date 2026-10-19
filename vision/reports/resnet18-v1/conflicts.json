@@ -1,0 +1,80 @@
+[
+  {
+    "excluded": [
+      {
+        "group_id": "image:927aed4af052780357b7d6e5baf13d02f3e009644f9c7e636ab8ec1edba24ce1",
+        "height": 2338,
+        "image_format": "JPEG",
+        "image_path": "LackOfWater/LackOfWater_133.jpg",
+        "label": "LackOfWater",
+        "pixel_sha256": "927aed4af052780357b7d6e5baf13d02f3e009644f9c7e636ab8ec1edba24ce1",
+        "sha256": "ef25bef37517ec137ff0e4341c2345226fc08ee7a56936b00879813d74abd2d2",
+        "width": 1080
+      },
+      {
+        "group_id": "image:927aed4af052780357b7d6e5baf13d02f3e009644f9c7e636ab8ec1edba24ce1",
+        "height": 2338,
+        "image_format": "JPEG",
+        "image_path": "Normal/Normal_120.jpg",
+        "label": "Normal",
+        "pixel_sha256": "927aed4af052780357b7d6e5baf13d02f3e009644f9c7e636ab8ec1edba24ce1",
+        "sha256": "ef25bef37517ec137ff0e4341c2345226fc08ee7a56936b00879813d74abd2d2",
+        "width": 1080
+      }
+    ],
+    "pixel_sha256": "927aed4af052780357b7d6e5baf13d02f3e009644f9c7e636ab8ec1edba24ce1",
+    "reason": "identical decoded pixels with conflicting source labels"
+  },
+  {
+    "excluded": [
+      {
+        "group_id": "image:f7b4b2a1edfef248606935995d90c0a9ee654cd1b4881beadcaffefb8d1088d5",
+        "height": 3072,
+        "image_format": "JPEG",
+        "image_path": "LackOfWater/LackOfWater_166.jpg",
+        "label": "LackOfWater",
+        "pixel_sha256": "f7b4b2a1edfef248606935995d90c0a9ee654cd1b4881beadcaffefb8d1088d5",
+        "sha256": "57faee1ec58e66c53a59761ee7e4641fa701ee862a98edf4893a63a616bcb11e",
+        "width": 4096
+      },
+      {
+        "group_id": "image:f7b4b2a1edfef248606935995d90c0a9ee654cd1b4881beadcaffefb8d1088d5",
+        "height": 3072,
+        "image_format": "JPEG",
+        "image_path": "Normal/Normal_198.jpg",
+        "label": "Normal",
+        "pixel_sha256": "f7b4b2a1edfef248606935995d90c0a9ee654cd1b4881beadcaffefb8d1088d5",
+        "sha256": "57faee1ec58e66c53a59761ee7e4641fa701ee862a98edf4893a63a616bcb11e",
+        "width": 4096
+      }
+    ],
+    "pixel_sha256": "f7b4b2a1edfef248606935995d90c0a9ee654cd1b4881beadcaffefb8d1088d5",
+    "reason": "identical decoded pixels with conflicting source labels"
+  },
+  {
+    "excluded": [
+      {
+        "group_id": "image:a32de0e7be9509b716e75538aba03238bf9e3a270d36e24afaab199d3cca1938",
+        "height": 1726,
+        "image_format": "JPEG",
+        "image_path": "Normal/Normal_148.jpg",
+        "label": "Normal",
+        "pixel_sha256": "a32de0e7be9509b716e75538aba03238bf9e3a270d36e24afaab199d3cca1938",
+        "sha256": "87d82b1cce523fa8d6839ba230a77704f78e2599dac1ab4388d22307638eb2db",
+        "width": 1280
+      },
+      {
+        "group_id": "image:a32de0e7be9509b716e75538aba03238bf9e3a270d36e24afaab199d3cca1938",
+        "height": 1726,
+        "image_format": "JPEG",
+        "image_path": "SoftPoop/SoftPoop_77.jpg",
+        "label": "SoftPoop",
+        "pixel_sha256": "a32de0e7be9509b716e75538aba03238bf9e3a270d36e24afaab199d3cca1938",
+        "sha256": "87d82b1cce523fa8d6839ba230a77704f78e2599dac1ab4388d22307638eb2db",
+        "width": 1280
+      }
+    ],
+    "pixel_sha256": "a32de0e7be9509b716e75538aba03238bf9e3a270d36e24afaab199d3cca1938",
+    "reason": "identical decoded pixels with conflicting source labels"
+  }
+]

@@ -1,4 +1,4 @@
-"""Image service, runnable without a dataset or trained weights."""
+"""Image service with explicit placeholder and trained ResNet-18 modes."""
 from contextlib import asynccontextmanager
 import hashlib
 import os
@@ -8,10 +8,12 @@ from PIL import Image
 from model import MAX_IMAGE_BYTES, decode_image, load_model
 
 
-def create_app(mode=None):
+def create_app(mode=None, checkpoint_path=None, device=None):
     @asynccontextmanager
     async def lifespan(app):
-        app.state.model = load_model(mode or os.getenv("VISION_MODE", "placeholder"))
+        app.state.model = load_model(
+            mode or os.getenv("VISION_MODE", "placeholder"), checkpoint_path, device,
+        )
         yield
 
     app = FastAPI(title="PawGuide Vision API", lifespan=lifespan)

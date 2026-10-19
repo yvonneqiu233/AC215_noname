@@ -49,8 +49,8 @@ def read_groups(path: Path | None) -> dict[str, str]:
         return result
 
 
-def scan_images(data: Path, groups: dict, grouped: bool):
-    rows, duplicates, pixels_seen = [], [], {}
+def scan_images(data: Path, groups: dict, grouped: bool, exclude_conflicting_labels=False):
+    rows, duplicates, conflicts, pixels_seen = [], [], [], {}
     image_names = set()
     for label in CLASSES:
         folder = data / label
@@ -91,24 +91,28 @@ def scan_images(data: Path, groups: dict, grouped: bool):
                 "sha256": digest(raw), "pixel_sha256": pixel_hash,
                 "width": width, "height": height, "image_format": actual_format,
             }
-            if pixel_hash in pixels_seen:
-                previous = pixels_seen[pixel_hash]
-                if previous["label"] != label:
-                    raise ValueError(
-                        f"Conflicting duplicate labels: {previous['image_path']} / {name}"
-                    )
-                if grouped and previous["group_id"] != row["group_id"]:
-                    raise ValueError(
-                        f"Duplicate has different groups; reconcile groups first: "
-                        f"{previous['image_path']} / {name}"
-                    )
-                duplicates.append({"removed": name, "kept": previous["image_path"]})
-                continue
-            pixels_seen[pixel_hash] = row
-            rows.append(row)
+            pixels_seen.setdefault(pixel_hash, []).append(row)
     if grouped and set(groups) != image_names:
         raise ValueError("Groups CSV contains paths not found in this dataset")
-    return rows, duplicates
+    for pixel_hash, copies in pixels_seen.items():
+        if len({row["label"] for row in copies}) > 1:
+            if not exclude_conflicting_labels:
+                names = " / ".join(row["image_path"] for row in copies)
+                raise ValueError(f"Conflicting duplicate labels: {names}")
+            # Exclude every copy rather than arbitrarily deciding which label is true.
+            conflicts.append({
+                "pixel_sha256": pixel_hash,
+                "reason": "identical decoded pixels with conflicting source labels",
+                "excluded": copies,
+            })
+            continue
+        if grouped and len({row["group_id"] for row in copies}) > 1:
+            raise ValueError(f"Duplicate has different groups; reconcile groups first: {copies[0]['image_path']}")
+        retained, *extra = copies
+        rows.append(retained)
+        duplicates.extend({"removed": row["image_path"], "kept": retained["image_path"]}
+                          for row in extra)
+    return rows, duplicates, conflicts
 
 
 def split_rows(rows: list[dict], grouped: bool, seed: int) -> list[dict]:
@@ -177,7 +181,8 @@ def prepare(args):
             "exploratory experiments without known dog/capture IDs."
         )
     groups = read_groups(args.groups)
-    rows, duplicates = scan_images(args.data, groups, grouped)
+    exclude_conflicts = getattr(args, "exclude_conflicting_labels", False)
+    rows, duplicates, conflicts = scan_images(args.data, groups, grouped, exclude_conflicts)
     manifest = split_rows(rows, grouped, args.seed)
     manifest_raw = json_bytes(manifest)
     summary = {
@@ -193,6 +198,9 @@ def prepare(args):
         "group_mapping_sha256": digest(args.groups.read_bytes()) if grouped else None,
         "manifest_sha256": digest(manifest_raw),
         "class_counts": summary, "duplicates_removed": len(duplicates),
+        "conflicting_label_policy": "exclude_all_copies" if exclude_conflicts else "error",
+        "conflicting_pixel_groups": len(conflicts),
+        "conflicting_images_excluded": sum(len(group["excluded"]) for group in conflicts),
         "image_format_counts": dict(Counter(r["image_format"] for r in manifest)),
         "limitations": [
             "Labels are inherited from source folders and have not been expert-reviewed here.",
@@ -207,6 +215,7 @@ def prepare(args):
     (args.output / "manifest.json").write_bytes(manifest_raw)
     (args.output / "metadata.json").write_bytes(json_bytes(metadata))
     (args.output / "duplicates.json").write_bytes(json_bytes(duplicates))
+    (args.output / "conflicts.json").write_bytes(json_bytes(conflicts))
     print(json.dumps({"output": str(args.output), **metadata}, indent=2))
 
 
@@ -217,6 +226,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "data/vision/prepared-v1")
     parser.add_argument("--groups", type=Path)
     parser.add_argument("--allow-image-level-split", action="store_true")
+    parser.add_argument("--exclude-conflicting-labels", action="store_true",
+                        help="Exclude all copies of conflicting-label pixel duplicates and record conflicts.json")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     try:

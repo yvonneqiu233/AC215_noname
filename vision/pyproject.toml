@@ -1,7 +1,7 @@
 [project]
 name = "pawguide-vision"
 version = "0.1.0"
-description = "PawGuide Task B: image audit and fixed dataset splits"
+description = "PawGuide image preparation, frozen ResNet-18 baseline and inference API"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "pillow>=11.1,<13",
@@ -9,7 +9,24 @@ dependencies = [
     "fastapi>=0.143.1",
     "uvicorn[standard]>=0.54.0",
     "python-multipart>=0.0.20",
+    "torch>=2.6,<3",
+    "torchvision>=0.21,<1",
 ]
 
 [tool.uv]
 package = false
+
+# The serving container uses CPU inference; avoid downloading CUDA libraries.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28,<1",
+]

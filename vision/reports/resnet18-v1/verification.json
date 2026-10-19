@@ -1,0 +1,125 @@
+{
+  "backbone_unchanged_from_imagenet": true,
+  "backbone_tensors_compared": 120,
+  "checkpoint_and_manifest_hashes_verified": true,
+  "local_cpu_health": {
+    "status": "ok",
+    "service": "pawguide-vision",
+    "model_mode": "resnet18",
+    "model_ready": true
+  },
+  "real_image_api_checks": [
+    {
+      "image_path": "Diarrhoea/Diarrhoea_1.jpg",
+      "true_label": "Diarrhoea",
+      "response": {
+        "status": "success",
+        "model_mode": "resnet18",
+        "model_version": "resnet18-v1",
+        "model_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+        "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+        "predicted_label": "Diarrhoea",
+        "class_probabilities": {
+          "Diarrhoea": 0.8463377952575684,
+          "LackOfWater": 0.008327363058924675,
+          "Normal": 0.05878626927733421,
+          "SoftPoop": 0.08654862642288208
+        },
+        "input_sha256": "1d8b48ee0d2fdcca22388d01c83d844b525bd731993e120aca4f6a6e8b2b728a",
+        "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+      },
+      "max_probability_difference_from_mps_evaluation": 2.980232238769531e-07
+    },
+    {
+      "image_path": "LackOfWater/LackOfWater_101.jpg",
+      "true_label": "LackOfWater",
+      "response": {
+        "status": "success",
+        "model_mode": "resnet18",
+        "model_version": "resnet18-v1",
+        "model_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+        "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+        "predicted_label": "LackOfWater",
+        "class_probabilities": {
+          "Diarrhoea": 0.017855118960142136,
+          "LackOfWater": 0.5926820039749146,
+          "Normal": 0.36972182989120483,
+          "SoftPoop": 0.01974107325077057
+        },
+        "input_sha256": "699d24067c52c21922db3123d8f0c2bd17e537ea4ff4fa0cf902a491b9dafea0",
+        "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+      },
+      "max_probability_difference_from_mps_evaluation": 5.960464477539063e-08
+    },
+    {
+      "image_path": "Normal/Normal_0.jpg",
+      "true_label": "Normal",
+      "response": {
+        "status": "success",
+        "model_mode": "resnet18",
+        "model_version": "resnet18-v1",
+        "model_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+        "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+        "predicted_label": "Normal",
+        "class_probabilities": {
+          "Diarrhoea": 0.09229579567909241,
+          "LackOfWater": 0.21454794704914093,
+          "Normal": 0.5994995832443237,
+          "SoftPoop": 0.0936567410826683
+        },
+        "input_sha256": "a852e9d62311290517b41714c45cc96ea5a81a0069e5b3eb1513d44cf519eec9",
+        "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+      },
+      "max_probability_difference_from_mps_evaluation": 8.344650268554688e-07
+    },
+    {
+      "image_path": "SoftPoop/SoftPoop_100.jpg",
+      "true_label": "SoftPoop",
+      "response": {
+        "status": "success",
+        "model_mode": "resnet18",
+        "model_version": "resnet18-v1",
+        "model_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+        "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+        "predicted_label": "Normal",
+        "class_probabilities": {
+          "Diarrhoea": 0.2142578661441803,
+          "LackOfWater": 0.1676161140203476,
+          "Normal": 0.3470293879508972,
+          "SoftPoop": 0.2710966467857361
+        },
+        "input_sha256": "5eb60b0461921b4197d958f6e23e61fbe6a8e7e54a827bfcb4bd2e29883e2c06",
+        "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+      },
+      "max_probability_difference_from_mps_evaluation": 8.046627044677734e-07
+    }
+  ],
+  "docker_offline_smoke": {
+    "health": {
+      "status": "ok",
+      "service": "pawguide-vision",
+      "model_mode": "resnet18",
+      "model_ready": true
+    },
+    "image_path": "Diarrhoea/Diarrhoea_1.jpg",
+    "prediction": {
+      "status": "success",
+      "model_mode": "resnet18",
+      "model_version": "resnet18-v1",
+      "model_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+      "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+      "predicted_label": "Diarrhoea",
+      "class_probabilities": {
+        "Diarrhoea": 0.8463377952575684,
+        "LackOfWater": 0.008327363058924675,
+        "Normal": 0.05878624692559242,
+        "SoftPoop": 0.0865485817193985
+      },
+      "input_sha256": "1d8b48ee0d2fdcca22388d01c83d844b525bd731993e120aca4f6a6e8b2b728a",
+      "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+    },
+    "external_network": "disabled"
+  },
+  "source_hashes_match_current_files": true,
+  "unit_tests_passed": 19
+}

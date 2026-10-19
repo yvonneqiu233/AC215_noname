@@ -125,7 +125,12 @@ services:
       - "127.0.0.1:8003:8003"
 
     environment:
-      VISION_MODE: placeholder
+      VISION_MODE: ${VISION_MODE:-placeholder}
+      VISION_CHECKPOINT: /app/artifacts/resnet18-v1/best.pt
+      VISION_DEVICE: cpu
+
+    volumes:
+      - ./artifacts/vision:/app/artifacts:ro
 
     restart: unless-stopped
 
