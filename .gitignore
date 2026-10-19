@@ -16,6 +16,7 @@ app/runtime/
 backend/runtime/
 
 # Task B: source images, local dataset manifests and trained weights
-data/vision/
+data/vision/*
+!data/vision/*.dvc
 artifacts/vision/*
 !artifacts/vision/*.dvc

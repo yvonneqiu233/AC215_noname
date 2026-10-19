@@ -81,7 +81,8 @@ upload limits.
 
 Raw images and model weights are ignored by Git. Keep the small split manifests,
 metadata, configuration and metrics in `vision/reports/` for a recorded run.
-Share the matching checkpoint separately, checking its SHA-256 against metrics.
+The model artifact directory has been published through DVC. See the version
+management and recovery instructions below for the remote and checksum checks.
 
 ## 3. Train the MS2 baseline
 
@@ -233,3 +234,117 @@ a teammate's machine before the checkpoint is restored.
 Training is an offline job. Uploading a photograph only runs inference with the
 loaded checkpoint. These exploratory image-level results do not establish
 generalization to new dogs or clinical usefulness; probabilities are uncalibrated.
+
+## Version management and recovery
+
+### What identifies this baseline
+
+- Upstream image source revision: `d3e3518b123233be01af1d85dec812d3b834d1a2`.
+- Raw snapshot: `data/vision/raw-v1/`, a copy of the 1,623 source images,
+  including all six conflicting-label copies. Source images are unchanged.
+- Cleaned dataset: the recorded manifest selects 1,617 images and fixes the
+  train/validation/test memberships. `conflicts.json` records the six excluded
+  images and their hashes; `duplicates.json` records same-label deduplication.
+- Manifest SHA-256: `7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f`.
+- Preprocessing ID: `resnet18-imagenet1k-v1-rgb-v1`. Code is versioned in Git;
+  `config.json`, `uv.lock` and the checkpoint preserve its parameters/environment.
+- Model version: `resnet18-v1`; checkpoint SHA-256:
+  `8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed`.
+
+Intermediate image tensors are computed on demand with the shared deterministic
+transform; they are not separately persisted. The cleaned dataset is represented
+by a versioned selection manifest over immutable raw images. Restore raw data,
+manifest, matching source code and dependencies together to reproduce this stage.
+
+### Publish the raw-image snapshot
+
+Run from the repository root. The model directory is already published; these
+commands add the raw-image snapshot. `copytree` refuses to overwrite an existing
+snapshot. Copy only `datasets/`, not the upstream repository's `.git` directory.
+The root `.gitignore` allows Vision `.dvc` pointers while excluding their data.
+
+```bash
+# If application-default credentials are not already configured:
+gcloud auth application-default login
+
+python3 - <<'PYRAW'
+from pathlib import Path
+import shutil
+shutil.copytree(
+    Path("data/vision/MC-SCMNet/datasets"),
+    Path("data/vision/raw-v1"),
+)
+PYRAW
+
+uvx --from 'dvc[gs]' dvc add data/vision/raw-v1
+uvx --from 'dvc[gs]' dvc push data/vision/raw-v1.dvc -r pawguide-storage
+```
+
+Use an account with access to `gs://pawguide-dvc-yvonneqiu/dvc_store`.
+After the push succeeds, commit `.gitignore`, `data/vision/raw-v1.dvc` and these
+documentation changes to `milestone2`, then push Git. Until that pointer and
+its contents are published, only the existing model artifact can be restored
+through DVC. If the snapshot already exists, inspect/reuse it and continue
+with `dvc add` rather than copying a source directory inside it.
+
+### Restore for inference
+
+In a clean clone, check out the desired Git commit (or the team's `milestone2`
+branch for its latest version). Authenticate with a bucket-readable account,
+then run these commands from the repository root:
+
+```bash
+uvx --from 'dvc[gs]' dvc pull artifacts/vision/resnet18-v1.dvc -r pawguide-storage
+
+python3 - <<'PYMODEL'
+import hashlib
+import json
+from pathlib import Path
+run = Path("artifacts/vision/resnet18-v1")
+expected = json.loads(Path("vision/reports/resnet18-v1/metrics.json").read_text())
+assert hashlib.sha256((run / "best.pt").read_bytes()).hexdigest() == expected["model_sha256"]
+assert hashlib.sha256((run / "manifest.json").read_bytes()).hexdigest() == expected["dataset_snapshot_id"]
+print("Model and manifest hashes verified")
+PYMODEL
+
+VISION_MODE=resnet18 docker compose up -d --build vision-api
+curl --fail http://localhost:8003/health
+```
+
+The health response should report `model_mode: resnet18` and `model_ready: true`.
+Inference does not require the training images or retraining. To check a real
+prediction, upload an available image through `/docs` or `POST /predict`.
+Credentials are supplied through local Application Default Credentials; never
+commit credentials to the repository. The Vision inference container only
+needs the read-only checkpoint mount, not GCS credentials.
+
+### Restore raw data and reproduce training
+
+After the raw-image publication above is complete:
+
+```bash
+uvx --from 'dvc[gs]' dvc pull data/vision/raw-v1.dvc -r pawguide-storage
+uv sync --project vision --locked
+
+uv run --project vision --locked python vision/train.py \
+  --data data/vision/raw-v1 \
+  --prepared vision/reports/resnet18-v1 \
+  --output artifacts/vision/resnet18-reproduction \
+  --model-version resnet18-reproduction
+```
+
+The trainer verifies the recorded manifest and retained image hashes before
+training. It reuses the saved split and refuses to overwrite an existing output
+directory. The original clone-based preparation workflow is for preparing a new
+dataset version; it is not required when restoring this recorded baseline.
+
+For a future version, create a new raw snapshot/run directory, preserve its
+source revision, audit, split and preprocessing specification, and publish its
+DVC pointer and model metadata together in Git. To roll back, check out the
+older Git revision and pull the pointers recorded there; do not combine a new
+manifest with an old checkpoint. Keep earlier remote artifacts available.
+
+The earlier offline Docker check verified serving from a local checkpoint.
+A separate clean-clone `dvc pull`, checksum check and prediction should be
+recorded to demonstrate recovery from GCS; the instructions above do not claim
+that this remote recovery test has already been performed.
