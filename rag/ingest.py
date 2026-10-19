@@ -3,17 +3,35 @@ from pathlib import Path
 import json
 import fitz  # PyMuPDF
 import os
+import re
+
 
 RAW_DIR = Path("/app/data/raw")
 OUTPUT_DIR = Path("/app/data/processed")
 DATASET_VERSION = os.environ["DATASET_VERSION"]
+
+def clean_text(text):
+    # 1. Normalize different newline formats
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    # 2. Remove extra spaces and tabs
+    text = re.sub(r"[ \t]+", " ", text)
+
+    # 3. Remove spaces around newlines
+    text = re.sub(r" *\n *", "\n", text)
+
+    # 4. Remove excessive blank lines
+    text = re.sub(r"\n{3,}", "\n\n", text)
+
+    # 5. Remove leading/trailing whitespace
+    return text.strip()
 
 def extract_pdf(pdf_path):
     pages = []
 
     with fitz.open(pdf_path) as document:
         for page_number, page in enumerate(document, start=1):
-            text = page.get_text("text").strip()
+            text = clean_text(page.get_text("text"))
 
             if not text:
                 continue
