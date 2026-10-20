@@ -9,11 +9,8 @@ from retrieve import initialize, retrieve
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize the embedding model and ChromaDB connection once at startup,
-    # rather than reloading them for every incoming question.
+    # Initialize the embedding model and ChromaDB connection once at startup
     initialize()
-
-    # Keep these resources available while the API is running.
     yield
 
 
@@ -29,30 +26,26 @@ app = FastAPI(
 
 class RetrieveRequest(BaseModel):
     # Define the expected JSON request body and validate incoming parameters.
-    query: str = Field(min_length=1)  # User question; cannot be empty.
-    top_k: int = Field(default=3, ge=1, le=20)  # Number of passages to retrieve.
+    query: str = Field(min_length=1)  
+    top_k: int = Field(default=3, ge=1, le=20) 
 
 
 @app.get("/health")
 def health():
-    # Simple health endpoint to confirm that the API is responding.
     return {"status": "ok"}
 
 
 @app.post("/retrieve")
 def retrieve_endpoint(request: RetrieveRequest):
     # Receive a POST request containing a question and top_k.
-    # FastAPI validates the input using RetrieveRequest.
 
     # Call retrieve.py to embed the question and search ChromaDB
-    # for the most relevant veterinary passages.
     passages = retrieve(
         query=request.query,
         top_k=request.top_k,
     )
 
     # Return the retrieved passages and original question as JSON.
-    # The backend can then display or use the passages as supporting evidence.
     return {
         "query": request.query,
         "results": passages,

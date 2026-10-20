@@ -5,12 +5,6 @@ import sys
 
 # --------------------------------------------------
 # 1. Define the RAG indexing pipeline
-#
-# The original PDFs are tracked by DVC and stored
-# remotely in Google Cloud Storage.
-#
-# This script assumes the PDFs have already been
-# restored to /app/data/raw.
 # --------------------------------------------------
 
 PIPELINE_STEPS = [
@@ -23,9 +17,6 @@ PIPELINE_STEPS = [
 
 # --------------------------------------------------
 # 2. Execute each pipeline step sequentially
-#
-# Stop immediately if any step fails, preventing
-# incomplete data from being loaded into ChromaDB.
 # --------------------------------------------------
 
 def main():
