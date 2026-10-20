@@ -44,6 +44,137 @@ Stop the app while retaining its data:
 ```bash
 docker compose stop
 ```
+## Frontend, backend, and service integration (MS2)
+
+### User interface — Streamlit (`app/`)
+
+The Streamlit application is a minimal working prototype organized around four
+workflows:
+
+| UI section | User action | Backend interaction |
+| --- | --- | --- |
+| **Daily Check-in** | Record a puppy's age, weight, appetite, activity, stool consistency, and notes; optionally upload a stool image | `POST /records`, then `POST /records/{record_id}/image` for image uploads |
+| **Health Overview** | View weight trends and health-record summaries | `GET /records/{puppy_id}` |
+| **Health History** | Review earlier check-ins, saved photos, and associated model predictions | `GET /records/{puppy_id}` and `GET /records/{record_id}/image` |
+| **PawGuide Assistant** | Ask a puppy-care question and inspect retrieved source passages | `POST /ask` |
+
+The demo UI uses a sample puppy identifier (`puppy_001`). Streamlit communicates
+with FastAPI over HTTP; it does **not** connect directly to SQLite, ChromaDB, or
+the vision model. The frontend API base URL is controlled by
+`PAWGUIDE_API_URL` (set to `http://backend:8000` inside Compose).
+
+### Backend — FastAPI (`backend/`)
+
+The backend validates incoming data using Pydantic, stores longitudinal health
+records, associates uploaded images with check-ins, and routes requests to the
+RAG and Vision APIs. The current endpoints are:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Backend availability check |
+| `POST` | `/records` | Validate and save a check-in; return its new record ID |
+| `GET` | `/records/{puppy_id}` | Retrieve ordered check-in history with associated image-analysis metadata |
+| `POST` | `/records/{record_id}/image` | Validate, classify, and save one stool photograph associated with a record |
+| `GET` | `/records/{record_id}/image` | Serve the stored photograph to Health History |
+| `POST` | `/vision/predict` | Forward an image to the Vision API without saving a check-in |
+| `POST` | `/ask` | Forward a question to the RAG API and return source passages |
+
+The backend uses Python's built-in **SQLite** database at
+`backend/runtime/pawguide.db` when run locally, or `/app/runtime/pawguide.db`
+inside its container. Two tables are created on startup:
+
+- `checkins`: puppy ID, observation date, age, weight, appetite, activity,
+  stool consistency, and notes.
+- `checkin_images`: a one-to-one record link, stored image filename, SHA-256
+  digest, inference status, predicted label, class probabilities, model mode,
+  model version, and an informational notice.
+
+Uploaded image files are stored under `runtime/images/` alongside the SQLite
+file. In Docker, the named volume `backend_data:/app/runtime` preserves both
+records and images across normal container restarts and `docker compose down`
+(without `-v`). The raw image itself is **not** stored in a SQLite BLOB: the
+database stores the filename and analysis metadata.
+
+The backend talks to other services using Compose DNS names and environment
+variables: `RAG_API_URL=http://rag-api:8001` and
+`VISION_API_URL=http://vision-api:8003`. The RAG service accesses ChromaDB at
+`chromadb:8000` *inside* the Compose network (host access uses port 8002).
+These internal URLs differ from the public localhost URLs used to test APIs
+from your computer.
+
+The assistant currently returns retrieved evidence passages rather than an
+LLM-generated veterinary answer. Stool image predictions are an exploratory
+baseline and **not a veterinary diagnosis**.
+
+### Container orchestration — Docker Compose
+
+`docker-compose.yaml` coordinates the services below. Each custom Python
+service has its own Docker build context, `pyproject.toml`, and locked `uv`
+dependencies; ChromaDB is a third-party image. The offline `rag-pipeline`
+container is enabled on demand with the `indexing` profile rather than during
+normal application startup.
+
+| Compose service | Host port | Responsibility |
+| --- | --- | --- |
+| `frontend` | `8501` | Streamlit interface |
+| `backend` | `8000` | FastAPI application, SQLite, upload storage and API orchestration |
+| `rag-api` | `8001` | Sentence embeddings and ChromaDB passage retrieval |
+| `chromadb` | `8002` | Persistent veterinary document vector database |
+| `vision-api` | `8003` | ResNet18 image classification |
+| `chroma-init` | None | One-time check/copy of downloaded DVC snapshot into writable ChromaDB storage |
+| `rag-pipeline` (optional) | None | Offline document ingestion, chunking, embedding and indexing |
+
+The `chroma-init` service restores `data/chroma_snapshot/` into
+`data/chroma_server/` **only if the working SQLite database file is absent**.
+It does not overwrite an existing database; a stale or empty *existing* working
+database must be examined and backed up before replacement. First-time users
+must complete the `dvc pull` step before starting Compose. The RAG embedding
+model may take time to load, so test retrieval only after its API has finished
+starting. If the Compose version includes a RAG health check, the backend waits
+for the RAG API's readiness instead of merely its container startup.
+
+### End-to-end verification and sample evidence
+
+From the repository root, check the container status and service health:
+
+```bash
+docker compose -f docker-compose.yaml config --quiet
+docker compose -f docker-compose.yaml ps
+curl --fail http://127.0.0.1:8000/health
+curl --fail http://127.0.0.1:8003/health
+```
+
+The trained vision service should report `model_mode: resnet18` and
+`model_ready: true`. To test the full backend → RAG API → ChromaDB path:
+
+```bash
+curl -X POST http://127.0.0.1:8000/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What are signs of dehydration in puppies?","top_k":3}'
+```
+
+A successful response contains a `question` and a `passages` array. Each
+passage contains the source PDF, page number, text, and cosine distance. This
+retrieval demonstrates integration, **not** the clinical quality of the
+retrieved passages. The RAG section below explains how they are generated.
+
+For the user-facing end-to-end demonstration:
+
+1. Open `http://localhost:8501` and save a **Daily Check-in** without an image.
+2. Confirm the record appears in **Health History** and affects **Health Overview**.
+3. Save another check-in with a JPEG/PNG stool image. Confirm the photo and
+   exploratory ResNet18 classification appear in **Health History**.
+4. Ask the dehydration question in **PawGuide Assistant** and confirm the
+   retrieved passages and PDF/page attributions appear.
+5. Restart the services with `docker compose -f docker-compose.yaml restart`;
+   after they become ready, verify records and uploaded images remain available.
+
+For MS2 submission, include **actual screenshots and logs** of a running Docker
+instance, these sample input/output interactions, the wireframe, and the RAG
+and vision experiment runs. Do not treat the commands in this README as a
+substitute for evidence. Keep secrets, raw databases, and downloaded DVC blobs
+out of Git; commit source code, Compose configuration, `.dvc` pointers, reports,
+and the README instead.
 
 ## RAG pipeline (MS2)
 
