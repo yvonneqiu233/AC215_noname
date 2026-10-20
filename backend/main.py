@@ -17,18 +17,26 @@ import json
 import uuid
 from fastapi.responses import FileResponse
 
+# 1. LOCAL PERSISTENT STORAGE
+# __file__ is this Python file; runtime/ sits next to it.
+# Locally: backend/runtime/pawguide.db. In Docker: /app/runtime/pawguide.db.
+# Docker Compose mounts a named volume at /app/runtime so restarting/removing
+# the container (without removing volumes) preserves records and image files.
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "runtime"
 DB_PATH = DATA_DIR / "pawguide.db"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+# Construct the backend web server.
 app = FastAPI(
     title="PawGuide API",
     version="0.1.0",
     description="Backend API for puppy health monitoring"
 )
 
+# A context manager ensures that each SQLite connection is committed on success,
+# rolled back when an exception occurs, and always closed.
 @contextmanager
 def db_connection():
     """Give each operation a connection and commit or roll back its transaction."""
@@ -49,7 +57,11 @@ def db_connection():
         conn.close()
 
 
-
+# 2. DATABASE SCHEMA
+# "IF NOT EXISTS" makes it safe to run again when the service restarts.
+# checkins stores longitudinal health observations for a puppy.
+# checkin_images stores at most one uploaded image per record, plus model output.
+# The image itself is kept on disk, not inside a database BLOB.
 def initialize_database():
     """Create missing tables on startup; this is not a schema migration system."""
     with db_connection() as conn:
@@ -89,7 +101,9 @@ def initialize_database():
 
 initialize_database()
 
-
+# 3. REQUEST VALIDATION
+# Pydantic checks JSON structure and constraints before the endpoint runs.
+# For example, age_weeks must be >= 1 and weight_kg must be > 0 when supplied.
 class CheckIn(BaseModel):
     """Validate observation input; None means an optional measurement is unknown."""
     puppy_id: str = Field(min_length=1)
@@ -112,6 +126,8 @@ def health():
     }
 
 # save puppy's daily health record
+# POST /records accepts one CheckIn JSON object and inserts it into SQLite.
+# HTTP 201 indicates a new resource was created.
 @app.post("/records", status_code=201)
 def create_record(record: CheckIn):
     """Save an observation and return its ID for a subsequent image upload."""
@@ -148,6 +164,8 @@ def create_record(record: CheckIn):
     }
 
 # retrieve puppy's health history
+# GET /records/{puppy_id} returns the puppy's time-ordered records.
+# A LEFT JOIN keeps check-ins even if they have no uploaded photograph.
 @app.get("/records/{puppy_id}")
 def get_records(puppy_id: str):
     """Return newest-first observations with optional saved image analysis."""
@@ -187,19 +205,24 @@ def get_records(puppy_id: str):
         "records": records
     }
 
-
+# 4. RAG INTEGRATION
+# The backend is an API gateway. It does NOT perform embedding or vector search.
+# Docker Compose sets RAG_API_URL=http://rag-api:8001; localhost is the fallback
+# for running the backend outside Docker.
 RAG_API_URL = os.getenv(
     "RAG_API_URL",
     "http://localhost:8001"
 )
 
-
+# The incoming frontend payload uses "question", whereas RAG expects "query".
+# top_k limits the maximum number of retrieved passages (1 through 20).
 class AskRequest(BaseModel):
     """Bound the number of source passages requested from the retrieval API."""
     question: str = Field(min_length=1)
     top_k: int = Field(default=3, ge=1, le=20)
 
-
+# POST /ask forwards the question to RAG API POST /retrieve.
+# The returned passages include source/page/text/distance supplied by RAG.
 @app.post("/ask")
 def ask_pawguide(request: AskRequest):
     """Forward a question and return cited passages without generating an answer."""
@@ -234,7 +257,9 @@ def ask_pawguide(request: AskRequest):
         )
 
 
-# vision model integration
+# 5. VISION INTEGRATION
+# The trained ResNet18 model lives in a separate vision-api container.
+# Our backend forwards image bytes; it does not run PyTorch inference itself.
 VISION_API_URL = os.getenv(
     "VISION_API_URL",
     "http://localhost:8003"
@@ -286,7 +311,7 @@ async def predict_stool_image(
         response.raise_for_status()
 
         return response.json()
-
+    # Network errors, timeouts, and HTTP failures become a 503 for the UI.
     except requests.RequestException as exc:
         raise HTTPException(
             status_code=503,
@@ -302,10 +327,12 @@ async def predict_stool_image(
     finally:
         await file.close()
 
-# Linked stool image storage and vision analysis
 IMAGE_DIR = DATA_DIR / "images"
 IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
+# 6. LINKED PHOTO + MODEL PREDICTION (PERSISTED)
+# POST /records/{record_id}/image is the endpoint used to attach an image to
+# an existing check-in, classify it, and persist BOTH the image and result.
 @app.post("/records/{record_id}/image")
 def upload_record_image(
     record_id: int,
@@ -458,7 +485,9 @@ def upload_record_image(
         "analysis": result
     }
 
-# Retrieve a stool photograph linked to a check-in
+# 7. IMAGE RETRIEVAL
+# The frontend calls GET /records/{record_id}/image to show the original photo
+# next to its stored classification in the Health History tab.
 @app.get("/records/{record_id}/image")
 def get_record_image(record_id: int):
     """Serve the saved image by record ID, using the filename stored in SQLite."""

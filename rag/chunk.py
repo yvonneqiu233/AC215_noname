@@ -18,7 +18,6 @@ MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 # Size bounds are in characters, not model tokens.
 MAX_CHARS = 1200
 MIN_CHARS = 250
-# Lower adjacent-sentence similarity suggests a topic shift.
 SIMILARITY_THRESHOLD = 0.55
 
 
@@ -98,7 +97,7 @@ def semantic_chunk(text, model):
         current_text = " ".join(current_sentences)
         next_sentence = sentences[i]
 
-        # Compare consecutive sentences, rather than the entire current chunk.
+        # Compare consecutive sentences
         similarity = float(np.dot(embeddings[i - 1], embeddings[i]))
 
         # Avoid semantic splits while the current chunk is still very short.

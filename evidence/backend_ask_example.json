@@ -1,0 +1,23 @@
+{
+    "question": "What are common symptoms of digestive problems in dogs?",
+    "passages": [
+        {
+            "source": "puppy_book_1.pdf",
+            "page": 12,
+            "text": "Other indicators are obvious: vomiting, diarrhea, lethargy, blood in urine or stool, coughing, etc. Of course,\nmost pets will experience some of these symptoms from time to time, but if they exhibit one or more of these\nsymptoms for more than 24 hours or are visibly uncomfortable, call the vet. If you ever are concerned about\nyour pet\u2019s well-being please call, that is why we are here!",
+            "distance": 0.3566885
+        },
+        {
+            "source": "puppy_book_2.pdf",
+            "page": 15,
+            "text": "Heavy\nmeals and indigestible food can\nlead to digestive disorders. \u2013 \u0007Examples of large breed dogs include:\nBoxer, German Shepherd, Golden Retriever,\nLabrador Retriever, Pointer\n\u2013 \u0007Examples of giant breed dogs include:\nGreat Dane, Mastiff, Rottweiler, St. Bernard\nLarge and Giant Breed Dogs\nNutrition",
+            "distance": 0.39207143
+        },
+        {
+            "source": "puppy_book_2.pdf",
+            "page": 15,
+            "text": "While some large breed dogs are\nprone to digestive sensitivities,\nall can benefit from highly\ndigestible proteins to maximize\nnutrient absorption, as large\ndogs can be more prone to having\npoor stool quality compared to\nsmaller dogs. Large breed dogs take\napproximately 15 months to\nreach full growth\u2014almost seven\nmonths longer than small breed\ndogs, and the right food helps\nmaintain optimal body condition.",
+            "distance": 0.46544808
+        }
+    ]
+}

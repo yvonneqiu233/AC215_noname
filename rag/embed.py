@@ -16,7 +16,6 @@ CHUNKS_FILE = DATA_DIR / "semantic_chunks.json"
 EMBEDDINGS_FILE = DATA_DIR / "embeddings.npy"
 METADATA_FILE = DATA_DIR / "embedding_metadata.json"
 
-# Use the same embedding model later for retrieval queries.
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
@@ -49,7 +48,7 @@ def main():
         "model": MODEL_NAME,
         "dimension": int(embeddings.shape[1]),  # MiniLM produces 384 values per chunk.
         "count": len(chunks),
-        "chunks": chunks,  # Preserve source, page, IDs, and text for retrieval.
+        "chunks": chunks, 
     }
 
     METADATA_FILE.write_text(
