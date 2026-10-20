@@ -85,7 +85,7 @@ Machine-readable details: [metrics.json](metrics.json), [history.json](history.j
 - The CPU Docker image built successfully and served a real-image prediction with external networking disabled.
 - Detailed checks: [verification.json](verification.json).
 
-The checkpoint and associated run artifacts have been uploaded to the shared DVC remote `pawguide-storage`, tracked by `artifacts/vision/resnet18-v1.dvc`. Restore them with `uvx --from 'dvc[gs]' dvc pull artifacts/vision/resnet18-v1.dvc -r pawguide-storage` and verify the checkpoint SHA-256 above. Raw images are a separate snapshot published using the [Vision version-management and recovery workflow](../../README.md#version-management-and-recovery). To reproduce training, use this report directory as `--prepared`, the restored raw snapshot as `--data`, and a new output directory.
+The checkpoint and associated run artifacts have been uploaded to the shared DVC remote `pawguide-storage`, tracked by `artifacts/vision/resnet18-v1.dvc`. Restore them with `uvx --from 'dvc[gs]' dvc pull artifacts/vision/resnet18-v1.dvc -r pawguide-storage` and verify the checkpoint SHA-256 above. Raw images are a separate snapshot published using the [Vision version-management and recovery workflow](../../../README.md#vision-data-and-model-versioning). To reproduce training, use this report directory as `--prepared`, the restored raw snapshot as `--data`, and a new output directory.
 
 ## Limitations and next steps
 
