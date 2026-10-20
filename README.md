@@ -1,5 +1,70 @@
 # PawGuide
 
+## RAG pipeline (MS2)
+
+The RAG component builds a searchable veterinary knowledge base from puppy-care PDF documents. It separates offline indexing from online retrieval using two Docker services.
+
+The indexing pipeline (`rag/`) runs four sequential steps:
+
+1. **Ingestion:** `ingest.py` extracts and cleans PDF text using PyMuPDF, preserving source filenames and page numbers.
+2. **Semantic chunking:** `chunk.py` groups sentences based on adjacent-sentence embedding similarity and chunk-size constraints.
+3. **Embedding:** `embed.py` generates 384-dimensional vectors using `sentence-transformers/all-MiniLM-L6-v2`.
+4. **Vector storage:** `load.py` uploads embeddings and metadata into the `veterinary_knowledge_semantic` ChromaDB collection using cosine distance.
+
+The pipeline is orchestrated by `run_pipeline.py`. The separate FastAPI retrieval service (`rag-api/`) exposes `POST /retrieve`, which embeds user queries using the same model and returns the top-k matching passages with source PDF, page number, and cosine distance. The backend connects this service to the Streamlit interface.
+
+From the repository root, after restoring the DVC-tracked PDFs:
+
+```bash
+docker compose up -d chromadb
+docker compose --profile indexing run --rm --build rag-pipeline
+docker compose up -d --build
+```
+
+The Streamlit interface is available at `http://localhost:8501`, and the RAG API documentation and interactive retrieval testing are available at `http://localhost:8001/docs`.
+
+## RAG data versioning
+
+RAG uses Git, DVC, and Google Cloud Storage (GCS) to track the original documents, intermediate processing outputs, and a restorable ChromaDB snapshot.
+
+| Stage | Versioned content | Storage |
+| --- | --- | --- |
+| Raw documents | `data/raw/`: original puppy-care PDF documents | DVC pointer `data/raw.dvc` |
+| Cleaned documents | `data/processed/documents.json`: extracted and normalized PDF text with source and page metadata | DVC pointer `data/processed.dvc` |
+| Semantic chunks | `data/processed/semantic_chunks.json`: sentence-based semantic chunks and source metadata | DVC pointer `data/processed.dvc` |
+| Embeddings | `data/processed/embeddings.npy` and `embedding_metadata.json`: document vectors and associated metadata | DVC pointer `data/processed.dvc` |
+| ChromaDB snapshot | `data/chroma_snapshot/`: persisted vector database files for restoration without re-indexing | DVC pointer `data/chroma_snapshot.dvc` |
+
+The shared DVC remote is `pawguide-storage`, located at `gs://pawguide-dvc-yvonneqiu/dvc_store`. Git stores the `.dvc` metadata files containing content hashes, while GCS stores the corresponding data artifacts. Git history and DVC together allow previous data states to be recovered.
+
+The live ChromaDB database is persisted separately under `data/chroma_server/`. Its snapshot is tracked by DVC and can be restored without repeating PDF extraction, chunking, and embedding.
+
+To restore the versioned data:
+
+```bash
+uvx --from 'dvc[gs]' dvc pull -r pawguide-storage
+```
+
+To update the processed RAG artifacts after re-indexing:
+
+```bash
+uvx --from 'dvc[gs]' dvc add data/processed
+uvx --from 'dvc[gs]' dvc push -r pawguide-storage
+```
+
+To update the ChromaDB snapshot, stop the database and its dependent services before copying the persistent database:
+
+```bash
+docker compose stop frontend backend rag-api chromadb
+mkdir -p data/chroma_snapshot
+rsync -a --delete data/chroma_server/ data/chroma_snapshot/
+
+uvx --from 'dvc[gs]' dvc add data/chroma_snapshot
+uvx --from 'dvc[gs]' dvc push -r pawguide-storage
+```
+
+Updated `.dvc` pointers are committed to Git alongside the corresponding pipeline changes. Restoring a matching Git revision and pulling its DVC artifacts recovers the associated raw documents, processed data, and saved vector database snapshot.
+
 ## Vision baseline (MS2)
 
 The vision component prepares the public DFML subset and trains an
