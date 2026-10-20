@@ -190,6 +190,17 @@ The indexing pipeline (`rag/`) runs four sequential steps:
 The pipeline is orchestrated by `run_pipeline.py`. The separate FastAPI retrieval service (`rag-api/`) exposes `POST /retrieve`, which embeds user queries using the same model and returns the top-k matching passages with source PDF, page number, and cosine distance. The backend connects this service to the Streamlit interface. The current
 assistant displays retrieved passages; it does not generate an LLM answer.
 
+## RAG Pipeline and Retrieval Evidence
+
+The `evidence/` directory contains reproducible examples demonstrating the RAG workflow.
+
+- `rag_pipeline.log`: Execution logs from the containerized indexing pipeline, including document ingestion, semantic chunking, embedding generation, and ChromaDB loading.
+- `rag_api.log`: Logs from the FastAPI retrieval service.
+- `retrieval_example.json`: Example response from `POST /retrieve`, demonstrating retrieval of veterinary passages from ChromaDB.
+- `backend_ask_example.json`: Optional integration test demonstrating retrieval through the main PawGuide backend.
+
+The pipeline uses DVC-tracked puppy-care PDF documents as input. The retrieval example uses the query: *"What are common symptoms of digestive problems in dogs?"*
+
 ### Re-index documents (optional)
 
 To process changed PDFs, restore the source documents and the snapshot required
