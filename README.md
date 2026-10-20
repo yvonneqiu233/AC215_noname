@@ -133,49 +133,6 @@ model may take time to load, so test retrieval only after its API has finished
 starting. If the Compose version includes a RAG health check, the backend waits
 for the RAG API's readiness instead of merely its container startup.
 
-### End-to-end verification and sample evidence
-
-From the repository root, check the container status and service health:
-
-```bash
-docker compose -f docker-compose.yaml config --quiet
-docker compose -f docker-compose.yaml ps
-curl --fail http://127.0.0.1:8000/health
-curl --fail http://127.0.0.1:8003/health
-```
-
-The trained vision service should report `model_mode: resnet18` and
-`model_ready: true`. To test the full backend → RAG API → ChromaDB path:
-
-```bash
-curl -X POST http://127.0.0.1:8000/ask \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"What are signs of dehydration in puppies?","top_k":3}'
-```
-
-A successful response contains a `question` and a `passages` array. Each
-passage contains the source PDF, page number, text, and cosine distance. This
-retrieval demonstrates integration, **not** the clinical quality of the
-retrieved passages. The RAG section below explains how they are generated.
-
-For the user-facing end-to-end demonstration:
-
-1. Open `http://localhost:8501` and save a **Daily Check-in** without an image.
-2. Confirm the record appears in **Health History** and affects **Health Overview**.
-3. Save another check-in with a JPEG/PNG stool image. Confirm the photo and
-   exploratory ResNet18 classification appear in **Health History**.
-4. Ask the dehydration question in **PawGuide Assistant** and confirm the
-   retrieved passages and PDF/page attributions appear.
-5. Restart the services with `docker compose -f docker-compose.yaml restart`;
-   after they become ready, verify records and uploaded images remain available.
-
-For MS2 submission, include **actual screenshots and logs** of a running Docker
-instance, these sample input/output interactions, the wireframe, and the RAG
-and vision experiment runs. Do not treat the commands in this README as a
-substitute for evidence. Keep secrets, raw databases, and downloaded DVC blobs
-out of Git; commit source code, Compose configuration, `.dvc` pointers, reports,
-and the README instead.
-
 ## RAG pipeline (MS2)
 
 The RAG component builds a searchable veterinary knowledge base from puppy-care PDF documents. It separates offline indexing from online retrieval using two Docker services.
