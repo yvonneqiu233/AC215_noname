@@ -124,13 +124,13 @@ services:
     ports:
       - "127.0.0.1:8003:8003"
 
-    environment:
-      VISION_MODE: ${VISION_MODE:-placeholder}
-      VISION_CHECKPOINT: /app/artifacts/resnet18-v1/best.pt
-      VISION_DEVICE: cpu
-
     volumes:
-      - ./artifacts/vision:/app/artifacts:ro
+      - ./artifacts/vision/resnet18-v1:/app/artifacts/vision/resnet18-v1:ro
+
+    environment:
+      VISION_MODE: resnet18
+      VISION_DEVICE: cpu
+      VISION_CHECKPOINT: /app/artifacts/vision/resnet18-v1/best.pt
 
     restart: unless-stopped
 
