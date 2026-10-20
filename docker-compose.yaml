@@ -163,6 +163,26 @@ services:
 
     restart: unless-stopped
    
+  # One-shot offline data audit and shared ImageNet preprocessing validation.
+  # Restore data/vision/raw-v1.dvc first; ordinary app startup skips this job.
+  vision-prepare:
+    build:
+      context: ./vision
+      target: preparation
+    profiles: [vision-data]
+    volumes:
+      - ./data/vision/raw-v1:/data/raw:ro
+      - ./data/vision/raw-v1.dvc:/data/raw-v1.dvc:ro
+      - ./data/vision/container-runs:/output
+    command:
+      - --data
+      - /data/raw
+      - --output
+      - /output/${VISION_PREPARED_VERSION:-prepared-container-v1}
+      - --snapshot-pointer
+      - /data/raw-v1.dvc
+    restart: "no"
+
   # Vision API
   vision-api:
     build:

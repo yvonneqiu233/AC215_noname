@@ -188,6 +188,53 @@ Direct Python startup without `VISION_MODE` uses explicit placeholder mode
 (`status: not_analyzed`, no prediction). `VISION_CHECKPOINT` overrides the model
 path; `VISION_DEVICE` defaults to `cpu` for serving.
 
+### Containerized data preparation (MS2)
+
+Restore the immutable raw image snapshot once:
+
+```bash
+uvx --from 'dvc[gs]' dvc pull data/vision/raw-v1.dvc -r pawguide-storage
+```
+
+Then build and run the complete offline preparation pipeline with one command:
+
+```bash
+docker compose --profile vision-data run --rm --build vision-prepare
+```
+
+The `preparation` Docker target uses Vision's existing `pyproject.toml` and
+`uv.lock`. It mounts raw images and their DVC pointer read-only; only
+`data/vision/container-runs/` is writable. No checkpoint or GCS credentials are
+needed inside the container. The `vision-data` profile keeps this job out of
+normal application startup.
+
+The job validates/decodes images, applies EXIF orientation and RGB conversion,
+audits exact duplicates, excludes all copies of conflicting labels, and freezes
+the seed-42 exploratory image split. It then runs the shared ImageNet
+resize/crop/normalization on every retained image, checking for finite
+`float32` tensors of shape `3 × 224 × 224`. Tensors stay in memory and are
+regenerated during training rather than saved as a second dataset.
+
+Outputs under `data/vision/container-runs/prepared-container-v1/`:
+
+- `manifest.json`, `metadata.json`: sample hashes, labels, fixed split and counts.
+- `duplicates.json`, `conflicts.json`: cleaning audit without modifying originals.
+- `preprocessing.json`: completion status, DVC snapshot pointer, transform
+  parameters and a sample input hash → output shape/range record.
+
+An existing output directory is never overwritten. For another run, set a new
+name, for example `VISION_PREPARED_VERSION=prepared-container-v2` before the
+Compose command. A failed run may leave audit files; only `preprocessing.json`
+with `status: completed` confirms the full pipeline finished. This job uses the
+baseline's explicit image-level split; use `vision.py --groups` directly for
+experiments with known dog/capture groups.
+
+The [container run evidence](vision/reports/container-preparation/RESULTS.md)
+contains a summary, the successful run log and a preprocessing input/output
+example. It references the existing baseline manifest and metadata instead of
+keeping duplicate copies. Baseline training below continues to use the recorded
+experimental split.
+
 ### Reproduce training
 
 Restore the raw snapshot and reuse the recorded split rather than preparing a
@@ -247,12 +294,13 @@ remote artifacts available for rollback; never commit GCS credentials.
 
 | File | Purpose |
 | --- | --- |
+| `vision/prepare_pipeline.py` | Run the container data audit and validate every preprocessed tensor |
 | `vision/vision.py` | Audit source images and freeze the dataset split |
 | `vision/train.py` | Train the classifier, select a checkpoint and evaluate it |
 | `vision/resnet.py` | Shared architecture, preprocessing and device selection |
 | `vision/model.py` | Load the checkpoint and produce predictions |
 | `vision/main.py` | FastAPI health and image-upload endpoints |
-| `vision/Dockerfile` | Package the inference service; mount the checkpoint separately |
+| `vision/Dockerfile` | Shared dependencies with separate preparation and inference targets |
 | `vision/pyproject.toml`, `vision/uv.lock` | Declare and lock dependencies; Linux uses CPU Torch wheels |
 | `vision/tests/` | Data preparation, model and API contract checks |
 | `vision/reports/resnet18-v1/` | Recorded split, audit, configuration and measured results |
