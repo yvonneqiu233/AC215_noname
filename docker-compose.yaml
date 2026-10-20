@@ -19,7 +19,7 @@ services:
 
     depends_on:
       rag-api:
-        condition: service_started
+        condition: service_healthy
       vision-api:
         condition: service_started
 
@@ -54,7 +54,37 @@ services:
 
     restart: unless-stopped
 
+  # Initialize ChromaDB from the DVC snapshot
+  chroma-init:
+    image: alpine:3.20
+
+    volumes:
+      - ./data/chroma_snapshot:/snapshot:ro
+      - ./data/chroma_server:/working
+
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+
+        if [ ! -f /snapshot/chroma.sqlite3 ]; then
+          echo "ERROR: ChromaDB snapshot missing. Run dvc pull first."
+          exit 1
+        fi
+
+        if [ -f /working/chroma.sqlite3 ]; then
+          echo "Existing ChromaDB database found. Keeping it."
+        else
+          echo "Restoring ChromaDB from DVC snapshot..."
+          cp -a /snapshot/. /working/
+          echo "ChromaDB snapshot restored."
+        fi
+
+    restart: "no"
+
   # ChromaDB vector database
+    # ChromaDB vector database
   chromadb:
     image: chromadb/chroma:latest
 
@@ -67,6 +97,10 @@ services:
     environment:
       IS_PERSISTENT: "TRUE"
       PERSIST_DIRECTORY: /data
+
+    depends_on:
+      chroma-init:
+        condition: service_completed_successfully
 
     restart: unless-stopped
   
@@ -109,6 +143,17 @@ services:
 
     depends_on:
       - chromadb
+    
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8001/openapi.json')"
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
 
     restart: unless-stopped
    
