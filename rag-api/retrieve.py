@@ -51,7 +51,6 @@ CHROMA_PORT = int(os.getenv("CHROMA_PORT", "8000"))
 model = None
 collection = None
 
-
 def initialize():
     global model, collection
 
