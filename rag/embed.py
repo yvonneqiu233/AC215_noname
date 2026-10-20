@@ -1,3 +1,8 @@
+"""Indexing stage 3: encode passages and save their aligned source metadata.
+
+Reads semantic_chunks.json and writes embeddings.npy plus embedding_metadata.json.
+Retrieval queries must use the same embedding model and normalization settings.
+"""
 import json
 from pathlib import Path
 
@@ -16,6 +21,7 @@ MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 def main():
+    """Save one vector per chunk, preserving row order in the metadata file."""
     # Load the passages produced by the semantic chunking step.
     chunks = json.loads(
         CHUNKS_FILE.read_text(encoding="utf-8")

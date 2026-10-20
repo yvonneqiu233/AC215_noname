@@ -1,4 +1,9 @@
 
+"""Run PDF ingestion, chunking, embedding, and indexing as an offline job.
+
+Compose's indexing profile runs this script with /app as the working directory.
+Normal application startup can restore a database snapshot without running it.
+"""
 import subprocess
 import sys
 
@@ -24,11 +29,12 @@ PIPELINE_STEPS = [
 # --------------------------------------------------
 # 2. Execute each pipeline step sequentially
 #
-# Stop immediately if any step fails, preventing
-# incomplete data from being loaded into ChromaDB.
+# Stop before the next step if a subprocess fails. Files or database batches
+# already written by earlier work are not rolled back automatically.
 # --------------------------------------------------
 
 def main():
+    """Execute each script with this environment's Python and propagate failures."""
     for script in PIPELINE_STEPS:
         print(f"Running {script}...", flush=True)
 

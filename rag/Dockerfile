@@ -1,4 +1,5 @@
-
+# Offline indexing image: each run writes processed artifacts and upserts Chroma.
+# The Compose indexing profile keeps this job out of normal application startup.
 FROM python:3.11-slim
 
 # Install uv
@@ -6,7 +7,7 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /app
 
-# Copy dependency definitions first
+# Copy dependency definitions first to reuse installation after source edits.
 COPY pyproject.toml uv.lock ./
 
 # Install dependencies using the lock file

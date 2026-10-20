@@ -1,4 +1,6 @@
-
+# Online flow: frontend -> backend -> rag-api / vision-api; rag-api -> chromadb.
+# Restore DVC artifacts before startup. Indexing is an opt-in offline job below.
+# Published ports bind to localhost; services use Compose names internally.
 services:
 
   # FastAPI backend
@@ -11,6 +13,7 @@ services:
       - "127.0.0.1:8000:8000"
 
     volumes:
+      # Keep SQLite records and uploaded photos across container replacement.
       - backend_data:/app/runtime
 
     environment:
@@ -18,6 +21,8 @@ services:
       VISION_API_URL: http://vision-api:8003
 
     depends_on:
+      # RAG must pass its HTTP check. Vision is only required to have started;
+      # the backend reports a service error if an image request reaches it early.
       rag-api:
         condition: service_healthy
       vision-api:
@@ -54,7 +59,8 @@ services:
 
     restart: unless-stopped
 
-  # Initialize ChromaDB from the DVC snapshot
+  # One-shot restore: seed the working database only when it does not exist.
+  # Snapshot files remain read-only; subsequent database writes use /working.
   chroma-init:
     image: alpine:3.20
 
@@ -83,8 +89,7 @@ services:
 
     restart: "no"
 
-  # ChromaDB vector database
-    # ChromaDB vector database
+  # ChromaDB writes to a working directory separate from the versioned snapshot.
   chromadb:
     image: chromadb/chroma:latest
 
@@ -112,6 +117,7 @@ services:
     build: ./rag
 
     profiles:
+      # Ordinary `docker compose up` skips this data-writing indexing job.
       - indexing
 
     volumes:
@@ -167,9 +173,12 @@ services:
       - "127.0.0.1:8003:8003"
 
     volumes:
+      # Serving needs the trained checkpoint, not the raw training images.
       - ./artifacts/vision/resnet18-v1:/app/artifacts/vision/resnet18-v1:ro
 
     environment:
+      # This Compose deployment uses real inference. Placeholder remains an
+      # explicit option in the Python API for tests or a separately configured run.
       VISION_MODE: resnet18
       VISION_DEVICE: cpu
       VISION_CHECKPOINT: /app/artifacts/vision/resnet18-v1/best.pt

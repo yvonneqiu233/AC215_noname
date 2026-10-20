@@ -1,3 +1,8 @@
+"""HTTP interface for retrieving source passages from an existing Chroma index.
+
+POST /retrieve embeds a question and returns passages, PDF names, page numbers,
+and distances. This service neither rebuilds the index nor generates LLM prose.
+"""
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,6 +14,7 @@ from retrieve import initialize, retrieve
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Load shared retrieval resources before the server accepts requests."""
     # Initialize the embedding model and ChromaDB connection once at startup,
     # rather than reloading them for every incoming question.
     initialize()
@@ -28,6 +34,7 @@ app = FastAPI(
 
 
 class RetrieveRequest(BaseModel):
+    """Require a nonempty query and cap the requested number of matches."""
     # Define the expected JSON request body and validate incoming parameters.
     query: str = Field(min_length=1)  # User question; cannot be empty.
     top_k: int = Field(default=3, ge=1, le=20)  # Number of passages to retrieve.
@@ -35,12 +42,14 @@ class RetrieveRequest(BaseModel):
 
 @app.get("/health")
 def health():
+    """Report API availability after initialization, without rechecking Chroma."""
     # Simple health endpoint to confirm that the API is responding.
     return {"status": "ok"}
 
 
 @app.post("/retrieve")
 def retrieve_endpoint(request: RetrieveRequest):
+    """Expose the retrieval results under the response key used by the backend."""
     # Receive a POST request containing a question and top_k.
     # FastAPI validates the input using RetrieveRequest.
 

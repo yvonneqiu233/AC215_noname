@@ -1,3 +1,9 @@
+"""Embed questions and retrieve nearest passages from the veterinary collection.
+
+The offline rag/ pipeline supplies the passage vectors. Matching its embedding
+model and normalization is essential: equal vector dimensions alone are not
+enough to make embeddings from different models comparable.
+"""
 import os
 
 import chromadb
@@ -42,6 +48,11 @@ collection = None
 
 
 def initialize():
+    """Load one query encoder and connect to the previously populated collection.
+
+    get_collection intentionally fails if the index is missing rather than
+    creating an empty collection that would hide a restore/indexing problem.
+    """
     global model, collection
 
     # Load the pretrained sentence embedding model.
@@ -71,6 +82,11 @@ def initialize():
 # --------------------------------------------------
 
 def retrieve(query, top_k=3):
+    """Return up to top_k passages with source/page citations and cosine distance.
+
+    Lower distance means a closer vector match; it is not a confidence score.
+    No relevance threshold or generated answer is applied in this baseline.
+    """
     # Initialize resources if retrieval is called before API startup.
     if model is None or collection is None:
         initialize()

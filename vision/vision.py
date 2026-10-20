@@ -1,7 +1,8 @@
-"""Step 2: validate images, deduplicate and freeze train/val/test splits.
+"""Prepare a reproducible image manifest for the separate training script.
 
 Run from any directory; default paths are relative to the PawGuide repository.
-No training or inference is performed by this script yet.
+Source images remain unchanged. Outputs record retained samples, exclusions,
+hashes, and fixed train/validation/test assignments; this script does not train.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from PIL import Image, ImageOps
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 
 ROOT = Path(__file__).resolve().parents[1]
+# This order defines class indices in training and is saved in each checkpoint.
 CLASSES = ["Diarrhoea", "LackOfWater", "Normal", "SoftPoop"]
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
@@ -26,14 +28,17 @@ MAX_PIXELS = 24_000_000  # Offline dataset includes two 3936 x 5248 images.
 
 
 def digest(raw: bytes) -> str:
+    """Hash bytes for source-file integrity or normalized-pixel duplicate checks."""
     return hashlib.sha256(raw).hexdigest()
 
 
 def json_bytes(value) -> bytes:
+    """Serialize consistently so equivalent manifests produce the same hash."""
     return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2).encode()
 
 
 def read_groups(path: Path | None) -> dict[str, str]:
+    """Read optional image-to-dog/capture IDs used to keep related images together."""
     if path is None:
         return {}
     with path.open(encoding="utf-8-sig", newline="") as handle:
@@ -50,6 +55,12 @@ def read_groups(path: Path | None) -> dict[str, str]:
 
 
 def scan_images(data: Path, groups: dict, grouped: bool, exclude_conflicting_labels=False):
+    """Validate images and return retained rows, duplicate records, and conflicts.
+
+    Duplicate identity is based on decoded, oriented RGB pixels, so differently
+    encoded copies can match. Near-duplicates are not detected. Conflicting
+    labels fail by default or exclude every copy when explicitly requested.
+    """
     rows, duplicates, conflicts, pixels_seen = [], [], [], {}
     image_names = set()
     for label in CLASSES:
@@ -116,6 +127,11 @@ def scan_images(data: Path, groups: dict, grouped: bool, exclude_conflicting_lab
 
 
 def split_rows(rows: list[dict], grouped: bool, seed: int) -> list[dict]:
+    """Assign approximately 60/20/20 splits while preserving class coverage.
+
+    Known groups stay in one split. Without dog/capture IDs, grouping exact
+    duplicates cannot establish that validation/test contain unseen dogs.
+    """
     if grouped:
         # Approx. 20% test, then 25% of the remaining 80% for validation.
         def holdout(records, folds):
@@ -156,6 +172,7 @@ def split_rows(rows: list[dict], grouped: bool, seed: int) -> list[dict]:
 
 
 def upstream_commit(data: Path):
+    """Record an available Git source revision as additional dataset provenance."""
     # Do not accidentally record the enclosing PawGuide repository's revision.
     try:
         top = subprocess.check_output(
@@ -172,6 +189,7 @@ def upstream_commit(data: Path):
 
 
 def prepare(args):
+    """Validate everything before writing a new, non-overwriting manifest version."""
     if args.output.exists():
         raise ValueError(f"Output already exists; reuse it or choose a new --output: {args.output}")
     grouped = args.groups is not None
@@ -220,6 +238,7 @@ def prepare(args):
 
 
 def main():
+    """Parse the preparation command and require an explicit ungrouped-split opt-in."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["prepare"])
     parser.add_argument("--data", type=Path, default=ROOT / "data/vision/MC-SCMNet/datasets")

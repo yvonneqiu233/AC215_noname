@@ -1,3 +1,8 @@
+"""Indexing stage 2: split cleaned PDF pages into retrievable passages.
+
+Reads documents.json and writes semantic_chunks.json in /app/data/processed.
+Chunks stay within a source page so every retrieved passage has a page citation.
+"""
 import json
 import re
 from pathlib import Path
@@ -73,7 +78,11 @@ def is_noise_chunk(text):
 
 
 def semantic_chunk(text, model):
-    """Split at changes in adjacent-sentence meaning or at the size limit."""
+    """Group sentences using adjacent similarity and a character-size target.
+
+    Individual sentences are never cut, so a single long sentence can exceed
+    MAX_CHARS. The simple sentence splitter does not handle all abbreviations.
+    """
     sentences = split_sentences(text)
     if not sentences:
         return []
@@ -117,6 +126,7 @@ def semantic_chunk(text, model):
 
 
 def main():
+    """Chunk each page independently and save stable source/page/index IDs."""
     # Ingested PDF pages already contain cleaned text and source metadata.
     documents = json.loads(INPUT.read_text(encoding="utf-8"))
     model = SentenceTransformer(MODEL_NAME)

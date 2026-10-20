@@ -1,3 +1,9 @@
+"""Indexing stage 4: upsert saved passage vectors into the shared ChromaDB.
+
+Reads embeddings.npy and embedding_metadata.json from /app/data/processed.
+The collection name must match rag-api/retrieve.py. DVC restoration/versioning
+happens outside this script; it validates array alignment, not DVC file hashes.
+"""
 import json
 import os
 from pathlib import Path
@@ -30,6 +36,7 @@ COLLECTION_NAME = "veterinary_knowledge_semantic"
 
 
 def main():
+    """Validate vector alignment and upload passage batches with source metadata."""
 
     # --------------------------------------------------
     # 3. Load embeddings and metadata
@@ -91,6 +98,8 @@ def main():
     # records with the same chunk ID.
     # --------------------------------------------------
 
+    # Reusing IDs makes a rerun update existing passages. Upsert does not remove
+    # old IDs that disappear after a document or chunking configuration changes.
     batch_size = 100
 
     for start in range(0, len(chunks), batch_size):

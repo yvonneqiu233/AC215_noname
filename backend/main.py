@@ -1,4 +1,9 @@
+"""Persist puppy observations and coordinate the RAG and Vision services.
 
+SQLite rows and uploaded photographs live under runtime/, which Compose mounts
+as a named volume. The backend owns these records; model services only compute
+results. The prototype identifies puppies by ID and has no authentication layer.
+"""
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -26,10 +31,12 @@ app = FastAPI(
 
 @contextmanager
 def db_connection():
+    """Give each operation a connection and commit or roll back its transaction."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
 
     try:
+        # SQLite requires foreign-key enforcement to be enabled per connection.
         conn.execute("PRAGMA foreign_keys = ON")
         yield conn
         conn.commit()
@@ -44,6 +51,7 @@ def db_connection():
 
 
 def initialize_database():
+    """Create missing tables on startup; this is not a schema migration system."""
     with db_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS checkins (
@@ -58,6 +66,8 @@ def initialize_database():
                 notes TEXT
             )
         """)
+        # UNIQUE(record_id) enforces at most one image per check-in, including
+        # concurrent uploads that both pass the initial existence check.
         conn.execute("""
             CREATE TABLE IF NOT EXISTS checkin_images (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,6 +91,7 @@ initialize_database()
 
 
 class CheckIn(BaseModel):
+    """Validate observation input; None means an optional measurement is unknown."""
     puppy_id: str = Field(min_length=1)
     observation_date: date
     age_weeks: int | None = Field(default=None, ge=1)
@@ -94,6 +105,7 @@ class CheckIn(BaseModel):
 # confirm backend is running
 @app.get("/health")
 def health():
+    """Report that this API is serving requests, without probing model services."""
     return {
         "status": "ok",
         "service": "pawguide-backend"
@@ -102,6 +114,7 @@ def health():
 # save puppy's daily health record
 @app.post("/records", status_code=201)
 def create_record(record: CheckIn):
+    """Save an observation and return its ID for a subsequent image upload."""
     with db_connection() as conn:
         cursor = conn.execute("""
             INSERT INTO checkins (
@@ -137,7 +150,8 @@ def create_record(record: CheckIn):
 # retrieve puppy's health history
 @app.get("/records/{puppy_id}")
 def get_records(puppy_id: str):
-    
+    """Return newest-first observations with optional saved image analysis."""
+    # LEFT JOIN preserves check-ins without an attached photograph.
     with db_connection() as conn:
         rows = conn.execute("""
             SELECT
@@ -161,6 +175,7 @@ def get_records(puppy_id: str):
 
     records = [dict(row) for row in rows]
 
+    # Probabilities are stored as JSON text in SQLite but exposed as JSON objects.
     for record in records:
         if record["class_probabilities"]:
             record["class_probabilities"] = json.loads(
@@ -180,12 +195,14 @@ RAG_API_URL = os.getenv(
 
 
 class AskRequest(BaseModel):
+    """Bound the number of source passages requested from the retrieval API."""
     question: str = Field(min_length=1)
     top_k: int = Field(default=3, ge=1, le=20)
 
 
 @app.post("/ask")
 def ask_pawguide(request: AskRequest):
+    """Forward a question and return cited passages without generating an answer."""
     try:
         response = requests.post(
             f"{RAG_API_URL}/retrieve",
@@ -229,9 +246,11 @@ MAX_IMAGE_BYTES = 10 * 1024 * 1024
 async def predict_stool_image(
     file: UploadFile = File(...)
     ):
-    """Forward a stool image to the vision service."""
+    """Predict an uploaded image without saving a check-in or image file."""
 
     try:
+        # Read one byte beyond the cap to detect an oversized upload without
+        # loading an arbitrarily large request into memory.
         image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
 
         if len(image_bytes) > MAX_IMAGE_BYTES:
@@ -292,6 +311,12 @@ def upload_record_image(
     record_id: int,
     file: UploadFile = File(...)
 ):
+    """Validate, classify, and attach one photograph to an existing check-in.
+
+    The Vision service validates image contents before any permanent write. File
+    storage and SQLite are separate resources, so a failed database insert removes
+    the new file to avoid leaving an orphan photograph.
+    """
     # 1. Verify the check-in exists
     with db_connection() as conn:
         checkin = conn.execute(
@@ -370,7 +395,7 @@ def upload_record_image(
             "Unexpected vision analysis status"
         )
 
-    # 4. Identify the validated image format
+    # 4. Choose an extension from validated bytes, not the client-supplied name.
     if raw.startswith(b"\xff\xd8\xff"):
         extension = ".jpg"
     elif raw.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -380,7 +405,7 @@ def upload_record_image(
     else:
         raise HTTPException(422, "Unsupported image format")
 
-    # 5. Store validated image
+    # 5. A generated filename avoids user-controlled paths and name collisions.
     filename = f"{uuid.uuid4().hex}{extension}"
     destination = IMAGE_DIR / filename
     destination.write_bytes(raw)
@@ -416,6 +441,7 @@ def upload_record_image(
             ))
 
     except sqlite3.IntegrityError as exc:
+        # A competing upload may have inserted the unique record_id first.
         destination.unlink(missing_ok=True)
         raise HTTPException(
             409,
@@ -435,7 +461,7 @@ def upload_record_image(
 # Retrieve a stool photograph linked to a check-in
 @app.get("/records/{record_id}/image")
 def get_record_image(record_id: int):
-
+    """Serve the saved image by record ID, using the filename stored in SQLite."""
     with db_connection() as conn:
         row = conn.execute("""
             SELECT image_filename

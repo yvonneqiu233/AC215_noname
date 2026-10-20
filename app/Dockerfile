@@ -1,3 +1,4 @@
+# Streamlit calls the backend over HTTP; no dataset or model is needed here.
 FROM python:3.13-slim
 
 # Install uv
@@ -5,7 +6,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.9.13 /uv /uvx /bin/
 
 WORKDIR /app
 
-# Copy dependency files
+# Copy dependency files first so source-only edits can reuse the install layer.
 COPY pyproject.toml uv.lock ./
 
 # Install Python dependencies

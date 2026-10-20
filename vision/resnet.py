@@ -20,11 +20,17 @@ PREPROCESSING = {
 
 
 def image_transform():
+    """Apply the same deterministic ImageNet resize/crop/normalization everywhere."""
     # This preset does not download weights. Training and inference share it.
     return WEIGHTS.transforms()
 
 
 def build_resnet(num_classes, pretrained=True):
+    """Build a frozen ResNet-18 backbone with a new trainable classification head.
+
+    Training starts from ImageNet weights. Serving sets pretrained=False and
+    immediately replaces all parameters with those from the saved checkpoint.
+    """
     model = resnet18(weights=WEIGHTS if pretrained else None)
     model.requires_grad_(False)
     model.fc = nn.Linear(model.fc.in_features, num_classes)
@@ -34,6 +40,7 @@ def build_resnet(num_classes, pretrained=True):
 
 
 def select_device(requested="auto"):
+    """Choose CUDA, then Apple MPS, then CPU; reject unavailable explicit devices."""
     if requested == "auto":
         if torch.cuda.is_available():
             requested = "cuda"

@@ -1,3 +1,4 @@
+# The API persists observations and coordinates separate model services.
 FROM python:3.11-slim
 
 # Install uv
@@ -14,7 +15,7 @@ RUN uv sync --frozen --no-dev
 # Copy backend source code
 COPY main.py ./
 
-# Create directory for SQLite database
+# Compose mounts a named volume here for the database and uploaded photographs.
 RUN mkdir -p /app/runtime
 
 # Allow requests from outside the container

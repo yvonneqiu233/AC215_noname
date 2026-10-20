@@ -1,3 +1,8 @@
+"""Indexing stage 1: convert restored PDFs into cleaned, source-tagged pages.
+
+Reads /app/data/raw/*.pdf and writes /app/data/processed/documents.json.
+This extracts selectable text only; it does not perform OCR on scanned pages.
+"""
 from pathlib import Path
 import json
 import fitz  # PyMuPDF: extract text from PDF pages
@@ -48,6 +53,7 @@ def extract_pdf(pdf_path):
 
 
 def main():
+    """Collect nonempty pages in deterministic PDF order for the next stage."""
     # Create the output directory if this is the first pipeline run.
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 

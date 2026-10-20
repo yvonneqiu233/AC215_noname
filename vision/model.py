@@ -1,4 +1,9 @@
-"""Image validation and explicit placeholder / trained ResNet-18 adapters."""
+"""Decode images and adapt trained or placeholder models to one response format.
+
+Training also imports decode_image so orientation and color handling agree with
+serving. ResNet inference loads the full saved checkpoint, not fresh pretrained
+weights, and includes model/data/input hashes for tracing a prediction.
+"""
 import hashlib
 import io
 import os
@@ -12,6 +17,11 @@ MAX_IMAGE_PIXELS = 24_000_000
 
 
 def decode_image(raw: bytes):
+    """Validate actual image contents and return a detached, oriented RGB image.
+
+    Filename extensions and client MIME types are not trusted. Byte and pixel
+    limits bound input size before the image is transformed for the network.
+    """
     if not raw or len(raw) > MAX_IMAGE_BYTES:
         raise ValueError("Image must be nonempty and at most 10 MiB")
     with warnings.catch_warnings():
@@ -28,6 +38,7 @@ def decode_image(raw: bytes):
 
 
 class PlaceholderModel:
+    """Allow integration without weights while explicitly returning no analysis."""
     mode = "placeholder"
     ready = False
 
@@ -42,6 +53,7 @@ class PlaceholderModel:
 
 
 class ResNetModel:
+    """Load a compatible four-class checkpoint and reuse it for predictions."""
     mode = "resnet18"
     ready = True
 
@@ -57,6 +69,8 @@ class ResNetModel:
             raise ValueError("Unsupported checkpoint format or architecture")
         if checkpoint.get("preprocessing") != PREPROCESSING:
             raise ValueError("Checkpoint preprocessing does not match this service")
+        # Output positions must use the order saved during training; sorting
+        # labels here would silently associate probabilities with wrong classes.
         self.class_names = checkpoint["class_names"]
         if (not isinstance(self.class_names, list) or len(self.class_names) != 4
                 or not all(isinstance(name, str) and name for name in self.class_names)
@@ -77,6 +91,8 @@ class ResNetModel:
     def predict(self, image, input_sha256):
         import torch
 
+        # Add the batch dimension expected by ResNet; disable gradient tracking
+        # because serving only evaluates the already-trained parameters.
         with torch.inference_mode():
             scores = self.model(self.transform(image).unsqueeze(0).to(self.device))
             probabilities = scores.softmax(dim=1)[0].cpu().tolist()
@@ -93,6 +109,11 @@ class ResNetModel:
 
 
 def load_model(mode, checkpoint_path=None, device=None):
+    """Resolve explicit settings before environment values and local defaults.
+
+    Placeholder mode must be requested explicitly; a broken ResNet checkpoint
+    never silently falls back to an untrained or placeholder model.
+    """
     if mode == "placeholder":
         return PlaceholderModel()
     if mode == "resnet18":

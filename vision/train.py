@@ -1,4 +1,9 @@
-"""Train only the final ResNet-18 layer on a previously frozen data split."""
+"""Train and evaluate a ResNet-18 head using a previously frozen image manifest.
+
+Only the final classifier is optimized. Validation loss selects best.pt; the
+test set is evaluated after selection. Saved reports link weights, source
+configuration, and dataset hashes so the serving model can be traced to a run.
+"""
 import argparse
 from collections import Counter
 import hashlib
@@ -59,6 +64,7 @@ def load_manifest(prepared, data):
 
 
 class ManifestDataset(Dataset):
+    """Read only the rows assigned to one split and transform images on demand."""
     def __init__(self, data, rows, split):
         self.data = data
         self.rows = [row for row in rows if row["split"] == split]
@@ -76,6 +82,11 @@ class ManifestDataset(Dataset):
 
 
 def run_epoch(model, loader, device, optimizer=None):
+    """Run one pass; supplying an optimizer enables updates to the classifier.
+
+    Return aggregate metrics plus ordered targets, predictions, and scores.
+    Loss is weighted by batch size so a smaller final batch is not overcounted.
+    """
     # Calling model.train() would update frozen BatchNorm running statistics.
     model.eval()
     model.fc.train(optimizer is not None)
@@ -106,6 +117,7 @@ def run_epoch(model, loader, device, optimizer=None):
 
 
 def evaluate(model, loader, device):
+    """Add per-class reports and image-level results using an unshuffled loader."""
     metrics, targets, predicted, probabilities = run_epoch(model, loader, device)
     metrics.update({
         "count": len(targets),
@@ -128,10 +140,13 @@ def evaluate(model, loader, device):
 
 
 def train(args):
+    """Verify the frozen data, fit the head, select weights, and save run artifacts."""
     if args.epochs < 1 or args.batch_size < 1 or args.lr <= 0 or args.num_workers < 0 or args.threads < 1:
         raise ValueError("Epochs, batch size, learning rate and threads must be positive; workers >= 0")
     if args.output.exists():
         raise ValueError(f"Output already exists; choose a new run directory: {args.output}")
+    # Control random initialization and shuffling. Different devices/library
+    # versions may still produce different floating-point results.
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -149,6 +164,7 @@ def train(args):
     }
     print(f"Device: {device}; split sizes: { {key: len(ds) for key, ds in datasets.items()} }", flush=True)
     model = build_resnet(len(CLASSES), pretrained=True).to(device)
+    # Optimize only the new four-class head; backbone parameters stay frozen.
     optimizer = torch.optim.Adam(model.fc.parameters(), lr=args.lr)
     args.output.mkdir(parents=True, exist_ok=False)
     for name in ("manifest.json", "metadata.json", "duplicates.json"):
@@ -183,6 +199,7 @@ def train(args):
         print(f"Epoch {epoch}/{args.epochs}: train loss={training['loss']:.4f}, "
               f"acc={training['accuracy']:.4f}; val loss={validation['loss']:.4f}, "
               f"acc={validation['accuracy']:.4f}", flush=True)
+        # Strict improvement keeps the earlier checkpoint when losses tie.
         if validation["loss"] < best_loss:
             best_loss, best_epoch = validation["loss"], epoch
             torch.save({
@@ -197,6 +214,7 @@ def train(args):
     # The test set is evaluated only after selecting a checkpoint using validation.
     validation, val_predictions = evaluate(model, loaders["val"], device)
     test, test_predictions = evaluate(model, loaders["test"], device)
+    # Select the trivial baseline from training labels, never from test labels.
     majority = Counter(row["label"] for row in datasets["train"].rows).most_common(1)[0][0]
     results = {
         "model_version": args.model_version, "model_sha256": sha256(checkpoint_path),
@@ -217,6 +235,7 @@ def train(args):
 
 
 def main():
+    """Expose training settings without recomputing the prepared data split."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "data/vision/MC-SCMNet/datasets")
     parser.add_argument("--prepared", type=Path, default=ROOT / "data/vision/prepared-v1")

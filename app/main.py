@@ -1,4 +1,9 @@
+"""Streamlit interface for check-ins, image results, and document retrieval.
 
+All persistent reads and writes go through the backend API. Streamlit reruns
+this script on interaction; forms and submit buttons gate the write requests.
+The MS2 interface uses one fixed puppy profile rather than user accounts.
+"""
 from datetime import date
 import os
 
@@ -6,7 +11,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-# app configuration
+# Compose supplies the backend's service name; localhost supports native runs.
 API_URL = os.getenv(
     "PAWGUIDE_API_URL",
     "http://localhost:8000"
@@ -23,7 +28,7 @@ st.set_page_config(
 )
 
 
-# backend API functions
+# Keep HTTP details in helpers so the tabs work with records and DataFrames.
 def save_checkin(record):
     """Save a daily observation through the FastAPI backend."""
 
@@ -63,7 +68,7 @@ def load_checkins():
 
 
 def get_health_records():
-    """Retrieve records and handle backend connection errors."""
+    """Show an API error and return an empty frame so other tabs still render."""
 
     try:
         return load_checkins()
@@ -73,7 +78,7 @@ def get_health_records():
         return pd.DataFrame()
 
 
-# side bar 
+# Sidebar: this health request checks backend reachability, not every dependency.
 with st.sidebar:
 
     st.title("🐾 PawGuide")
@@ -127,7 +132,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
 ])
 
 
-# tab1: daily health check-in
+# Tab 1: save the observation first, then optionally attach its photograph.
 with tab1:
     st.header("Daily Health Check-in")
 
@@ -230,7 +235,8 @@ with tab1:
                 "notes": notes.strip()
             }
 
-            # Step A: Save the health record
+            # The backend-generated ID is needed for the separate image request.
+            # A later upload failure must not discard the saved observation.
             try:
                 saved = save_checkin(record)
                 record_id = saved["record_id"]
@@ -244,7 +250,7 @@ with tab1:
                 st.error(f"Failed to save check-in: {exc}")
 
             else:
-                # Step B: Attach the photograph to this record
+                # This endpoint stores the image and its prediction together.
                 if uploaded_image is not None:
 
                     try:
@@ -271,6 +277,8 @@ with tab1:
 
                         analysis = image_result["analysis"]
 
+                        # Use the service's response status, since deployments can
+                        # use either a trained model or explicit placeholder mode.
                         if analysis.get("status") == "not_analyzed":
                             st.info(
                                 analysis.get(
@@ -362,7 +370,7 @@ with tab2:
 
         st.divider()
 
-        # Weight history
+        # Missing weights remain absent rather than becoming zero-weight samples.
         st.subheader("Weight History")
 
         weight_df = df.dropna(
@@ -514,6 +522,8 @@ with tab3:
                         f"{int(record['id'])}/image"
                     )
 
+                    # Fetch bytes from the backend server-side: its Compose
+                    # hostname is not necessarily reachable in the user's browser.
                     try:
                         image_response = requests.get(
                             image_url,
@@ -579,7 +589,8 @@ with tab3:
 
 
 
-# tab4: puppy's health assistant
+# Tab 4: show retrieved PDF passages with citations; this flow has no LLM
+# generation step and does not synthesize an answer from those passages.
 with tab4:
     st.header("PawGuide Assistant")
 

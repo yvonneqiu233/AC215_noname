@@ -1,3 +1,5 @@
+# Online retrieval image: the Chroma index is restored by a separate service.
+# The sentence encoder is loaded when the API starts and may download its weights.
 # Use a lightweight Python 3.11 image as the base environment.
 FROM python:3.11-slim
 
