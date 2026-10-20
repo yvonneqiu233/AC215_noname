@@ -132,14 +132,12 @@ def main():
             # Keep source/page metadata for tracing retrieval back to a PDF.
             results.append({
                 "chunk_id": (
-                    f"{document['dataset_version']}-"
                     f"{document['source']}"
                     f"-p{document['page']}"
                     f"-s{index}"
                 ),
                 "source": document["source"],
                 "page": document["page"],
-                "dataset_version": document["dataset_version"],
                 "text": text,
             })
 

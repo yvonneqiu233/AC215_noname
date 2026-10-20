@@ -1,15 +1,11 @@
 from pathlib import Path
 import json
 import fitz  # PyMuPDF: extract text from PDF pages
-import os
 import re
 
 # Docker mounts the DVC-tracked PDFs here; processed files are written separately.
 RAW_DIR = Path('/app/data/raw')
 OUTPUT_DIR = Path('/app/data/processed')
-# Supplied by docker-compose.yaml so downstream chunks can be tied to a dataset version.
-DATASET_VERSION = os.environ['DATASET_VERSION']
-
 
 def clean_text(text):
     """Normalize PDF-extracted text before semantic chunking."""
@@ -45,7 +41,6 @@ def extract_pdf(pdf_path):
             pages.append({
                 'source': pdf_path.name,
                 'page': page_number,
-                'dataset_version': DATASET_VERSION,
                 'text': text,
             })
 
@@ -76,7 +71,6 @@ def main():
         json.dump(documents, f, indent=2, ensure_ascii=False)
 
     print(f'Extracted {len(documents)} pages')
-    print(f'Dataset version: {DATASET_VERSION}')
     print(f'Saved to {output_path}')
 
 

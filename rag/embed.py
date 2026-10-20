@@ -39,14 +39,7 @@ def main():
     # Save the vector matrix separately for loading into ChromaDB.
     np.save(EMBEDDINGS_FILE, embeddings)
 
-    # All chunks in one embedding batch should belong to the same dataset version.
-    versions = {chunk["dataset_version"] for chunk in chunks}
-
-    if len(versions) != 1:
-        raise ValueError(f"Expected one dataset version, got: {versions}")
-
     metadata = {
-        "dataset_version": versions.pop(),
         "model": MODEL_NAME,
         "dimension": int(embeddings.shape[1]),  # MiniLM produces 384 values per chunk.
         "count": len(chunks),
