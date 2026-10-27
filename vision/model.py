@@ -64,7 +64,7 @@ class ResNetModel:
         path = Path(checkpoint_path)
         if not path.is_file():
             raise RuntimeError(f"ResNet checkpoint not found: {path}. Train it or set VISION_CHECKPOINT.")
-        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True) # get best.pt from train.py
         if checkpoint.get("format_version") != 1 or checkpoint.get("architecture") != "resnet18":
             raise ValueError("Unsupported checkpoint format or architecture")
         if checkpoint.get("preprocessing") != PREPROCESSING:

@@ -230,7 +230,7 @@ def prepare(args):
     }
     # No files are written until all validation and split checks succeed.
     args.output.mkdir(parents=True, exist_ok=False)
-    (args.output / "manifest.json").write_bytes(manifest_raw)
+    (args.output / "manifest.json").write_bytes(manifest_raw) # validated image paths, labels, hashes, and fixed split
     (args.output / "metadata.json").write_bytes(json_bytes(metadata))
     (args.output / "duplicates.json").write_bytes(json_bytes(duplicates))
     (args.output / "conflicts.json").write_bytes(json_bytes(conflicts))

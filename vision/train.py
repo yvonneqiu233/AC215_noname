@@ -36,12 +36,12 @@ def write_json(path, value):
 def load_manifest(prepared, data):
     """Reject changed data or leakage instead of silently creating another split."""
     manifest_path = prepared / "manifest.json"
-    metadata = json.loads((prepared / "metadata.json").read_text())
+    metadata = json.loads((prepared / "metadata.json").read_text()) #version, limitation
     if sha256(manifest_path) != metadata["manifest_sha256"]:
         raise ValueError("Manifest checksum does not match metadata")
     if metadata["class_order"] != CLASSES:
         raise ValueError("Unexpected dataset class order")
-    rows = json.loads(manifest_path.read_text())
+    rows = json.loads(manifest_path.read_text()) # image path, label, split
     seen_paths, groups, pixels = set(), {}, {}
     for row in rows:
         name, split = row["image_path"], row["split"]
@@ -78,7 +78,7 @@ class ManifestDataset(Dataset):
         raw = (self.data / row["image_path"]).read_bytes()
         # Decode by content, including WebP files with a .jpg filename.
         image = decode_image(raw)
-        return self.transform(image), CLASSES.index(row["label"])
+        return self.transform(image), CLASSES.index(row["label"]) # input image, answer of label
 
 
 def run_epoch(model, loader, device, optimizer=None):

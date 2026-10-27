@@ -238,7 +238,7 @@ with tab1:
             # The backend-generated ID is needed for the separate image request.
             # A later upload failure must not discard the saved observation.
             try:
-                saved = save_checkin(record)
+                saved = save_checkin(record) #backend returned json response
                 record_id = saved["record_id"]
 
                 st.success(
