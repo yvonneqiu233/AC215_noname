@@ -7,4 +7,5 @@ dependencies = [
     "python-multipart>=0.0.32",
     "requests>=2.34.2",
     "uvicorn[standard]>=0.54.0",
+    "google-genai>=1.0.0",
 ]

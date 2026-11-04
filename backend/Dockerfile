@@ -13,7 +13,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 # Copy backend source code
-COPY main.py ./
+COPY main.py llm.py ./
 
 # Compose mounts a named volume here for the database and uploaded photographs.
 RUN mkdir -p /app/runtime

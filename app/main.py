@@ -589,14 +589,14 @@ with tab3:
 
 
 
-# Tab 4: show retrieved PDF passages with citations; this flow has no LLM
-# generation step and does not synthesize an answer from those passages.
+
+# Tab 4: Generate an LLM answer grounded in retrieved veterinary passages.
 with tab4:
     st.header("PawGuide Assistant")
 
     st.write(
-        "Ask a question about your puppy's health and "
-        "retrieve relevant information from veterinary documents."
+        "Ask a question about your puppy's health and get "
+        "an AI-generated answer grounded in veterinary documents."
     )
 
     question = st.text_area(
@@ -611,7 +611,7 @@ with tab4:
             st.warning("Please enter a question.")
 
         else:
-            with st.spinner("Searching veterinary documents..."):
+            with st.spinner("Retrieving sources and generating an answer..."):
 
                 try:
                     response = requests.post(
@@ -620,54 +620,46 @@ with tab4:
                             "question": question.strip(),
                             "top_k": 3
                         },
-                        timeout=90
+                        timeout=120
                     )
 
                     response.raise_for_status()
                     result = response.json()
 
+                    answer = result["answer"]
                     passages = result["passages"]
 
+                    # Display Gemini-generated answer
+                    st.subheader("PawGuide's Answer")
+                    st.markdown(answer)
+
+                    # Display retrieved passages as supporting sources
+                    st.subheader("Sources")
+
                     if not passages:
-                        st.info(
-                            "No relevant veterinary passages were found."
-                        )
+                        st.info("No supporting veterinary passages were found.")
 
                     else:
-                        st.subheader("Retrieved Veterinary Information")
-
                         st.caption(
-                            "The following are retrieved excerpts "
-                            "from veterinary documents, not "
-                            "an AI-generated medical answer."
+                            "References [1], [2], [3] correspond to "
+                            "the retrieved veterinary passages below."
                         )
 
-                        for index, passage in enumerate(
-                            passages, start=1
-                        ):
-                            source = passage.get(
-                                "source", "Unknown source"
-                            )
+                        for index, passage in enumerate(passages, start=1):
+                            source = passage.get("source", "Unknown source")
                             page = passage.get("page", "Unknown")
 
                             with st.expander(
-                                f"Source {index}: {source} "
-                                f"(Page {page})",
+                                f"[{index}] {source} (Page {page})",
                                 expanded=(index == 1)
                             ):
-                                st.write(
-                                    passage.get("text", "")
-                                )
+                                st.write(passage.get("text", ""))
 
                 except requests.RequestException as exc:
-                    st.error(
-                        f"Unable to retrieve veterinary information: {exc}"
-                    )
+                    st.error(f"Unable to generate an answer: {exc}")
 
                 except (ValueError, KeyError, TypeError) as exc:
-                    st.error(
-                        f"Unexpected backend response: {exc}"
-                    )
+                    st.error(f"Unexpected backend response: {exc}")
 
     st.divider()
 
@@ -675,14 +667,3 @@ with tab4:
         "PawGuide provides educational information "
         "and does not replace professional veterinary care."
     )
-
-
-
-# footnote
-st.divider()
-
-st.caption(
-    "PawGuide is an educational puppy health-monitoring "
-    "prototype. It does not diagnose conditions or "
-    "replace professional veterinary care."
-)

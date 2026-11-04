@@ -16,6 +16,7 @@ import hashlib
 import json
 import uuid
 from fastapi.responses import FileResponse
+from llm import generate_answer
 
 # 1. LOCAL PERSISTENT STORAGE
 # __file__ is this Python file; runtime/ sits next to it.
@@ -223,38 +224,67 @@ class AskRequest(BaseModel):
 
 # POST /ask forwards the question to RAG API POST /retrieve.
 # The returned passages include source/page/text/distance supplied by RAG.
+
 @app.post("/ask")
 def ask_pawguide(request: AskRequest):
-    """Forward a question and return cited passages without generating an answer."""
+    """Retrieve veterinary passages and generate a Gemini answer."""
+
     try:
         response = requests.post(
             f"{RAG_API_URL}/retrieve",
             json={
                 "query": request.question,
-                "top_k": request.top_k
+                "top_k": request.top_k,
             },
-            timeout=60
+            timeout=60,
         )
-
         response.raise_for_status()
-        rag_result = response.json()
-
-        return {
-            "question": request.question,
-            "passages": rag_result["results"]
-        }
-
     except requests.RequestException as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"RAG service unavailable: {exc}"
-        )
+            detail="RAG service unavailable",
+        ) from exc
 
-    except (ValueError, KeyError) as exc:
+    try:
+        rag_result = response.json()
+        passages = rag_result["results"]
+
+        if not isinstance(passages, list):
+            raise ValueError("results must be a list")
+
+        for passage in passages:
+            if not isinstance(passage, dict):
+                raise ValueError("Invalid passage")
+            for field in ("source", "page", "text"):
+                if field not in passage:
+                    raise ValueError(f"Missing passage field: {field}")
+
+    except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Invalid RAG response: {exc}"
-        )
+            detail="Invalid RAG response",
+        ) from exc
+
+    if not passages:
+        return {
+            "question": request.question,
+            "answer": "No relevant reference passages were found.",
+            "passages": [],
+        }
+
+    try:
+        answer = generate_answer(request.question, passages)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="LLM generation unavailable",
+        ) from exc
+
+    return {
+        "question": request.question,
+        "answer": answer,
+        "passages": passages,
+    }
 
 
 # 5. VISION INTEGRATION

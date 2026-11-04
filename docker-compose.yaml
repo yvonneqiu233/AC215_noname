@@ -15,10 +15,16 @@ services:
     volumes:
       # Keep SQLite records and uploaded photos across container replacement.
       - backend_data:/app/runtime
+      - ../secrets/pawguide-dvc-key.json:/app/secrets/gcp-key.json:ro
 
     environment:
       RAG_API_URL: http://rag-api:8001
       VISION_API_URL: http://vision-api:8003
+
+      GCP_PROJECT: ${GCP_PROJECT}
+      GCP_LOCATION: global
+      GEMINI_MODEL: gemini-4-argon
+      GOOGLE_APPLICATION_CREDENTIALS: /app/secrets/gcp-key.json
 
     depends_on:
       # RAG must pass its HTTP check. Vision is only required to have started;
