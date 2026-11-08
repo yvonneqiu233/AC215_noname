@@ -3,11 +3,13 @@ name = "rag"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
-    "beautifulsoup4>=4.15.0",
+    #    "beautifulsoup4>=4.15.0",
     "chromadb>=1.5.9",
     "fastapi>=0.143.0",
     "pymupdf>=1.28.2",
-    "requests>=2.34.2",
+    #    "requests>=2.34.2",
     "sentence-transformers>=6.1.0",
     "uvicorn>=0.54.0",
+    "requests",
+    "beautifulsoup4",
 ]

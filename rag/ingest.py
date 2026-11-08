@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 import fitz  # PyMuPDF: extract text from PDF pages
 import re
+from ingest_html import extract_html
 
 # Docker mounts the DVC-tracked PDFs here; processed files are written separately.
 RAW_DIR = Path('/app/data/raw')
@@ -53,32 +54,58 @@ def extract_pdf(pdf_path):
 
 
 def main():
-    """Collect nonempty pages in deterministic PDF order for the next stage."""
-    # Create the output directory if this is the first pipeline run.
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Sort PDFs for consistent processing order across runs.
-    pdf_files = sorted(RAW_DIR.glob('*.pdf'))
-
-    if not pdf_files:
-        raise FileNotFoundError(f'No PDF files found in {RAW_DIR}')
 
     documents = []
 
+    # ---------------------------------------
+    # 1. Existing PDF ingestion
+    # ---------------------------------------
+    pdf_files = sorted(RAW_DIR.glob("*.pdf"))
+
     for pdf_path in pdf_files:
-        print(f'Processing: {pdf_path.name}')
-        # Extend adds each page record individually to the shared list.
+        print(f"Processing PDF: {pdf_path.name}")
         documents.extend(extract_pdf(pdf_path))
 
-    output_path = OUTPUT_DIR / 'documents.json'
+    # ---------------------------------------
+    # 2. New HTML ingestion
+    # ---------------------------------------
+    manifest_path = Path(__file__).parent / "merck_dog_sources.json"
 
-    # This JSON becomes the input to chunk.py in the RAG indexing pipeline.
-    with open(output_path, 'w', encoding='utf-8') as f:
+    if manifest_path.exists():
+        with open(manifest_path, encoding="utf-8") as f:
+            sources = json.load(f)["sources"]
+
+        for source in sources:
+            if not source.get("approved", False):
+                continue
+
+            print(f"Processing HTML: {source['id']}")
+
+            try:
+                article = extract_html(source["url"])
+
+                documents.append({
+                    "source": source["id"],
+                    "page": 1,
+                    "text": clean_text(article["text"]),
+                    "url": source["url"],
+                    "category": source.get("category", "general"),
+                })
+
+            except Exception as e:
+                print(f"HTML failed: {source['id']}: {e}")
+
+    if not documents:
+        raise RuntimeError("No documents were ingested")
+
+    output_path = OUTPUT_DIR / "documents.json"
+
+    with open(output_path, "w", encoding="utf-8") as f:
         json.dump(documents, f, indent=2, ensure_ascii=False)
 
-    print(f'Extracted {len(documents)} pages')
-    print(f'Saved to {output_path}')
-
+    print(f"Extracted {len(documents)} records")
+    print(f"Saved to {output_path}")
 
 if __name__ == '__main__':
     main()

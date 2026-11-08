@@ -113,9 +113,14 @@ def semantic_chunk(text, model):
         # Finalize the current chunk, or keep growing it if neither applies.
         if should_split or exceeds_max:
             chunks.append(current_text)
-            current_sentences = [next_sentence]
-        else:
-            current_sentences.append(next_sentence)
+
+            # Keep the previous sentence for context if it fits
+            previous_sentence = current_sentences[-1]
+
+            if len(previous_sentence) + len(next_sentence) + 1 <= MAX_CHARS:
+                current_sentences = [previous_sentence, next_sentence]
+            else:
+                current_sentences = [next_sentence]
 
     if current_sentences:
         chunks.append(" ".join(current_sentences))
@@ -139,7 +144,8 @@ def main():
                 continue
 
             # Keep source/page metadata for tracing retrieval back to a PDF.
-            results.append({
+            
+            chunk = {
                 "chunk_id": (
                     f"{document['source']}"
                     f"-p{document['page']}"
@@ -148,7 +154,17 @@ def main():
                 "source": document["source"],
                 "page": document["page"],
                 "text": text,
-            })
+            }
+
+            # Preserve HTML metadata if available
+            if "url" in document:
+                chunk["url"] = document["url"]
+
+            if "category" in document:
+                chunk["category"] = document["category"]
+
+            results.append(chunk)
+
 
     # embed.py reads this file to create the vectors loaded into ChromaDB.
     OUTPUT.write_text(
