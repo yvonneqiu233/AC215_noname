@@ -13,15 +13,15 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 # Copy backend source
-COPY main.py llm.py ./
+COPY main.py llm.py retrieval_guard.py faithfulness_guard.py ./
 
 # Create runtime directory
 RUN mkdir -p /app/runtime
 
 # Default container port
-ENV PORT=8080
+ENV PORT=8000
 
-EXPOSE 8080
+EXPOSE 8000
 
-# Start FastAPI using the port provided by Cloud Run
-CMD ["sh", "-c", "exec uv run --no-sync uvicorn main:app --host 0.0.0.0 --port ${PORT}"]
+# Start FastAPI
+CMD ["sh", "-c", "exec uv run --no-sync uvicorn main:app --host 0.0.0.0 --port 8000"]

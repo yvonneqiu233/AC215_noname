@@ -17,6 +17,8 @@ import json
 import uuid
 from fastapi.responses import FileResponse
 from llm import generate_answer
+from retrieval_guard import evaluate_evidence
+from faithfulness_guard import evaluate_faithfulness
 
 # 1. LOCAL PERSISTENT STORAGE
 # __file__ is this Python file; runtime/ sits next to it.
@@ -225,66 +227,184 @@ class AskRequest(BaseModel):
 # POST /ask forwards the question to RAG API POST /retrieve.
 # The returned passages include source/page/text/distance supplied by RAG.
 
+
 @app.post("/ask")
 def ask_pawguide(request: AskRequest):
-    """Retrieve veterinary passages and generate a Gemini answer."""
+    """Retrieve, judge, optionally retry, then generate an answer."""
 
-    try:
-        response = requests.post(
-            f"{RAG_API_URL}/retrieve",
-            json={
-                "query": request.question,
-                "top_k": request.top_k,
-            },
-            timeout=60,
-        )
-        response.raise_for_status()
-    except requests.RequestException as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="RAG service unavailable",
-        ) from exc
+    def retrieve(top_k: int) -> list[dict]:
+        try:
+            response = requests.post(
+                f"{RAG_API_URL}/retrieve",
+                json={
+                    "query": request.question,
+                    "top_k": top_k,
+                },
+                timeout=60,
+            )
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="RAG service unavailable",
+            ) from exc
 
-    try:
-        rag_result = response.json()
-        passages = rag_result["results"]
+        try:
+            passages = response.json()["results"]
 
-        if not isinstance(passages, list):
-            raise ValueError("results must be a list")
+            if not isinstance(passages, list):
+                raise ValueError("Results must be a list.")
 
-        for passage in passages:
-            if not isinstance(passage, dict):
-                raise ValueError("Invalid passage")
-            for field in ("source", "page", "text"):
-                if field not in passage:
-                    raise ValueError(f"Missing passage field: {field}")
+            for passage in passages:
+                if not isinstance(passage, dict):
+                    raise ValueError("Invalid passage.")
 
-    except (ValueError, KeyError, TypeError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Invalid RAG response",
-        ) from exc
+                for field in ("source", "page", "text"):
+                    if field not in passage:
+                        raise ValueError(f"Missing field: {field}")
+
+            return passages
+
+        except (ValueError, KeyError, TypeError) as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Invalid RAG response",
+            ) from exc
+
+    # 1. Initial retrieval
+    passages = retrieve(request.top_k)
+    retry_performed = False
+    evaluations = []
 
     if not passages:
         return {
             "question": request.question,
             "answer": "No relevant reference passages were found.",
             "passages": [],
+            "retrieval_evaluation": {
+                "evidence_sufficient": False,
+                "retry_performed": False,
+                "evaluations": [],
+            },
+        }
+
+    # 2. Evaluate initial evidence
+    try:
+        judgment = evaluate_evidence(request.question, passages)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Evidence evaluation unavailable",
+        ) from exc
+
+    evaluations.append({
+        "round": 1,
+        "top_k": len(passages),
+        **judgment,
+    })
+
+    # 3. Retry retrieval once if evidence is insufficient
+    if not judgment["evidence_sufficient"]:
+        retry_k = min(20, max(8, request.top_k))
+
+        if retry_k > request.top_k:
+            retry_performed = True
+            passages = retrieve(retry_k)
+
+            try:
+                judgment = evaluate_evidence(
+                    request.question, passages
+                )
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Evidence re-evaluation unavailable",
+                ) from exc
+
+            evaluations.append({
+                "round": 2,
+                "top_k": len(passages),
+                **judgment,
+            })
+
+    evaluation_result = {
+        "evidence_sufficient": judgment["evidence_sufficient"],
+        "retry_performed": retry_performed,
+        "evaluations": evaluations,
+    }
+
+    # 4. Do not generate an unsupported medical answer
+    if not judgment["evidence_sufficient"]:
+        return {
+            "question": request.question,
+            "answer": (
+                "I couldn't find enough reliable supporting "
+                "information in the available veterinary references "
+                "to answer this question confidently. "
+                "Please consult a veterinarian for guidance, "
+                "especially if your dog has urgent symptoms."
+            ),
+            "passages": passages,
+            "retrieval_evaluation": evaluation_result,
+        }
+
+    # 5. Generate answer using the validated evidence
+    # Only include passages judged relevant to the question.
+    relevant_passages = [
+        passage
+        for passage, score in zip(
+            passages, judgment["relevance_scores"]
+        )
+        if score >= 1
+    ]
+
+    if not relevant_passages:
+        return {
+            "question": request.question,
+            "answer": (
+                "No sufficiently relevant veterinary "
+                "reference passages were identified."
+            ),
+            "passages": [],
+            "retrieval_evaluation": evaluation_result,
         }
 
     try:
-        answer = generate_answer(request.question, passages)
+        answer = generate_answer(
+            request.question, relevant_passages
+        )
     except Exception as exc:
         raise HTTPException(
             status_code=503,
             detail="LLM generation unavailable",
         ) from exc
+    try:
+        faithfulness = evaluate_faithfulness(
+            request.question,
+            answer,
+            relevant_passages,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Faithfulness evaluation unavailable"
+        ) from exc
+
+    if not faithfulness["faithful"]:
+        answer = (
+            "I couldn't verify that the generated answer is fully "
+            "supported by the available veterinary references. "
+            "Please consult a veterinarian for reliable guidance."
+        )
 
     return {
-        "question": request.question,
-        "answer": answer,
-        "passages": passages,
-    }
+    "question": request.question,
+    "answer": answer,
+    "passages": relevant_passages,
+    "retrieval_evaluation": evaluation_result,
+    "faithfulness_evaluation": faithfulness,
+}
+
 
 
 # 5. VISION INTEGRATION

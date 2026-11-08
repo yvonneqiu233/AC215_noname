@@ -1,0 +1,782 @@
+[
+  {
+    "question_id": "q001",
+    "question": "What are the treatment options for a dog with a chronic nasal or sinus infection?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s5",
+    "source_rank": 8,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 258,
+        "text": "Treatment: An episode of allergic rhinitis responds well to an antihistamine\nsuch as Benadryl (see Over-the-Counter Drugs for Home Veterinary Use, page\n571, for dosage). Definitive treatment is directed toward the underlying atopy. RHINITIS AND SINUSITIS\nThe frontal and maxillary sinuses are extensions of the nasal cavity and are\nlined by a mucous membrane similar to the one that lines the nose. Accordingly, infections in the nasal cavity may spread to the sinuses, and vice\nversa. A nasal infection is called rhinitis and a sinus infection is called sinusitis. The signs of rhinitis and sinusitis are sneezing, nasal discharge and gagging\nor retching from a postnasal drip.",
+        "distance": 0.3367089
+      },
+      {
+        "chunk_id": "merck_0162-p1-s9",
+        "source": "merck_0162",
+        "page": 1,
+        "text": "In mild cases or those that are recent in onset, treatment to relieve signs may be effective. The veterinarian may prescribe antibiotics if bacterial infection is present or suspected (antibiotics are not effective against viruses). Fungal rhinitis and sinusitis can be treated with antifungal therapy once the particular fungus has been identified.",
+        "distance": 0.34008473
+      },
+      {
+        "chunk_id": "merck_0162-p1-s0",
+        "source": "merck_0162",
+        "page": 1,
+        "text": "PET OWNER VERSION\nRhinitis and Sinusitis in Dogs\nFull Review:\nJun 2018\nBy\nNed F. Kuehn\n,\nDVM, MS, DACVIM\n,\nMichigan Veterinary Specialists\nLast updated: Sept 2024\nv3206718\nOne of the\nmost common upper respiratory tract malfunctions is rhinitis (inflammation of the mucous membranes of the nose) or other damage to the nasal mucous membranes.",
+        "distance": 0.3528853
+      },
+      {
+        "chunk_id": "merck_0070-p1-s7",
+        "source": "merck_0070",
+        "page": 1,
+        "text": "Treatment often involves placing antifungal medicine into the nose, but pills given by mouth might also be used. Relapse can happen but is uncommon. Disseminated Aspergillosis\nDisseminated aspergillosis is a more widespread form of infection and occurs more often in German Shepherd Dogs than in other breeds.",
+        "distance": 0.36166006
+      },
+      {
+        "chunk_id": "merck_0162-p1-s10",
+        "source": "merck_0162",
+        "page": 1,
+        "text": "Chronic inflammatory rhinitis is a frustrating disease that often does not respond to various therapies. Animals that evade definitive diagnosis may require surgery. Radiation therapy is usually the most successful treatment for\ntumors in the nose\n. Also see professional content regarding\nrhinitis and sinusitis\n. Test your Knowledge now\nTake a Quiz! © 2026\nMerck & Co., Inc., Rahway, NJ, USA and its affiliates. All rights reserved. About\nDisclaimer\nCookie Preferences\n© 2026\nMerck & Co., Inc., Rahway, NJ, USA and its affiliates. All rights reserved.",
+        "distance": 0.36712372
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p257-s6",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 257,
+        "text": "Long-term antibiotics may be needed to clear up any infections. Prevention: Proper dental care and prompt attention to any dental prob-\nlems while they are still minor will help prevent oral-nasal fistula caused by\ntooth decay. ALLERGIC RHINITIS\nAn allergic nasal discharge occurs in dogs with canine atopy (see page 138).",
+        "distance": 0.36814904
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p343-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 343,
+        "text": "This produces varying degrees of airway obstruction, manifested by mouth\nbreathing, noisy breathing, and occasionally a nasal discharge. In severe cases\nthe chest is flattened from front to back. These pups fail to thrive and are\npoorly developed. Treatment: Stenotic nares can be treated successfully by surgically enlarg-\ning the nasal openings. This is accomplished by removing a wedge of nasal\nskin and cartilage.",
+        "distance": 0.37409174
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 258,
+        "text": "Chronic infections are difficult to clear up. Inflammatory debris builds up,\ncausing further obstruction of air flow. Treatment involves using an antibiotic\nselected on the basis of sensitivity tests. In some cases, exploratory surgery will\nbe required to clean out the nasal cavity and/or an infected sinus.",
+        "distance": 0.37624347
+      },
+      {
+        "chunk_id": "merck_0165-p1-s6",
+        "source": "merck_0165",
+        "page": 1,
+        "text": "In mild cases or those with a recent onset of signs, supportive therapy may be effective, but treatment of the underlying disease (if present) is also needed. Rest, warmth, and proper hygiene are important. Corticosteroids are often used to decrease airway inflammation in dogs with chronic bronchitis.",
+        "distance": 0.3936898
+      },
+      {
+        "chunk_id": "merck_0162-p1-s2",
+        "source": "merck_0162",
+        "page": 1,
+        "text": "Viral infection is the most common cause of sudden rhinitis or sinusitis in dogs. Canine distemper, canine adenovirus types 1 and 2, and canine parainfluenza are most frequently involved. Infection with bacteria frequently occurs after the initial viral infection; bacterial rhinitis without an initial viral infection is extremely rare in dogs.",
+        "distance": 0.3953756
+      }
+    ]
+  },
+  {
+    "question_id": "q002",
+    "question": "When is it appropriate to use a tourniquet on a dog's leg or tail, and what should I do if a bandage is causing impaired circulation?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p73-s2",
+    "source_rank": 1,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p73-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 73,
+        "text": "This indicates impaired circulation. If you see\nthese signs, the bandage must be loosened or removed. Consider adding more\nbulk to the pack and apply a second bandage over the first. Transport the dog\nto a veterinary hospital. Tourniquet\nTourniquets can be used on the extremities and tail to control arterial bleed-\ning that can’t be controlled with a pressure pack. Tourniquets should never be\nused if bleeding can be controlled by direct pressure.",
+        "distance": 0.28909957
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p73-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 73,
+        "text": "Always place the tourniquet\nabove the wound (between the wound and the heart). EMERGENCIES • 43\nA tourniquet should be used only if\nbleeding cannot be controlled with a\npressure dressing. The tourniquet is\nlooped twice around the leg . . . . . . and tightened by twisting.",
+        "distance": 0.32896352
+      },
+      {
+        "chunk_id": "puppy_book_2.pdf-p28-s3",
+        "source": "puppy_book_2.pdf",
+        "page": 28,
+        "text": "2 Apply a clean cloth or sterile\ngauze to the wound. 3 Apply direct pressure for at\nleast five to seven minutes to\nstop bleeding. Don’t apply a tourniquet unless\nabsolutely necessary. Heat Stroke\n1 Place in cool shaded area. Immediately bathe dog with\ntepid water; do not use ice or\nvery cold water. Do not leave pet unattended while\nsoaking, even if conscious.",
+        "distance": 0.35086578
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p78-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 78,
+        "text": "If this\nswelling is not treated by removing the bandage, the foot becomes cold and\nloses feeling. If there is any question about circulation, remove the bandage. Put a plastic bag over a leg bandage when the dog goes outside so it will\nstay clean and dry. Use a sock or a T-shirt to protect the bandage or to cover\nwounds that are difficult to bandage.",
+        "distance": 0.3523029
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p78-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 78,
+        "text": "48 • DOG OWNER’S HOME VETERINARY HANDBOOK\nVeterinary wraps such as Vet Wrap work well, but you need practice to\nhave the right amount of tension so you don’t cut off circulation. Flex the\nknee and foot several times to be sure the bandage is not too tight and that\nthere is good movement at the joints. Over the next few hours, check the toes for coolness and observe the feet for\nswelling. Swelling of the leg below a bandage will be seen in the toes. When the\ntoes are swollen, the nails are spread apart instead of being side by side.",
+        "distance": 0.398526
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p77-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 77,
+        "text": "On top, pad the\nentire leg with plenty of cotton so the dressing won’t become too tight and\ninterfere with the circulation. Wrap first with roll gauze, then wrap the leg\nwith elastic tape or bandage, as shown in the photographs on page 48. Your\nveterinarian or a veterinary technician can show you the best way to bandage\na particular wound. EMERGENCIES • 47\nTo bandage a foot with a lacerated pad,\nfirst place the foot on several layers of\nsterile gauze. Secure the gauze with surgical adhesive\ntape.",
+        "distance": 0.4117921
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p45-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 45,
+        "text": "Take\nprecautions to avoid being bitten. If necessary, muzzle the dog (see Handling\nand Restraint, page 2). Open wounds over bones should be covered with a sterile dressing, using\nseveral gauze pads, if available. If you cannot get gauze pads, cover the wound\nwith a clean cloth or towel and wrap loosely.",
+        "distance": 0.42583776
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p74-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 74,
+        "text": "A suitable tourniquet can be made from a piece of cloth, belt, tire, or length\nof gauze. Loop the tourniquet around the limb as shown in the photo on page\n43. Then tighten it by hand or with a stick inserted beneath the loop. Twist\nthe loop until the bleeding stops.",
+        "distance": 0.43246078
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p74-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 74,
+        "text": "A tourniquet should be loosened every 10 minutes to prevent tissue hypoxia\nand to check for persistent bleeding. If bleeding has stopped, apply a pressure\nbandage as described in the previous section. If bleeding continues, let the blood\nflow for 30 seconds and then retighten the tourniquet for another 10 minutes.",
+        "distance": 0.43390286
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p417-s6",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 417,
+        "text": "Keep the dog off the leg\nby confining him in a small, closed area. Take him out on a leash only to elim-\ninate. Allow at least three weeks for successful healing. Incomplete healing is\nassociated with prolonged lameness and the later development of degenera-\ntive arthritis in the joint.",
+        "distance": 0.43558455
+      }
+    ]
+  },
+  {
+    "question_id": "q003",
+    "question": "Why is aspirin no longer recommended for long-term control of osteoarthritis in dogs?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s0",
+    "source_rank": 2,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 591,
+        "text": "Follow the exact dosage given in the table on page 571 to avoid\nthis complication. Aspirin belongs to the general class of drugs collectively known as nons-\nteroidal anti-inflammatory drugs (NSAIDs). To treat arthritis and other\ninflammations, newer NSAIDs have been tested extensively in dogs. (See the\nchart Osteoarthritis Medications, page 404, for more about NSAIDs.) These are\ngenerally less upsetting to the stomach than buffered aspirin and appear to be\nmore effective for long-term treatment. However, all NSAIDs irritate the stomach and are capable of causing\nstomach and duodenal ulcers.",
+        "distance": 0.24363506
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 591,
+        "text": "much safer than regular aspirin because it is less likely to cause stomach and\nduodenal ulcers. Aspirin remains effective as a short-term analgesic to control the pain asso-\nciated with musculoskeletal injuries. It is no longer recommended for long-\nterm control of osteoarthritis, because of its destructive effects on joint\ncartilage.",
+        "distance": 0.28371578
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p432-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 432,
+        "text": "Ideally, they would be used along with supplements and given with\nfood. These do provide rapid relief from pain. A few NSAIDs have chondroprotective characteristics, which means they\nprotect against the breakdown of cartilage. Others, such as aspirin, actually\ndestroy cartilage in the dosage required for pain relief. This is one reason why\naspirin is used less frequently for treating osteoarthritis.",
+        "distance": 0.30613577
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p433-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 433,
+        "text": "Low dosages appear to protect cartilage, while high dosages (those\nneeded to relieve pain) destroy cartilage. Future formulations may have better\nprotective effects and a wider margin of safety. Unfortunately, dogs are unusually sensitive to the adverse effects of both\nthe NSAIDs and glucocorticoids. Glucocorticoids are best used for short peri-\nods in dogs with osteoarthritis who have failed to respond to NSAIDs. Long-\nterm therapy should be reserved for dogs with immune-mediated arthritis.",
+        "distance": 0.30833286
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p432-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 432,
+        "text": "Treating Osteoarthritis\nDegenerative joint disease is incurable, but treatment can substantially improve\nthe dog’s life. Treatment involves physical therapy and weight control, the use of\nanalgesics and corticosteroids to relieve pain and improve function, and the use\nof chondroprotective agents to repair joint cartilage and prevent further damage.",
+        "distance": 0.3414132
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p433-s8",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 433,
+        "text": "Dosing schedules will vary greatly and usually work on\na decreasing dose schedule to wean the dog off the medication, if possible, and\nminimize side effects. Chondroprotectants\nThese compounds appear to modify the progression of osteoarthritis by pre-\nventing further breakdown of cartilage. Breakdown of cartilage is the first step\nTHE MUSCULOSKELETAL SYSTEM • 403",
+        "distance": 0.35243487
+      },
+      {
+        "chunk_id": "merck_0026-p1-s26",
+        "source": "merck_0026",
+        "page": 1,
+        "text": "Both medical and surgical treatment options are available. Physical therapy, weight reduction, and nonsteroidal anti-inflammatory drugs ease discomfort from inflammation and degenerative joint disease. For active dogs, surgery to stabilize the knee joint is recommended.",
+        "distance": 0.38518333
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p432-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 432,
+        "text": "Exercise can be increased as the dog improves with\nthe use of medications. Overweight dogs should be encouraged to lose weight, as described in\nWeight Reduction, page 308. Being overweight seriously complicates the treat-\nment of osteoarthritis. Nonsteroidal Anti-Inflammatory Drugs\nThese are anti-inflammatory medications, but they do not repair or heal car-\ntilage.",
+        "distance": 0.3899424
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s7",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 591,
+        "text": "This makes them unsuitable for\nlong-term administration. Ibuprofen, in particular, is not recommended for dogs. Phenylbutazone (Butazolidin) is an analgesic that is widely used in horses. In dogs it appears to have harmful effects on joint cartilage. Its other main\ndrawback is that it can cause bone marrow suppression, especially when given\nMEDICATIONS • 561",
+        "distance": 0.39187706
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p436-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 436,
+        "text": "Treatment: Immune-mediated arthritis responds to anti-inflammatory\nand immunosuppressive drugs, including corticosteroids and chemotherapy\nagents. Treatment must be continued for eight weeks or longer. Your veteri-\nnarian may use several drugs or drug combinations before determining which\nprotocol works best for your dog.",
+        "distance": 0.39801157
+      }
+    ]
+  },
+  {
+    "question_id": "q004",
+    "question": "How can I make a temporary homemade milk replacer for my puppies until I can buy a commercial formula?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p528-s4",
+    "source_rank": 1,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p528-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 528,
+        "text": "Commercial formulas have now been fortified to eliminate this\nproblem. While artificial bitch’s milk is the best substitute for natural milk, the fol-\nlowing home formula can be used as a temporary expedient until a commercial\nproduct can be purchased:\n8 ounces (237 ml) homogenized whole milk\n3 egg yolks\n1 tablespoon (15 ml) corn oil\n1 drop liquid pediatric vitamins\nMix well and feed as you would a commercial milk replacer; refrigerate\nthe unused portions\nThis formula provides 36 to 38 calories per ounce, or 1 to 1.25 calories per\nmilliliter of formula. This is the same caloric density as commercial bitch’s\nmilk. 498 • DOG OWNER’S HOME VETERINARY HANDBOOK",
+        "distance": 0.35279876
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p528-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 528,
+        "text": "For the first three weeks, gently swab the puppy’s anal and genital areas\nafter each feeding to stimulate elimination. (This is something the mother\nwould do.) A wad of cotton or tissue soaked in warm water works well. Then\ndry the puppy. HAND FEEDING\nCommercial milk replacers that duplicate the composition of bitch’s milk are\nthe best formulas for infant puppies. These milk replacers are available\nthrough veterinarians and many pet supply stores.",
+        "distance": 0.36834228
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p530-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 530,
+        "text": "Continue to increase\nthe amount you are feeding according to the table. At 3 to 4 weeks, begin to\nintroduce semisolid food (see Weaning, page 509). HOW TO GIVE FORMULA\nPuppies can be fed using a baby nursing bottle, special puppy bottles, or a stom-\nach tube.",
+        "distance": 0.40464902
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p531-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 531,
+        "text": "Draw the formula into the syringe, taking care to expel all air,\nand warm it to body temperature by immersing the syringe in hot water. Arouse the puppy and place him on his chest in a horizontal position. Moisten the tip of the tube with formula and allow the puppy to suckle it briefly. PEDIATRICS • 501\nTube feeding is the only\nsatisfactory way to give\nformula to a puppy who\nis too weak to nurse.",
+        "distance": 0.40865624
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p525-s7",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 525,
+        "text": "If a commercial solution is not available, as a temporary\nexpedient you can substitute a solution of 1 teaspoon (8 g) of granulated sugar\nto 1 ounce (30 ml) of water. Severe dehydration, in which the puppy is too\nweak to nurse, should be treated by a veterinarian. Never allow a cold puppy to nurse or receive formula. Never give chilled or cold\nformula to any puppy. When chilled, the stomach and small intestines will not\ndigest or absorb milk. The puppy will bloat and perhaps vomit. PEDIATRICS • 495",
+        "distance": 0.4275201
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p528-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 528,
+        "text": "Newborn puppies do not have the intes-\ntinal enzymes to metabolize high concentrations of lactose, and feeding them\ncow’s or goat’s milk often leads to diarrhea. Artificial bitch’s milk can be purchased as a premixed liquid or a powder. Powdered products are reconstituted by adding water.",
+        "distance": 0.45436633
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p526-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 526,
+        "text": "Once the puppy is warm and wiggling about, begin supplemental feedings\nto restore liver glycogen and supply calories, as described in Raising Puppies by\nHand. If the puppy is immature, he will not be able to compete successfully\nwith his littermates for milk and should be placed in a homemade incubator\nand raised by hand. Raising Puppies by Hand\nA dam may be incapable of raising a litter because of a uterine or mammary\ngland infection, eclampsia, or insufficient milk supply.",
+        "distance": 0.5028559
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p517-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 517,
+        "text": "Treatment: There is no way to make a bitch produce more milk. If the\nmother is constitutionally unable to produce enough milk, her puppies should\nbe supplemented with artificial bitch’s milk. Maternal Neglect\nMothers can neglect or injure their puppies for a number of reasons.",
+        "distance": 0.5050067
+      },
+      {
+        "chunk_id": "merck_0166-p1-s8",
+        "source": "merck_0166",
+        "page": 1,
+        "text": "Calcium solutions given intravenously usually result in rapid improvement within 15 minutes. Puppies should not be allowed to nurse for 12 to 24 hours. During this period, they should be fed a milk substitute or other appropriate diet; if mature enough, they should be weaned.",
+        "distance": 0.50612605
+      },
+      {
+        "chunk_id": "puppy_book_1.pdf-p33-s4",
+        "source": "puppy_book_1.pdf",
+        "page": 33,
+        "text": "Make the toys enticing. Soak rawhide and long marrow\nbones in different flavored soups. Let them dry and give a different flavor to the dog each time you leave him alone. Sterilized marrow bones and Kong toys can be stuffed with liver treats or cheese.",
+        "distance": 0.51124847
+      }
+    ]
+  },
+  {
+    "question_id": "q005",
+    "question": "What does the late treatment protocol involve if my dog is diagnosed as pregnant 30 to 35 days after breeding?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p486-s1",
+    "source_rank": 1,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p486-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 486,
+        "text": "There are early and late treatment\nprotocols. The late protocol, with which there has been the most experience,\nuses ultrasonography or abdominal palpation to diagnose pregnancy at 30 to\n35 days after breeding. If the bitch is found to be pregnant, she is hospitalized\nand given Lutalyse injections daily for four to seven days.",
+        "distance": 0.28029186
+      },
+      {
+        "chunk_id": "merck_0176-p1-s12",
+        "source": "merck_0176",
+        "page": 1,
+        "text": "Unplanned and unwanted mating of dogs is a common concern. Pregnancy can be completely prevented by spaying or neutering. Pregnancy can also be ended by having your veterinarian give a synthetic prostaglandin or the corticosteroid dexamethasone. The pregnancy should be confirmed before treatment, because 60% of misbred dogs do not become pregnant. Pregnancy and Delivery\nPregnancy\nin dogs can be detected by physical examination (palpation of the uterus) at about day 21 of gestation.",
+        "distance": 0.3155687
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p483-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 483,
+        "text": "embryonic loss are chromosomal abnormalities and fatal genetic defects in\nthe pups. Pregnancy can be diagnosed at three to four weeks by palpating the bitch’s\nabdomen. This should only be done by an experienced breeder or veterinar-\nian. Using ultrasonography, it is possible to diagnose pregnancy as early as 18\ndays after the first breeding, although most breeders wait until 21 to 28 days.",
+        "distance": 0.31879002
+      },
+      {
+        "chunk_id": "merck_0173-p1-s4",
+        "source": "merck_0173",
+        "page": 1,
+        "text": "In dogs, the focus of treatment is the individual animal. Diagnostic techniques and treatments are becoming more advanced every year. Infertility can be treated by administration of hormones that act directly on the ovaries or regulate their functions, or act to help maintain pregnancy.",
+        "distance": 0.35599202
+      },
+      {
+        "chunk_id": "merck_0177-p1-s24",
+        "source": "merck_0177",
+        "page": 1,
+        "text": "Animals should be re-examined 2 weeks after completion of medical treatment to ensure complete emptying of the discharge from the uterus. Dogs with a history of pyometra should be bred on every heat cycle after treatment, as pyometra will eventually recur.",
+        "distance": 0.3791762
+      },
+      {
+        "chunk_id": "merck_0176-p1-s14",
+        "source": "merck_0176",
+        "page": 1,
+        "text": "Ultrasonography can reliably detect pregnancy by 25 to 35 days and also allows your veterinarian to confirm that the fetuses are alive. Pregnancy\nlasts about 62 to 64 days in dogs, but predicting the timing of delivery can be difficult because the date of breeding does not always match the date of conception. The length of pregnancy can also vary with breed and litter size.",
+        "distance": 0.38834286
+      },
+      {
+        "chunk_id": "merck_0176-p1-s7",
+        "source": "merck_0176",
+        "page": 1,
+        "text": "In dogs that are not pregnant, diestrus usually lasts for about 2 months. If the dog becomes pregnant, progesterone levels stay high and the pregnancy lasts for about 62–64 days. Timing ovulation can help to accurately determine the length of pregnancy and expected date of delivery, evaluate infertility, optimize litter size, and plan breeding. Veterinarians can help time ovulation through the use of physical examinations, hormone testing, and by evaluating cells taken from the vagina (called vaginal cytology).",
+        "distance": 0.3924054
+      },
+      {
+        "chunk_id": "merck_0176-p1-s0",
+        "source": "merck_0176",
+        "page": 1,
+        "text": "PET OWNER VERSION\nManagement of Reproduction in Dogs\nFull Review:\nJun 2018\nBy\nAutumn P. Davidson\n,\nDVM, MS, DACVIM\n,\nDepartment of Medicine and Epidemiology, School of Veterinary Medicine,\nUniversity of California, Davis\nLast updated: Jun 2026\nv3206170\nPregnancy and Delivery\n|\nProblems Associated with Delivery\n|\nFor More Information\n|\nDogs can be bred naturally or artificially.",
+        "distance": 0.39793444
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p509-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 509,
+        "text": "If more than 65 days have passed from the date of first breeding and the\nmother shows no signs of whelping, notify your veterinarian because gestation\nmay be prolonged. (Alternatively, the pups may not yet be mature.) An X-ray\ncan be taken to determine the number of puppies and their sizes.",
+        "distance": 0.40033317
+      },
+      {
+        "chunk_id": "merck_0066-p1-s4",
+        "source": "merck_0066",
+        "page": 1,
+        "text": "Diagnosis requires lab testing. Treatment is usually not very effective once puppies are sick. Like other herpesviruses, canine herpesvirus can remain in the body for life and flare up at times. No vaccine is available. To protect puppies, keep pregnant dogs away from other dogs during the last 3 weeks of pregnancy and the first 3 weeks after birth, and wash hands carefully after you handle a dog and go to touch another.",
+        "distance": 0.4012745
+      }
+    ]
+  },
+  {
+    "question_id": "q006",
+    "question": "What is the difference in appearance between a mucosal prolapse and a complete rectal prolapse in dogs?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p318-s5",
+    "source_rank": 3,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p318-s6",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 318,
+        "text": "Treatment: A mucosal prolapse disappears spontaneously when the under-\nlying cause of straining is corrected. The dog should be placed on a stool sof-\ntener such as Colace and fed a highly digestible, low-residue diet until\nsymptoms resolve. A rectal prolapse requires veterinary management to reduce the prolapse. A temporary purse-string suture may be made around the anal opening to pre-\nvent immediate recurrence. If the prolapsed bowel is necrotic (the tissue is\n288 • DOG OWNER’S HOME VETERINARY HANDBOOK",
+        "distance": 0.24685067
+      },
+      {
+        "chunk_id": "merck_0054-p1-s24",
+        "source": "merck_0054",
+        "page": 1,
+        "text": "Your veterinarian may submit a tissue sample from the polyp for microscopic analysis to confirm the diagnosis. Rectal Prolapse\nRectal prolapse is a condition in which one or more layers of the rectum protrude through the anus. Prolapse may be classified as incomplete (only the innermost rectal layer is protruding) or complete (all rectal layers are protruding).",
+        "distance": 0.25141275
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p318-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 318,
+        "text": "A mucosal prolapse is confined to the lining of the anal canal. It appears as\na red, swollen, doughnut-shaped ring of tissue. This might be mistaken for\nprolapsed hemorrhoids, but dogs don’t get hemorrhoids. In a complete rectal\nprolapse, a segment of rectum several inches long protrudes through the anus,\nappearing as a pink or red cylindrical mass.",
+        "distance": 0.2647038
+      },
+      {
+        "chunk_id": "merck_0054-p1-s25",
+        "source": "merck_0054",
+        "page": 1,
+        "text": "The condition commonly occurs in young dogs that have severe diarrhea or that routinely strain to defecate. Prolapse can be caused by a number of intestinal, anorectal, or urinary diseases. Perineal hernia (see above) or other conditions that affect the nerves of the anal sphincter may also produce prolapse. An elongated, cylinder-shaped mass protruding through the anal opening is usually a sign of rectal prolapse. However, prolapses involving other parts of the intestine can have a similar appearance. No matter what type of prolapse is present, any tissue mass protruding from the anal opening should be promptly examined by a veterinarian. Identifying and eliminating the cause of prolapse is a key part of treatment. Small or incomplete prolapses can often be manually replaced by the veterinarian while the dog is anesthetized.",
+        "distance": 0.29406095
+      },
+      {
+        "chunk_id": "merck_0054-p1-s26",
+        "source": "merck_0054",
+        "page": 1,
+        "text": "This is usually followed by partial closure of the anus with stitches for 5 to 7 days to prevent the prolapse from happening again. The dog may be given a topical anesthetic or epidural injection before or after the procedure to reduce straining. In some cases, surgery to repair the prolapse or to remove dead tissue may be required.",
+        "distance": 0.35901302
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p491-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 491,
+        "text": "Severe hyperplasia may progress to prolapse. In a dog with vaginal pro-\nlapse, the apex of the vagina drops out through the vulva, resembling a donut-\nshaped mass. This can be mistaken for a vaginal tumor (see page 541). Vaginal prolapse can also be caused by prolonged straining, such as that\nassociated with anorectal obstructions and difficult labor and delivery. Another cause of vaginal prolapse is forcefully separating dogs during the tie\n(see A Prolonged Tie, page 443).",
+        "distance": 0.36413854
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p318-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 318,
+        "text": "Treat constipation and\ndiarrhea as described earlier in this chapter. ANORECTAL PROLAPSE (PROTRUSION OF ANAL TISSUE)\nAnorectal prolapse is the protrusion of rectal tissue through the anus. It\noccurs after forceful and prolonged straining. Conditions associated with\nforceful straining include severe constipation, fecal impaction, diarrhea, an\nanorectal obstruction, labor and delivery, an obstructed bladder, and heavy\nparasite loads, especially in puppies.",
+        "distance": 0.3688799
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p319-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 319,
+        "text": "If the colon opens into\nthe vagina, gas and stool may pass out through the vulva, temporarily averting\na bowel obstruction. Treatment: Imperforate anus and rectovaginal fistula require surgical cor-\nrection or the pups will not survive. ANAL SAC DISEASE\nThe dog has two anal sacs or glands located at five and seven o’clock in refer-\nence to the circumference of the anus. They can be seen by drawing down on\nthe skin of the lower part of the anus and looking in those locations. THE DIGESTIVE SYSTEM • 289\nA dog with complete rectal prolapse.",
+        "distance": 0.37331265
+      },
+      {
+        "chunk_id": "merck_0054-p1-s0",
+        "source": "merck_0054",
+        "page": 1,
+        "text": "PET OWNER VERSION\nDisorders of the Rectum and Anus in Dogs\nFull Review:\nMay 2018\nBy\nStanley I. Rubin\n,\nDVM, MS, DACVIM\n,\nDepartment of Veterinary Clinical Medicine, College of Veterinary Medicine,\nUniversity of Illinois at Urbana-Champaign\nLast updated: Sept 2024\nv3203209\nView the Professional Version\nAnal Sac Disease\n|\nPerianal Fistula\n|\nPerianal Tumors\n|\nPerineal Hernia\n|\nRectal and Anorectal Narrowing (Strictures)\n|\nRectal Tumors\n|\nRectal Polyps\n|\nRectal Prolapse\n|\nRectal Tears\n|\nFor More Information\n|\nMultimedia\n|\nDiseases of the rectum and anus can be\ncongenital\n(inherited) or occur later in life.",
+        "distance": 0.4123065
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p312-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 312,
+        "text": "There may\nbe a predisposing condition, such as an enlarged prostate, that compresses the\nrectal canal (see Anorectal Obstructions, page 287). Dogs with fecal impactions pass little or no stool despite repeated and\nforceful straining, are lethargic, have no appetite, experience abdominal dis-\ntension and vomiting, and may have a hunched-up appearance.",
+        "distance": 0.43423516
+      }
+    ]
+  },
+  {
+    "question_id": "q007",
+    "question": "How far should I insert the medicine dropper when putting drops in my dog's ear, and how do I prevent injuring the ear canal?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p238-s4",
+    "source_rank": 1,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p238-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 238,
+        "text": "Restrain\nthe dog so that the tip of the applicator does not accidentally tear the wall of\nthe ear canal (see Restraining for Examination and Treatment, page 2). Fold the\near flap over the top of the dog’s head. Insert the end of the nozzle or medicine\ndropper into the ear canal only as far as you can see.",
+        "distance": 0.2704124
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p238-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 238,
+        "text": "Squeeze in the amount of\nointment or number of drops recommended by your veterinarian. Most infections involve the part of the ear canal next to the eardrum. It is\nimportant that the medicine reach this area. Massage the cartilage at the base\nof the ear for 20 seconds to disperse the medicine.",
+        "distance": 0.2982056
+      },
+      {
+        "chunk_id": "merck_0090-p1-s7",
+        "source": "merck_0090",
+        "page": 1,
+        "text": "Follow your vet’s instructions for home cleaning. Ideally, topical medication should coat the canal lining as a thin film. Medication given by mouth or injection might be added for long-term inflammation or suspected middle-ear inflammation. Most ear drops combine antibiotics, antifungals, and anti-inflammatories, and your vet will choose an appropriate product.",
+        "distance": 0.37902838
+      },
+      {
+        "chunk_id": "merck_0182-p1-s4",
+        "source": "merck_0182",
+        "page": 1,
+        "text": "Keep your dog's head tilted slightly up to avoid spills. Topical medicine:\nApply directly to your dog's skin or coat (at the top of the neck so your dog can't lick it). For eye drops or ear medicine, ask your vet to show you what to do. Always read and follow the instructions on the medicine's label.",
+        "distance": 0.38163203
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p247-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 247,
+        "text": "(page 212). If the eardrum is intact but bulging, pus and fluid in the middle\near can be aspirated by your veterinarian using a syringe and needle. This\nreduces pressure and relieves pain. The exudate is cultured. Oral antibiotics are started and can be changed\npending the results of sensitivity reports. Antibiotics are continued for at least\nthree weeks, or until the problem resolves.",
+        "distance": 0.4594888
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p204-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 204,
+        "text": "Slowly squeeze out a\nribbon of ointment. Then gently close the eyelids, massaging a bit to spread\nthe ointment over the entire eyeball. To instill drops, steady the hand holding the dropper against the side of the\ndog’s head. Tilt the dog’s muzzle up; then drop the medication into the eye. Eye drops tend to wash out with tears and must be applied several times a day. 174 • DOG OWNER’S HOME VETERINARY HANDBOOK\nDrops are applied directly to the\neyeball. Apply ointment to the inner surface of\nthe lower lid.",
+        "distance": 0.46859884
+      },
+      {
+        "chunk_id": "merck_0090-p1-s6",
+        "source": "merck_0090",
+        "page": 1,
+        "text": "Hair around the ear is usually clipped for better cleaning and treatment. Hair inside the ear canal can be removed under anesthesia when needed. Topical medications (applied to the skin) can be inactivated by discharge or wax, so vets usually clean and dry the ear before treatment. Dogs with painful ears often need anesthesia for proper cleaning.",
+        "distance": 0.4696058
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p236-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 236,
+        "text": "A drop of\nwhite vinegar will also help prevent “swimmer’s ear.”\nForeign material in the ears causes irritation and, later, infection. Grass\nseeds and awns frequently cling to the hair surrounding the ear openings and\nthen drop into the canals. Because the ear canal has an L shape, foreign bod-\nies can become lodged down in the canal and it can be difficult to thoroughly\nclean the ear without sedation. To avoid this, always groom under the ear\nflaps, especially after your dog has been running in tall grass, weeds, and\nbrush. 206 • DOG OWNER’S HOME VETERINARY HANDBOOK",
+        "distance": 0.47287744
+      },
+      {
+        "chunk_id": "merck_0090-p1-s14",
+        "source": "merck_0090",
+        "page": 1,
+        "text": "Put enough cleaner in the ear to fill the canal. Gently massage the base of the ear until you hear the solution “squish.”\nGrasp the base of the ear and pull the pinna (ear flap) up and away from the head. Wad a cotton ball into a small tube shape and gently insert it into the canal. Massage the base of the ear again to dry the canal and move debris into the cotton. Wait a few minutes before placing any prescribed medication into the ears.",
+        "distance": 0.479591
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p598-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 598,
+        "text": "Dogs should be\nrestrained as described in Handling and Restraint, page 2. Having an assistant\nis helpful. Begin by drawing the medicine up into the syringe. If there is an air bubble\ninside, flick the syringe to get the bubble to the top. Then point the needle\ntoward the ceiling or into a sink and press the plunger to expel all air from the\nsyringe and needle. Make sure the correct amount is still in the syringe after\nthe air bubble is expelled.",
+        "distance": 0.48871028
+      }
+    ]
+  },
+  {
+    "question_id": "q008",
+    "question": "What can I do to help reduce the constriction of my dog's bronchial tubes, and what medications might they need if there is fluid buildup or a bacterial infection?",
+    "source_chunk_id": "merck_0152-p1-s27",
+    "source_rank": 1,
+    "retrieved_passages": [
+      {
+        "chunk_id": "merck_0152-p1-s27",
+        "source": "merck_0152",
+        "page": 1,
+        "text": "Constriction of the bronchial tubes in the lungs can also be reduced significantly by removing irritating factors, using mild sedatives, or reducing periods of excitement. If a bacterial infection is present, antibiotics are often given. Diuretics (medicines that help the body get rid of excess fluid) are sometimes used when an animal has fluid buildup in the lungs.",
+        "distance": 0.23581153
+      },
+      {
+        "chunk_id": "merck_0165-p1-s6",
+        "source": "merck_0165",
+        "page": 1,
+        "text": "In mild cases or those with a recent onset of signs, supportive therapy may be effective, but treatment of the underlying disease (if present) is also needed. Rest, warmth, and proper hygiene are important. Corticosteroids are often used to decrease airway inflammation in dogs with chronic bronchitis.",
+        "distance": 0.36410648
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p351-s6",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 351,
+        "text": "The drugs of choice\nare the tetracyclines and trimethoprimsulfa. Continue the antibiotics for 7 to\n10 days. Excessive coughing is controlled with cough suppressants. Dogs with severe tracheobronchitis or pneumonia must be hospitalized and\ntreated intensively with intramuscular or intravenous antibiotics and drugs\nthat dilate the breathing passages.",
+        "distance": 0.37104362
+      },
+      {
+        "chunk_id": "merck_0109-p1-s22",
+        "source": "merck_0109",
+        "page": 1,
+        "text": "As fluid in the lungs resolves, your veterinarian is likely to prescribe medications to improve the ability of your pet’s heart to function. Antiarrhythmic treatment is frequently indicated, especially for Doberman Pinschers and Boxers with severe arrhythmias.",
+        "distance": 0.38351238
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p353-s0",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 353,
+        "text": "Bronchodilator drugs such as aminophylline, theophylline, or albuterol are\nbeneficial for many small dogs. Mild low-dose sedatives during stressful peri-\nods also are helpful. Cough suppressants and corticosteroids may be prescribed\nwhen the coughing is particularly severe.",
+        "distance": 0.3840887
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p353-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 353,
+        "text": "Respiratory infections require\nprompt treatment with antibiotics. Surgery can be considered in severe cases. It involves suturing plastic rings\naround the trachea, which then keep the airway open. Complications are\npossible. CHRONIC BRONCHITIS\nThis disease affects middle-aged dogs of both sexes.",
+        "distance": 0.3860879
+      },
+      {
+        "chunk_id": "merck_0125-p1-s9",
+        "source": "merck_0125",
+        "page": 1,
+        "text": "The disease may be seasonal or may occur year-round. The condition is treated with bronchodilators and expectorants, which aid in the removal of thick, sticky mucus. Your veterinarian may prescribe additional medications (such as steroids) to help control this type of immune-mediated bronchitis.",
+        "distance": 0.38890982
+      },
+      {
+        "chunk_id": "merck_0159-p1-s7",
+        "source": "merck_0159",
+        "page": 1,
+        "text": "Additional treatments, such as bronchodilators and nebulization (\"breathing treatments\"), may be necessary. The dog may need to be reexamined frequently, including periodic chest x‑rays, to watch for improvement or recurrence, to follow an underlying disease (if one is present), or to detect any possible complications.",
+        "distance": 0.39080256
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p354-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 354,
+        "text": "Medical management is directed toward reducing bronchial inflammation. Your veterinarian may prescribe a course of corticosteroids for 10 to 14 days. If\nthis is beneficial, the dog may be placed on a maintenance dose given daily or\nevery other day. Bronchodilators such as theophylline or albuterol relax the\nbreathing passages and reduce respiratory fatigue.",
+        "distance": 0.39773858
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p351-s5",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 351,
+        "text": "Moderate daily exercise is beneficial to the extent that it assists bronchial\ndrainage. Strenuous exertion off leash should be avoided. If the dog drags\nagainst her collar, use a harness or head halter. Antibiotics are routinely used to treat kennel cough.",
+        "distance": 0.4117958
+      }
+    ]
+  },
+  {
+    "question_id": "q009",
+    "question": "What emergency steps should I take if my dog's eyeball pops out and I can't get to a vet within 30 minutes?",
+    "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p205-s3",
+    "source_rank": 1,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p205-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 205,
+        "text": "Proceed at once to the nearest veterinary hospital. Carry the dog, if possible. Cover the eye with a wet cloth. Prevent the dog from pawing at the eye. If it appears that veterinary help will not be available within 30 minutes, con-\nsider attempting to reposition the eyeball yourself. This requires at least two peo-\nple: one to restrain and hold the dog and the other to reposition the eye.",
+        "distance": 0.23236328
+      },
+      {
+        "chunk_id": "merck_0108-p1-s3",
+        "source": "merck_0108",
+        "page": 1,
+        "text": "If such an accident happens to your dog, immediately take your pet to the veterinarian and, following surgery, carefully follow the recommended treatment program. Also see professional content regarding\nprolapse of the eye\n. Test your Knowledge now\nTake a Quiz! © 2026\nMerck & Co., Inc., Rahway, NJ, USA and its affiliates. All rights reserved. About\nDisclaimer\nCookie Preferences\n© 2026\nMerck & Co., Inc., Rahway, NJ, USA and its affiliates. All rights reserved.",
+        "distance": 0.3532908
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p203-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 203,
+        "text": "When in doubt, consider any\nchange in the eye to be an emergency. The examination is best done in a dark room using a single light source,\nsuch as a flashlight. A magnifying glass will help you see fine details on the\nsurface of the eye. Have an assistant restrain the dog, as described in\nRestraining for Examination and Treatment, page 2.",
+        "distance": 0.3681267
+      },
+      {
+        "chunk_id": "merck_0108-p1-s2",
+        "source": "merck_0108",
+        "page": 1,
+        "text": "Treatment includes antibiotics (given by mouth or injection, as well as topical ointments or creams) to prevent infection. Occasionally other medications are needed as well. Protruding eyeball, dog\nAlthough recovery of sight cannot be guaranteed, the eyeball can usually be saved. Return of vision occurs in about half of dogs.",
+        "distance": 0.37358004
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p204-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 204,
+        "text": "Slowly squeeze out a\nribbon of ointment. Then gently close the eyelids, massaging a bit to spread\nthe ointment over the entire eyeball. To instill drops, steady the hand holding the dropper against the side of the\ndog’s head. Tilt the dog’s muzzle up; then drop the medication into the eye. Eye drops tend to wash out with tears and must be applied several times a day. 174 • DOG OWNER’S HOME VETERINARY HANDBOOK\nDrops are applied directly to the\neyeball. Apply ointment to the inner surface of\nthe lower lid.",
+        "distance": 0.37842053
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p209-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 209,
+        "text": "Treatment: Flush the eyes with cool water, artificial tears, or a sterile\nsaline solution, as described in Foreign Bodies in the Eyes (page 178). This must\nbe done immediately after exposure to prevent damage to the eye. Flush for a\nfull 15 minutes. After you have completed the flushing, take your dog to the\nveterinarian for further evaluation and treatment.",
+        "distance": 0.38242817
+      },
+      {
+        "chunk_id": "merck_0108-p1-s1",
+        "source": "merck_0108",
+        "page": 1,
+        "text": "It is common in dogs. The chances of a good outcome depend on the severity of the injury, the breed of dog, depth of the eye socket, the condition of the eye and how long it was displaced, and other damage near the eye. The eyeball should be put back in place surgically as soon as possible if the animal is in good enough health to have general anesthesia.",
+        "distance": 0.38654757
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p216-s2",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 216,
+        "text": "Delay in treatment can\nlead to corneal damage and blindness. The eyelids (if still fused) should be opened to allow pus to escape. With\npuppies older than seven days, this can usually be done by gently pulling the\neyelids apart. In puppies younger than seven days, your veterinarian may need\nto open the eyelids with a surgical instrument.",
+        "distance": 0.38979757
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p31-s1",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 31,
+        "text": "If you\npanic, you won’t be thinking clearly and you will panic your dog. Take a deep\nbreath, quietly reassure your dog, and then do what is necessary. Don’t hesi-\ntate to ask for help, and remember that your dog is relying on you. Home Emergency Medical Kit\n1\n1\nContainer for equipment\nPenlight\nBlanket\nNylon leash\nMuzzle (nylon or leather)\nRectal thermometer\nSurgical gloves\nCotton balls\nCotton swabs\nGauze pads (3 inches, 70 mm, square)\nGauze roll (3 inches, 70 mm, wide)\nAce bandage (3 inches, 70 mm, wide)\nSurgical adhesive tape (1 inch, 25 mm\nwide)\nSyringe (plastic) without a needle\nCompressed activated charcoal tables\n(5 grams each)\nTweezers\nScissors\nGrooming clippers\nNeedle-nose pliers\nK-Y lubricant or petroleum jelly\nRubbing alcohol\nBetadine or similar antiseptic scrub\nHydrogen peroxide\nTopical antibiotic ointment\nSterile saline eye wash\nList of emergency phone numbers:\nYour veterinarian’s office\n24-hour emergency clinic\nASPCA Animal Poison Control\nCenter (888) 426-4435",
+        "distance": 0.4000075
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p222-s7",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 222,
+        "text": "Rupture of the eye into the anterior chamber can be anticipated if the\ncloudy central portion of a deep ulcer begins to clear, or the endothelial layer\nprotrudes like a bulging tire. This can be recognized by your veterinarian. It is\nan emergency. Immediate surgery is necessary to prevent loss of the eye. 192 • DOG OWNER’S HOME VETERINARY HANDBOOK",
+        "distance": 0.40866482
+      }
+    ]
+  },
+  {
+    "question_id": "q010",
+    "question": "What needs to be treated in my dog before steroids can be administered for inflammation, and how are early cases usually handled?",
+    "source_chunk_id": "merck_0197-p1-s8",
+    "source_rank": null,
+    "retrieved_passages": [
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p594-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 594,
+        "text": "By reducing swelling, redness, and tenderness, they often give the\nimpression that the dog is getting better when actually, she is not. Steroids have one other side effect that is undesirable: They depress the\nnormal immune response. This can impair the dog’s ability to fight the infec-\ntion.",
+        "distance": 0.34715652
+      },
+      {
+        "chunk_id": "merck_0165-p1-s16",
+        "source": "merck_0165",
+        "page": 1,
+        "text": "Antibiotics are usually not needed except in severe chronic cases. Cortico-steroids may be prescribed to help alleviate signs in dogs that are not severely ill. Aerosolization treatments (\"breathing treatments\") that contain antibiotics may also be helpful.",
+        "distance": 0.36054415
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p436-s8",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 436,
+        "text": "Injecting\nsteroids into a joint carries a small risk of introducing bacteria. Treatment: This involves opening the joint and removing all infected and\ndevitalized tissue. This is followed by a long-term course of antibiotics. Most\nof the tick-borne diseases respond to doxycycline or tetracycline. Some dogs\nwill have permanent joint damage. 406 • DOG OWNER’S HOME VETERINARY HANDBOOK",
+        "distance": 0.3613571
+      },
+      {
+        "chunk_id": "merck_0128-p1-s17",
+        "source": "merck_0128",
+        "page": 1,
+        "text": "Diagnosis is based on the history of recurring fever that does not improve after antibiotic treatment, lethargy, poor appetite, and stiffness or lameness. The disease may be controlled with 3-5 months of corticosteroid treatment. Additional drugs are required in dogs that do not respond to steroids.",
+        "distance": 0.36272305
+      },
+      {
+        "chunk_id": "merck_0187-p1-s40",
+        "source": "merck_0187",
+        "page": 1,
+        "text": "Steroids, pentoxifylline, vitamin E, and omega-3 fatty acids may help. Severely affected dogs rarely respond well to treatment. Familial vasculopathy\nhas been described in German Shepherds and Parson Russell Terriers. In these dogs, skin ulcers develop shortly after the first set of puppy vaccinations and worsen after subsequent vaccinations.",
+        "distance": 0.4015152
+      },
+      {
+        "chunk_id": "merck_0017-p1-s13",
+        "source": "merck_0017",
+        "page": 1,
+        "text": "Nonsteroidal anti-inflammatory drugs or other pain relievers as prescribed by a veterinarian can be used when signs are present. Although it is uncertain whether diets high in protein and calories or dietary supplementation play a role in the development of this condition, it is suggested that such diets be avoided in young, growing dogs.",
+        "distance": 0.40508837
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p186-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 186,
+        "text": "Secondary skin infections should be treated with antibiotics, based on culture\nand sensitivity tests. Corticosteroids, often used to control severe itching, lower\nthe dog’s immunity to the mites and should not be used to treat this disease. Because of an inherited immune susceptibility, dogs who recover from gen-\neralized demodectic mange should not be bred.",
+        "distance": 0.41410583
+      },
+      {
+        "chunk_id": "merck_0115-p1-s13",
+        "source": "merck_0115",
+        "page": 1,
+        "text": "There are 2 approved treatment protocols, or methods, used for treating existing infections; a 2-dose protocol or a 3-dose protocol. In both cases the medication is delivered by injection deep into the muscles of the dog’s back, alternating sides of the back between treatments. About one-third of dogs will have some local pain, swelling, soreness with movement, or rarely a sterile abscess at the sites of the injections.",
+        "distance": 0.41962957
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p244-s4",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 244,
+        "text": "Topical and/or oral corticosteroids may be recommended to control pain and\ndecrease swelling and inflammation. Some dogs may need oral antibiotics as\nwell for severe infections. Bacterial infections that continue to progress produce thickening and nar-\nrowing of the ear canal and chronic pain.",
+        "distance": 0.42149216
+      },
+      {
+        "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p354-s3",
+        "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+        "page": 354,
+        "text": "Medical management is directed toward reducing bronchial inflammation. Your veterinarian may prescribe a course of corticosteroids for 10 to 14 days. If\nthis is beneficial, the dog may be placed on a maintenance dose given daily or\nevery other day. Bronchodilators such as theophylline or albuterol relax the\nbreathing passages and reduce respiratory fatigue.",
+        "distance": 0.42465043
+      }
+    ]
+  }
+]

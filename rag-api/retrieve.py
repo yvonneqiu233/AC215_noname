@@ -111,15 +111,16 @@ def retrieve(query, top_k=3):
     # Preserve the source PDF and page for traceability.
     # Lower cosine distance indicates greater vector similarity.
     # --------------------------------------------------
-
     passages = []
 
-    for text, metadata, distance in zip(
+    for chunk_id, text, metadata, distance in zip(
+        results["ids"][0],
         results["documents"][0],
         results["metadatas"][0],
         results["distances"][0],
     ):
         passages.append({
+            "chunk_id": chunk_id,
             "source": metadata["source"],
             "page": metadata["page"],
             "text": text,
