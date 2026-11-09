@@ -19,6 +19,8 @@ from fastapi.responses import FileResponse
 from llm import generate_answer
 from retrieval_guard import evaluate_evidence
 from faithfulness_guard import evaluate_faithfulness
+import google.auth.transport.requests
+import google.oauth2.id_token
 
 # 1. LOCAL PERSISTENT STORAGE
 # __file__ is this Python file; runtime/ sits next to it.
@@ -216,7 +218,29 @@ RAG_API_URL = os.getenv(
     "RAG_API_URL",
     "http://localhost:8001"
 )
+# Enable authentication when calling the private Cloud Run RAG API.
+# Local Docker Compose does not require this authentication.
+RAG_AUTH_ENABLED = os.getenv(
+    "RAG_AUTH_ENABLED", "false"
+).lower() == "true"
 
+
+def get_rag_auth_headers():
+    """Generate an identity token for private Cloud Run requests."""
+
+    if not RAG_AUTH_ENABLED:
+        return {}
+
+    auth_request = google.auth.transport.requests.Request()
+
+    token = google.oauth2.id_token.fetch_id_token(
+        auth_request,
+        RAG_API_URL.rstrip("/"),
+    )
+
+    return {
+        "Authorization": f"Bearer {token}"
+    }
 # The incoming frontend payload uses "question", whereas RAG expects "query".
 # top_k limits the maximum number of retrieved passages (1 through 20).
 class AskRequest(BaseModel):
@@ -235,11 +259,12 @@ def ask_pawguide(request: AskRequest):
     def retrieve(top_k: int) -> list[dict]:
         try:
             response = requests.post(
-                f"{RAG_API_URL}/retrieve",
+                f"{RAG_API_URL.rstrip('/')}/retrieve",
                 json={
                     "query": request.question,
                     "top_k": top_k,
                 },
+                headers=get_rag_auth_headers(),
                 timeout=60,
             )
             response.raise_for_status()
@@ -292,6 +317,9 @@ def ask_pawguide(request: AskRequest):
     try:
         judgment = evaluate_evidence(request.question, passages)
     except Exception as exc:
+        import logging
+        logging.exception("Evidence evaluation failed")
+
         raise HTTPException(
             status_code=503,
             detail="Evidence evaluation unavailable",
