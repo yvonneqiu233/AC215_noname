@@ -245,6 +245,11 @@ preserved; they did not modify the running cloud job. See
   `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/`.
   Its SHA-256 is `33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c`.
   This upload is not another cloud training run.
+- DVC model package: `artifacts/vision/resnet18-grouped-layer4-v2.dvc`, using
+  remote `pawguide-storage` (`gs://pawguide-dvc-yvonneqiu/dvc_store`). Pull this
+  pointer to restore the checkpoint plus ten small provenance/evaluation files.
+  The local W&B cache is excluded. The MS2 pointer remains unchanged; the
+  cloud-trained candidate remains separately available at its GCS URI above.
 - Class order is `Diarrhoea`, `LackOfWater`, `Normal`, `SoftPoop`.
   Serving uses deterministic resize 256, center crop 224 and ImageNet normalization;
   training-only random augmentation must not run during serving.

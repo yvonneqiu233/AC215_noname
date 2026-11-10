@@ -1,3 +1,6 @@
 # Add patterns of files dvc should ignore, which could improve
 # the performance. Learn more at
 # https://dvc.org/doc/user-guide/dvcignore
+
+# Keep local experiment-tracking caches out of the MS3 model package.
+/artifacts/vision/resnet18-grouped-layer4-v2/wandb/

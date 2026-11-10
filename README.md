@@ -405,21 +405,25 @@ large files are already in the shared GCS bucket:
 | Frozen training images and split manifest | `gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar` |
 | Pipeline's preprocessed evaluation tensors | `gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt` |
 
-These new MS3 artifacts are referenced directly by GCS URI and checksum; no new
-MS3 `.dvc` pointer has been created. The existing DVC pointer still restores the
-MS2 model. Do not commit `.pt` files, the data bundle or the evaluation tensors to
-Git. Inference requires only the chosen checkpoint and serving code, not the
-training bundle or evaluation tensors.
+The recommended MS3 model package is also tracked by
+[`artifacts/vision/resnet18-grouped-layer4-v2.dvc`](artifacts/vision/resnet18-grouped-layer4-v2.dvc).
+It contains the checkpoint and ten small configuration, provenance and evaluation
+files; local W&B caches are excluded by `.dvcignore`. The package is stored in the
+existing `pawguide-storage` DVC remote at `gs://pawguide-dvc-yvonneqiu/dvc_store`.
+DVC manages versions/checksums while GCS stores the actual file contents.
+The cloud-trained candidate, training bundle and evaluation tensors remain
+referenced directly by GCS URI/checksum. The MS2 DVC pointer is unchanged.
+Do not commit `.pt` files, the data bundle or evaluation tensors to Git.
+Inference requires only the chosen checkpoint and serving code, not the training
+bundle or evaluation tensors.
 
 To download and verify the recommended checkpoint, run from the repository root
-using a Google account with read access to the shared bucket:
+using Application Default Credentials for a Google account with read access to
+the shared bucket (`gcloud auth application-default login` if not configured):
 
 ```bash
-mkdir -p artifacts/vision/resnet18-grouped-layer4-v2
-gcloud storage cp --no-clobber \
-  gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt \
-  artifacts/vision/resnet18-grouped-layer4-v2/best.pt \
-  --project=new-acp-workspace
+uvx --from 'dvc[gs]' dvc pull \
+  artifacts/vision/resnet18-grouped-layer4-v2.dvc -r pawguide-storage
 
 python3 - <<'PYMODEL'
 import hashlib
@@ -435,6 +439,13 @@ Downloading does not change the running service. Set `VISION_CHECKPOINT` to the
 checkpoint's path inside the deployment and preserve the recorded version/hash
 when Christina updates Cloud Run. The existing Compose configuration below still
 loads MS2 until its deployment configuration is explicitly updated.
+
+Christina uses this package to update the Vision Cloud Run service and verifies
+the returned model version/hash, class probabilities and prediction logs. Yvonne
+uses the deployed URL and caller permissions to verify backend image forwarding,
+check-in/history storage and display, and failure handling. Yvonne only needs the
+local model package for local debugging; normal backend calls do not load PyTorch
+or access W&B. Both use the recorded metrics/limitations for the presentation.
 
 ### Restore and run inference
 
