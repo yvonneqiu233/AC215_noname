@@ -1,0 +1,116 @@
+{
+  "comparison": "Same Vertex environment: light vs no augmentation",
+  "supplemental_experiment": true,
+  "single_seed": 42,
+  "configuration_differences": {
+    "augmentation": {
+      "light": "light",
+      "none": "none"
+    },
+    "augmentation_parameters": {
+      "light": {
+        "brightness": 0.1,
+        "horizontal_flip_probability": 0.5,
+        "rotation_degrees": 10,
+        "rotation_fill_rgb": [
+          124,
+          116,
+          104
+        ]
+      },
+      "none": {}
+    },
+    "model_version": {
+      "light": "resnet18-grouped-light-vertex-v2",
+      "none": "resnet18-grouped-noaug-vertex-v2"
+    }
+  },
+  "all_other_recorded_config_fields_identical": true,
+  "runs": [
+    {
+      "model_version": "resnet18-grouped-light-vertex-v2",
+      "label": "Vertex: light augmentation",
+      "best_epoch": 5,
+      "epochs_completed": 8,
+      "validation_macro_f1": 0.7743375763680632,
+      "validation_loss": 0.6592966023786568,
+      "test_accuracy": 0.7314814814814815,
+      "test_macro_f1": 0.7341308966884531,
+      "test_per_class": {
+        "Diarrhoea": {
+          "f1-score": 0.7874015748031497,
+          "precision": 0.78125,
+          "recall": 0.7936507936507936,
+          "support": 63.0
+        },
+        "LackOfWater": {
+          "f1-score": 0.772093023255814,
+          "precision": 0.6974789915966386,
+          "recall": 0.8645833333333334,
+          "support": 96.0
+        },
+        "Normal": {
+          "f1-score": 0.6368715083798883,
+          "precision": 0.7037037037037037,
+          "recall": 0.5816326530612245,
+          "support": 98.0
+        },
+        "SoftPoop": {
+          "f1-score": 0.7401574803149606,
+          "precision": 0.7833333333333333,
+          "recall": 0.7014925373134329,
+          "support": 67.0
+        }
+      },
+      "model_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+      "elapsed_seconds": 1309.056413424
+    },
+    {
+      "model_version": "resnet18-grouped-noaug-vertex-v2",
+      "label": "Vertex: no augmentation",
+      "best_epoch": 9,
+      "epochs_completed": 10,
+      "validation_macro_f1": 0.7835540476651688,
+      "validation_loss": 0.7635184776635817,
+      "test_accuracy": 0.7067901234567902,
+      "test_macro_f1": 0.7148014859460309,
+      "test_per_class": {
+        "Diarrhoea": {
+          "f1-score": 0.7931034482758621,
+          "precision": 0.8679245283018868,
+          "recall": 0.7301587301587301,
+          "support": 63.0
+        },
+        "LackOfWater": {
+          "f1-score": 0.736318407960199,
+          "precision": 0.7047619047619048,
+          "recall": 0.7708333333333334,
+          "support": 96.0
+        },
+        "Normal": {
+          "f1-score": 0.6086956521739131,
+          "precision": 0.6511627906976745,
+          "recall": 0.5714285714285714,
+          "support": 98.0
+        },
+        "SoftPoop": {
+          "f1-score": 0.7210884353741497,
+          "precision": 0.6625,
+          "recall": 0.7910447761194029,
+          "support": 67.0
+        }
+      },
+      "model_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+      "elapsed_seconds": 857.302538895
+    }
+  ],
+  "cloud_validation_winner": "resnet18-grouped-noaug-vertex-v2",
+  "limitations": [
+    "No-augmentation cloud run was requested after inspecting the original experiments.",
+    "The same already-examined validation/test holdouts are reused; no independent confirmatory test.",
+    "Single seed; not evidence of statistical significance or universal augmentation benefit."
+  ],
+  "deployment_model": "resnet18-grouped-noaug-vertex-v2",
+  "deployment_selection_reason": "User confirmed the no-augmentation Vertex checkpoint on 2026-11-10 after the supplemental comparison; highest validation macro-F1 among the two Vertex runs. Test ranking is not the selection criterion.",
+  "cloud_run_deployment_performed": false
+}

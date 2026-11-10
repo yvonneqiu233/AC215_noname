@@ -2,6 +2,16 @@
 
 ## Current state
 
+**Final deployment handoff:** `resnet18-grouped-noaug-vertex-v2`, trained by
+Vertex CustomJob `3793350652386607104` and tracked in W&B `9t57na4u`.
+Its dedicated Pipeline `pawguide-vision-noaug-eval-20261110-v1` succeeded;
+all 648 predictions/probabilities matched its training outputs. See the
+[current model handoff](#current-deployment-handoff) and
+[canonical model record](vertex/recommended-model.json). Christina performs
+the actual Cloud Run update. The original light-run history follows below.
+
+### Original light-augmentation training run
+
 **Completed cloud training:** `projects/214105608631/locations/us-central1/customJobs/3837577408102268928`,
 in `new-acp-workspace`. The administrator completed resource/IAM setup; the image
 was pushed with the same immutable digest and the W&B secret was stored in this
@@ -239,24 +249,53 @@ preserved; they did not modify the running cloud job. See
 
 ## Model locations for deployment handoff
 
-- MS3 deployment choice (November 10): `resnet18-grouped-light-vertex-v2`, at
-  `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt`.
-  SHA-256: `ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab`.
-  This is the checkpoint trained by Vertex CustomJob `3837577408102268928` and
-  evaluated by successful Pipeline `pawguide-vision-eval-20261110-v4`.
-  The choice keeps the same artifact across cloud training, evaluation and planned
-  serving; it is a separate engineering decision from the validation ranking.
-- Winner under the predeclared validation rule: `resnet18-grouped-layer4-v2`,
+### Supplemental no-augmentation cloud run
+
+CustomJob `3793350652386607104` succeeded with model version
+`resnet18-grouped-noaug-vertex-v2`, W&B run
+[9t57na4u](https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/9t57na4u).
+The job reused the exact light-run container and configuration, changing only
+augmentation to `none` and unique output/model identifiers. It completed ten
+epochs and selected epoch nine by validation macro-F1 (0.7836); test macro-F1
+is 0.7148. See [the comparison report](CLOUD_COMPARISON.md),
+[submitted spec](vertex/noaug/job-spec.json), and [final job](vertex/noaug/final-job.json).
+
+Outputs: `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/`.
+Checkpoint SHA-256: `88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82`.
+Archive pointer: `artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc`;
+[fresh-cache restore verification](vertex/noaug/dvc-verification.json).
+Cindy selected this checkpoint for the final deployment handoff below. Its dedicated
+Pipeline `pawguide-vision-noaug-eval-20261110-v1` succeeded with all three steps;
+all 648 predictions/probabilities exactly matched the training outputs. See the
+[workflow evidence](../../pipelines/README.md).
+
+### Current deployment handoff
+
+- Final MS3 deployment choice (November 10): `resnet18-grouped-noaug-vertex-v2`, at
+  `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt`.
+  SHA-256: `88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82`.
+  Trained by Vertex CustomJob `3793350652386607104`, tracked in W&B `9t57na4u`,
+  and evaluated by successful Pipeline `pawguide-vision-noaug-eval-20261110-v1`.
+  This supersedes the earlier light-augmentation handoff and has the higher
+  validation macro-F1 among the two cloud runs; test ranking is not the criterion.
+- Original three-run winner under the predeclared validation rule: `resnet18-grouped-layer4-v2`,
   originally trained locally and uploaded under
   `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/`.
   Its SHA-256 is `33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c`.
   This upload is not another cloud training run.
-- DVC deployment package: `artifacts/vision/resnet18-grouped-light-vertex-v2.dvc`, using
+- DVC deployment package: `artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc`, using
   remote `pawguide-storage` (`gs://pawguide-dvc-yvonneqiu/dvc_store`). Pull this
   pointer to restore the cloud checkpoint and its provenance/evaluation files.
   W&B caches are excluded. The local control's pointer
   `artifacts/vision/resnet18-grouped-layer4-v2.dvc` and the MS2 pointer remain
-  unchanged. Both checkpoints also remain available at their GCS URIs above.
+  unchanged. The light-augmentation control is retained through
+  `artifacts/vision/resnet18-grouped-light-vertex-v2.dvc`.
+- The local head-only control is archived through
+  `artifacts/vision/resnet18-grouped-head-v2.dvc` in the same GCS-backed DVC remote.
+  Its checkpoint SHA-256 is `1da912b69f66b242dcf9312071715b7014e65ada044f92a0b6164ccde177d6fc`.
+  All four experiment packages are retained; it is not another
+  Vertex training run or a deployment candidate replacing the chosen cloud model.
+  See [fresh-cache verification](vertex/dvc-head-verification.json).
 - Class order is `Diarrhoea`, `LackOfWater`, `Normal`, `SoftPoop`.
   Serving uses deterministic resize 256, center crop 224 and ImageNet normalization;
   training-only random augmentation must not run during serving.

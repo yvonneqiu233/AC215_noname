@@ -377,24 +377,35 @@ The checkpoint/API checks and all 33 vision tests pass. The two interrupted loca
 attempts remain excluded from the comparison.
 
 [Execution and reproduction commands, logs, screenshots, and model handoff locations](vision/reports/ms3-grouped/VERTEX.md)
-are documented. The unaugmented layer4 control remains the validation macro-F1
-winner (0.7836). For MS3 deployment, we chose `resnet18-grouped-light-vertex-v2`
-on November 10 to use the same checkpoint across Vertex training, Pipeline
-evaluation and the planned Cloud Run deployment. This is a separate engineering
-decision, not the result of the predeclared validation ranking or a claim of
-statistical superiority. The deployed checkpoint has not been changed here.
+are documented. The original three-run comparison retains the local unaugmented
+layer4 validation winner (0.7836). The initial light-augmentation handoff has been
+superseded by the supplemental no-augmentation Vertex model described below.
 Both layer4 runs use the same ResNet18 architecture, data split and learning rates;
 augmentation, hardware (MPS vs CPU) and loader workers differ. These are different
 training configurations, not a controlled comparison of local versus cloud quality
 or an isolated augmentation ablation.
 
-The [three-step Vertex Pipelines workflow](vision/pipelines/README.md) also
-completed successfully: `pawguide-vision-eval-20261110-v4`, November 10 at
-5:22:47 PM ET, with all three components `SUCCEEDED`. It validated 1,617 images,
-preprocessed 648 validation/test images, evaluated the fixed cloud checkpoint,
-and published the report to GCS. All 648 predictions and probabilities matched
-the original cloud run. This covers MS3 Objective 3's automated preprocessing
-and evaluation options. It performs no retraining or deployment.
+A supplemental **no-augmentation Vertex run** also completed successfully:
+`resnet18-grouped-noaug-vertex-v2`, CustomJob `3793350652386607104`,
+[W&B run 9t57na4u](https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/9t57na4u).
+It uses the same cloud configuration as the light run, with augmentation disabled,
+and selected epoch 9 after completing 10 epochs. Validation macro-F1 is 0.7836;
+test macro-F1 is 0.7148. This fourth experiment was requested after the original
+three-run comparison. See the [cloud comparison report](vision/reports/ms3-grouped/CLOUD_COMPARISON.md)
+for learning curves, per-class results and limitations. **The final deployment
+handoff is `resnet18-grouped-noaug-vertex-v2`**, confirmed by Cindy after this
+comparison. It has the higher validation macro-F1 among the two Vertex runs;
+the light version's higher observed test macro-F1 is retained in the report.
+Christina performs the actual Cloud Run deployment.
+
+The [three-step Vertex Pipelines workflow](vision/pipelines/README.md) completed
+successfully for the final no-augmentation checkpoint: `pawguide-vision-noaug-eval-20261110-v1`,
+November 10, 2026 at 06:48:10 PM ET. All three components succeeded, validating 1,617 images,
+preprocessing 648 validation/test images, evaluating the fixed checkpoint and
+publishing the report. All 648 predictions and probabilities exactly matched its
+Vertex training outputs. This covers MS3 Objective 3's automated preprocessing
+and evaluation options; it performs no retraining or deployment. The previous
+light-model Pipeline `pawguide-vision-eval-20261110-v4` is retained as historical evidence.
 The workflow page includes reproduction commands, logs, final state and a graph
 screenshot. Cloud Run deployment and deployed integration/API/logging evidence
 remain separate team deliverables.
@@ -406,17 +417,22 @@ large files are already in the shared GCS bucket:
 
 | Artifact | GCS location |
 | --- | --- |
-| MS3 deployment choice: Vertex-trained, Pipeline-evaluated checkpoint | `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt` |
-| Validation macro-F1 winner, retained as a local control | `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt` |
+| Final deployment checkpoint: Vertex, no augmentation, Pipeline-evaluated | `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt` |
+| Original three-run validation winner, retained as a local control | `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt` |
+| Light-augmentation Vertex control | `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt` |
 | Frozen training images and split manifest | `gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar` |
-| Pipeline's preprocessed evaluation tensors | `gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt` |
+| Pipeline's preprocessed evaluation tensors | `gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/preprocessing/evaluation-tensors.pt` |
 
-The recommended MS3 model package is also tracked by
-[`artifacts/vision/resnet18-grouped-light-vertex-v2.dvc`](artifacts/vision/resnet18-grouped-light-vertex-v2.dvc).
+The recommended MS3 model package is tracked by
+[`artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc`](artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc).
 It contains the checkpoint, configuration, provenance, logs and evaluation files;
 W&B caches are excluded by `.dvcignore`. The local control remains available through
 [`artifacts/vision/resnet18-grouped-layer4-v2.dvc`](artifacts/vision/resnet18-grouped-layer4-v2.dvc).
-Both packages are stored in the
+The head-only experimental control is also retained through
+[`artifacts/vision/resnet18-grouped-head-v2.dvc`](artifacts/vision/resnet18-grouped-head-v2.dvc).
+It is for reproducing the comparison. The light-augmentation cloud control is tracked by
+[`artifacts/vision/resnet18-grouped-light-vertex-v2.dvc`](artifacts/vision/resnet18-grouped-light-vertex-v2.dvc).
+All four packages are stored in the
 existing `pawguide-storage` DVC remote at `gs://pawguide-dvc-yvonneqiu/dvc_store`.
 DVC manages versions/checksums while GCS stores the actual file contents.
 The training bundle and evaluation tensors remain referenced directly by GCS
@@ -425,19 +441,30 @@ Do not commit `.pt` files, the data bundle or evaluation tensors to Git.
 Inference requires only the chosen checkpoint and serving code, not the training
 bundle or evaluation tensors.
 
+To restore the head-only control from the repository root:
+
+```bash
+uvx --from 'dvc[gs]' dvc pull artifacts/vision/resnet18-grouped-head-v2.dvc -r pawguide-storage
+```
+
+Its checkpoint SHA-256 is
+`1da912b69f66b242dcf9312071715b7014e65ada044f92a0b6164ccde177d6fc`.
+The [head-only restore verification](vision/reports/ms3-grouped/vertex/dvc-head-verification.json)
+records the fresh-cache download and file checksums.
+
 To download and verify the recommended checkpoint, run from the repository root
 using Application Default Credentials for a Google account with read access to
 the shared bucket (`gcloud auth application-default login` if not configured):
 
 ```bash
 uvx --from 'dvc[gs]' dvc pull \
-  artifacts/vision/resnet18-grouped-light-vertex-v2.dvc -r pawguide-storage
+  artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc -r pawguide-storage
 
 python3 - <<'PYMODEL'
 import hashlib
 from pathlib import Path
-path = Path('artifacts/vision/resnet18-grouped-light-vertex-v2/best.pt')
-expected = 'ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab'
+path = Path('artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt')
+expected = '88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82'
 assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, 'Checkpoint mismatch'
 print('MS3 checkpoint verified')
 PYMODEL
@@ -457,9 +484,11 @@ or access W&B. Both use the recorded metrics/limitations for the presentation.
 
 ### Restore and run inference
 
-For standalone Vision use, authenticate as described in [Run PawGuide](#run-pawguide)
-and pull the model below. Skip the pull if the startup steps already restored it.
-Inference does not require raw training images or retraining.
+The following commands retain the **historical MS2 baseline**. For the final MS3
+model, use the no-augmentation checkpoint download and verification above, and
+point the service's `VISION_CHECKPOINT` to that checkpoint. Authenticate as
+described in [Run PawGuide](#run-pawguide). Inference does not require raw
+training images or retraining.
 
 ```bash
 uvx --from 'dvc[gs]' dvc pull artifacts/vision/resnet18-v1.dvc -r pawguide-storage

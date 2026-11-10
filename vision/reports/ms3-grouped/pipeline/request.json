@@ -1,5 +1,5 @@
 {
-  "displayName": "pawguide-vision-eval-20261110-v4",
+  "displayName": "pawguide-vision-noaug-eval-20261110-v1",
   "pipelineSpec": {
     "components": {
       "comp-evaluate-model": {
@@ -321,11 +321,11 @@
       "bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
       "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
       "manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
-      "checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
-      "checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
-      "reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
-      "reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
-      "output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+      "checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt",
+      "checkpoint_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+      "reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/metrics.json",
+      "reference_sha256": "2302521687b2b47496a82b9a46a676c573237f5ec5cf32ab8a73d0d410e07f31",
+      "output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1"
     }
   },
   "labels": {

@@ -7,29 +7,32 @@ The pipeline does not train, select, or deploy a model.
 
 ## Execution status
 
-**Completed:** `pawguide-vision-eval-20261110-v4` finished with
-`PIPELINE_STATE_SUCCEEDED` on November 10, 2026 at 5:22:47 PM ET. All three
-components succeeded, with caching disabled. Total duration was 12 minutes
-9 seconds including resource provisioning. This provides the executed automated
-preprocessing/evaluation workflow for MS3 Objective 3.
+**Completed for the final deployment checkpoint:** `pawguide-vision-noaug-eval-20261110-v1`
+finished with `PIPELINE_STATE_SUCCEEDED` on November 10, 2026 at 06:48:10 PM ET.
+All three components succeeded with caching disabled. Total duration was
+13 minutes 9 seconds including resource provisioning.
+The evaluated model is `resnet18-grouped-noaug-vertex-v2`.
 
-- [Open the successful run](https://console.cloud.google.com/agent-platform/pipelines/locations/us-central1/runs/pawguide-vision-eval-20261110-v4?project=new-acp-workspace).
-- [Final job and task states](../reports/ms3-grouped/pipeline/attempt-v4/final-job.json).
-- [Published report](../reports/ms3-grouped/pipeline/attempt-v4/results/REPORT.md).
-- [Verification of all 648 per-image predictions](../reports/ms3-grouped/pipeline/attempt-v4/results/prediction-verification.json): labels and probabilities exactly matched the original cloud run in this execution.
+- [Open the successful run](https://console.cloud.google.com/agent-platform/pipelines/locations/us-central1/runs/pawguide-vision-noaug-eval-20261110-v1?project=new-acp-workspace).
+- [Final job and task states](../reports/ms3-grouped/pipeline/attempt-noaug-v1/final-job.json).
+- [Published report](../reports/ms3-grouped/pipeline/attempt-noaug-v1/results/REPORT.md).
+- [Verification of all 648 per-image predictions](../reports/ms3-grouped/pipeline/attempt-noaug-v1/results/prediction-verification.json): labels and probabilities exactly matched the no-augmentation cloud training outputs.
 - [Summary and artifact checks](../reports/ms3-grouped/pipeline/status.json).
 
-Validation macro-F1 was 0.7743 and test macro-F1 was 0.7341. Receipts passed between
-components, downloaded metrics/prediction hashes, and the final report hash were
-verified. These are repeated evaluations of the fixed checkpoint on the same
-holdouts, not a new training experiment or additional independent test evidence.
+Validation macro-F1 is 0.7836 and test macro-F1 is 0.7148. The receipt chain,
+metrics/prediction hashes and final report hash were verified. This is repeatable
+evaluation of a fixed checkpoint on the same holdouts, not additional training
+or independent test evidence.
 
-![All three pipeline components succeeded](../reports/ms3-grouped/evidence/vertex-pipeline-succeeded.jpg)
+![All three components succeeded for the no-augmentation model](../reports/ms3-grouped/evidence/vertex-noaug-pipeline-succeeded.jpg)
 
-The first two submissions failed on metadata-store permission. Attempt v3 then
-failed on pipeline-root bucket object permissions. After the administrator
-corrected access, v4 ran successfully. Earlier attempts are retained as execution
-history under `../reports/ms3-grouped/pipeline/attempt-v1/` through `attempt-v3/`.
+The earlier light-augmentation Pipeline `pawguide-vision-eval-20261110-v4` also succeeded;
+its [job](../reports/ms3-grouped/pipeline/attempt-v4/final-job.json),
+[report](../reports/ms3-grouped/pipeline/attempt-v4/results/REPORT.md) and
+[screenshot](../reports/ms3-grouped/evidence/vertex-pipeline-succeeded.jpg) are
+preserved as historical evidence. Attempts v1/v2 failed on metadata-store access
+and v3 on bucket access before the administrator fixed permissions. Those earlier
+failures remain under `pipeline/attempt-v1/` through `attempt-v3/`.
 
 The administrator ran `bootstrap_pipeline_permissions.sh` to grant Vertex read
 access (including the metadata store) and bucket metadata/list access. The default
@@ -86,12 +89,13 @@ normalization; no random augmentation is used here.
 
    ```bash
    python3 vision/pipelines/submit_pipeline.py \
-     --spec /tmp/vision-pipeline.json \
+     --spec vision/reports/ms3-grouped/pipeline/pipeline.json \
      --parameters /tmp/vision-parameters.json \
      --job-id pawguide-vision-eval-your-unique-id \
      --output /tmp/vision-pipeline-evidence --submit
    ```
 
+   If you recompiled changed code in step 2, use its new spec path for `--spec`.
    Omit `--submit` to prepare a reviewable request only. The defaults explicitly
    select `new-acp-workspace`, `us-central1`, and the dedicated training service
    account. An access token is used in memory and never saved in the request.
@@ -101,28 +105,28 @@ normalization; no random augmentation is used here.
    `completion.json`, `REPORT.md`, `evaluation/metrics.json` and
    `evaluation/predictions.json`. Preserve the final job JSON and a graph screenshot.
 
-The evaluated cloud checkpoint `resnet18-grouped-light-vertex-v2` is also the
-MS3 deployment choice as of November 10, preserving the same checkpoint across
-training, this workflow and the planned Cloud Run deployment. The unaugmented
-local layer4 control remains the validation macro-F1 winner; this separate
-deployment decision does not change the experiment ranking. See
-`../reports/ms3-grouped/RESULTS.md`. Cloud Run deployment remains Christina's task.
+The evaluated checkpoint `resnet18-grouped-noaug-vertex-v2` is the final MS3
+deployment choice. It has higher validation macro-F1 among the two cloud runs;
+the earlier three-run ranking and supplemental comparison remain documented in
+`../reports/ms3-grouped/RESULTS.md` and `CLOUD_COMPARISON.md`. Cloud training,
+this evaluation and the planned Cloud Run deployment now refer to the same
+checkpoint hash. Christina performs the actual service update.
 
 ## Logs and output locations
 
 Outputs are in
-`gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/`.
+`gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/`.
 The large `preprocessing/evaluation-tensors.pt` stays in GCS. Small reports,
 receipts and predictions are copied into the evidence folder above.
 
 Each component has a managed CustomJob (the API name does not imply that its
-command trains a model): preprocessing `2742182351860662272`, evaluation
-`5562280143524724736`, and report publication `3032383052849348608`.
+command trains a model): preprocessing `8638379426507128832`, evaluation
+`1332696405982052352`, and report publication `8158746066192171008`.
 Open a node in the Pipeline console for its task details/logs, or read Cloud Logging:
 
 ```bash
 gcloud logging read \
-  'resource.type="ml_job" AND resource.labels.job_id="5562280143524724736"' \
+  'resource.type="ml_job" AND resource.labels.job_id="1332696405982052352"' \
   --project=new-acp-workspace --limit=30 --order=desc
 ```
 

@@ -1,0 +1,24 @@
+{
+  "val": {
+    "count": 324,
+    "all_labels_and_paths_match": true,
+    "max_probability_absolute_difference": 0.0
+  },
+  "test": {
+    "count": 324,
+    "all_labels_and_paths_match": true,
+    "max_probability_absolute_difference": 0.0
+  },
+  "metrics": {
+    "validation": {
+      "count": 324,
+      "accuracy": 0.7870370370370371,
+      "macro_f1": 0.7835540476651688
+    },
+    "test": {
+      "count": 324,
+      "accuracy": 0.7067901234567902,
+      "macro_f1": 0.7148014859460309
+    }
+  }
+}

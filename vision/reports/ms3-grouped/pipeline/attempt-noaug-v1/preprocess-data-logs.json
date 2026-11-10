@@ -1,0 +1,373 @@
+[
+  {
+    "insertId": "6oct6idg05t",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:42:36.573377431Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job completed successfully.",
+    "timestamp": "2026-11-10T23:42:36.468674939Z"
+  },
+  {
+    "insertId": "6oct6idg00a",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:40:09.421191343Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:40:08.897469886Z"
+  },
+  {
+    "insertId": "6oct6idfzyt",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:39:44.391216019Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:39:43.586232997Z"
+  },
+  {
+    "insertId": "1qbca5f4r5ho6",
+    "jsonPayload": {
+      "attrs": {
+        "tag": "workerpool0-0"
+      },
+      "levelname": "INFO",
+      "result": {
+        "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+        "manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+        "preprocessed_images": 648,
+        "preprocessing": {
+          "antialias": true,
+          "center_crop": 224,
+          "color_mode": "RGB",
+          "id": "resnet18-imagenet1k-v1-rgb-v1",
+          "interpolation": "bilinear",
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "orientation": "exif_transpose",
+          "resize_short_edge": 256,
+          "scale": "uint8_to_float_0_1",
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        },
+        "random_augmentation": false,
+        "sha256": "5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615",
+        "split_counts": {
+          "test": 324,
+          "train": 969,
+          "val": 324
+        },
+        "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/preprocessing/evaluation-tensors.pt",
+        "validated_images": 1617
+      },
+      "stage": "preprocess",
+      "status": "succeeded"
+    },
+    "labels": {
+      "compute.googleapis.com/resource_id": "2026-11-10 23:38:01 +0000 [error]: #0 Failed to obtain vm_id:  error_class=OpenURI::HTTPError error=\"404 Not Found\"",
+      "compute.googleapis.com/resource_name": "9fa043fe62e5",
+      "compute.googleapis.com/zone": "2026-11-10 23:38:01 +0000 [error]: #0 Failed to obtain location:  error_class=OpenURI::HTTPError error=\"404 Not Found\"",
+      "ml.googleapis.com/job_id/log_area": "root",
+      "ml.googleapis.com/tpu_worker_id": "",
+      "ml.googleapis.com/trial_id": "",
+      "ml.googleapis.com/trial_type": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:39:26.536394255Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-11-10T23:39:23.417472085Z"
+  },
+  {
+    "insertId": "6oct6idfzxn",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:39:22.363237361Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:39:22.133564504Z"
+  },
+  {
+    "insertId": "6oct6idfzwe",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:39:02.350141389Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:39:02.087737720Z"
+  },
+  {
+    "insertId": "6oct6idfzuk",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:38:43.324303016Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:38:42.773160466Z"
+  },
+  {
+    "insertId": "6oct6idfztg",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:38:29.303887045Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:38:28.985245347Z"
+  },
+  {
+    "insertId": "6oct6idfzsn",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:38:15.285477803Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:38:15.162069664Z"
+  },
+  {
+    "insertId": "6oct6idfzs4",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:38:03.276239972Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:38:03.115636264Z"
+  },
+  {
+    "insertId": "6oct6idfzrk",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:37:57.267844304Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:37:56.538742376Z"
+  },
+  {
+    "insertId": "6oct6idfzr6",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:37:49.253686897Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:37:48.935091203Z"
+  },
+  {
+    "insertId": "6oct6idfzqz",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:37:45.251873093Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:37:44.385928832Z"
+  },
+  {
+    "insertId": "6oct6idfzqp",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:37:40.239598829Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:37:39.529979005Z"
+  },
+  {
+    "insertId": "6oct6idfzqj",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:37:36.245522589Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:37:35.232851088Z"
+  },
+  {
+    "insertId": "6oct6idfzk3",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:35:04.073686667Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Waiting for job to be provisioned.",
+    "timestamp": "2026-11-10T23:35:04.025634852Z"
+  },
+  {
+    "insertId": "6oct6idfzk2",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "QUEUED"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F8638379426507128832",
+    "receiveTimestamp": "2026-11-10T23:35:04.073686667Z",
+    "resource": {
+      "labels": {
+        "job_id": "8638379426507128832",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Waiting for job to be provisioned.",
+    "timestamp": "2026-11-10T23:35:04.007114834Z"
+  }
+]

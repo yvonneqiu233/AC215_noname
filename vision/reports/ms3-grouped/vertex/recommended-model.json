@@ -1,19 +1,18 @@
 {
-  "model_version": "resnet18-grouped-light-vertex-v2",
+  "model_version": "resnet18-grouped-noaug-vertex-v2",
   "origin": "Vertex AI CustomJob training in new-acp-workspace/us-central1",
-  "selection": "MS3 deployment choice on 2026-11-10 for consistent artifact provenance across Vertex training, completed Pipeline evaluation and planned Cloud Run deployment; separate from predeclared validation ranking",
-  "validation_winner": "resnet18-grouped-layer4-v2",
-  "validation_winner_record": "validation-winner-model.json",
-  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
-  "sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
-  "vertex_training_job": "projects/214105608631/locations/us-central1/customJobs/3837577408102268928",
-  "vertex_evaluation_pipeline": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-eval-20261110-v4",
-  "wandb_run_id": "ssev7a2y",
+  "selection": "User confirmed the no-augmentation Vertex checkpoint on 2026-11-10 after the supplemental comparison; highest validation macro-F1 among the two Vertex runs. Test ranking is not the selection criterion.",
+  "validation_winner": "resnet18-grouped-noaug-vertex-v2",
+  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt",
+  "sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+  "vertex_training_job": "projects/214105608631/locations/us-central1/customJobs/3793350652386607104",
+  "vertex_evaluation_pipeline": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-noaug-eval-20261110-v1",
+  "wandb_run_id": "9t57na4u",
   "deployed": false,
   "deployment_status": "Handoff prepared; actual Cloud Run deployment remains with Christina",
-  "dvc_pointer": "artifacts/vision/resnet18-grouped-light-vertex-v2.dvc",
+  "dvc_pointer": "artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc",
   "dvc_remote": "pawguide-storage",
-  "dvc_directory_md5": "b57004d6b596c115dccb9e5dd0c7cb01.dir",
+  "dvc_directory_md5": "695f4e932e57fe64b480cd3e1393c57b.dir",
   "dvc_fresh_cache_pull_verified": true,
   "class_names": [
     "Diarrhoea",
@@ -21,5 +20,10 @@
     "Normal",
     "SoftPoop"
   ],
-  "dvc_verification_record": "dvc-cloud-verification.json"
+  "dvc_verification_record": "noaug/dvc-verification.json",
+  "validation_winner_scope": "two completed Vertex training runs",
+  "original_three_run_validation_winner": "resnet18-grouped-layer4-v2",
+  "pipeline_verified": true,
+  "original_validation_winner_record": "validation-winner-model.json",
+  "pipeline_status_record": "../pipeline/attempt-noaug-v1/status.json"
 }

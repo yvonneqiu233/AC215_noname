@@ -1,0 +1,17 @@
+{
+  "bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+  "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+  "output_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110",
+  "model_version": "resnet18-grouped-noaug-vertex-v2",
+  "trainable": "layer4",
+  "augmentation": "none",
+  "epochs": 10,
+  "workers": 4,
+  "threads": 4,
+  "wandb_mode": "online",
+  "wandb_project": "pawguide-vision",
+  "wandb_entity": "baymincindy200-harvard-university",
+  "wandb_secret": "projects/214105608631/secrets/pawguide-wandb-api-key/versions/1",
+  "work": "/tmp/pawguide-training",
+  "execution": "vertex-ai-custom-training"
+}

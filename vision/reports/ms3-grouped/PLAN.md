@@ -73,3 +73,31 @@ Cloud Run serving. This separate engineering choice does not amend the original
 experimental selection rule or establish superior generalization. The original
 validation winner and its DVC package are retained. Christina performs the actual
 deployment; changing the handoff recommendation does not update a running service.
+
+## Supplemental cloud comparison (November 10, 2026)
+
+After the original three runs and deployment decision, Cindy requested an additional
+Vertex run without augmentation. This fourth experiment was not part of the original
+predeclared three-run comparison. It clones the successful light-augmentation
+CustomJob specification, changing only `--augmentation` to `none` and the unique
+model/output identifiers. The immutable image, dataset snapshot, n1-standard-8 CPU,
+four workers, four threads, seed 42, ImageNet initialization, layer4/head learning
+rates, batch size 32, ten-epoch cap and patience three remain unchanged.
+
+The new version is `resnet18-grouped-noaug-vertex-v2`; W&B logging remains online.
+The best checkpoint is selected by validation macro-F1 before its test evaluation.
+Compare the two cloud runs' configurations, learning curves, aggregate and per-class
+metrics. This is a single-seed follow-up on already examined holdouts, not an
+independent confirmatory test or a demonstration of statistical significance.
+There is no automatic deployment switch. The exact submitted specification and
+configuration diff are in `vertex/noaug/`.
+
+## Final deployment choice after supplemental comparison (November 10, 2026)
+
+Cindy confirmed `resnet18-grouped-noaug-vertex-v2` for deployment after reviewing
+the two completed Vertex runs. Its validation macro-F1 is 0.7836 versus 0.7743
+for light augmentation; the light model has higher observed test macro-F1, which
+is not the selection criterion. The original three-run validation ranking remains
+historical experiment evidence. The final handoff uses the supplemental cloud
+checkpoint and its dedicated evaluation Pipeline, with all earlier models retained
+for comparison. Christina performs the actual Cloud Run update.

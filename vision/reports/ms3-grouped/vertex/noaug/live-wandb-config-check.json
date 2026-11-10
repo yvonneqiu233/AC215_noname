@@ -1,0 +1,29 @@
+{
+  "run_id": "9t57na4u",
+  "state_at_check": "running",
+  "url": "https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/9t57na4u",
+  "configuration_differences": {
+    "augmentation": {
+      "light": "light",
+      "none": "none"
+    },
+    "augmentation_parameters": {
+      "light": {
+        "brightness": 0.1,
+        "horizontal_flip_probability": 0.5,
+        "rotation_degrees": 10,
+        "rotation_fill_rgb": [
+          124,
+          116,
+          104
+        ]
+      },
+      "none": null
+    },
+    "model_version": {
+      "light": "resnet18-grouped-light-vertex-v2",
+      "none": "resnet18-grouped-noaug-vertex-v2"
+    }
+  },
+  "all_other_config_fields_match": true
+}

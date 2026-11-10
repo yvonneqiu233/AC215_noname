@@ -1,0 +1,14 @@
+{
+  "id": "9t57na4u",
+  "state": "finished",
+  "url": "https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/9t57na4u",
+  "execution": "vertex-ai-custom-training",
+  "epoch_count_verified": 10,
+  "all_epoch_metrics_match": true,
+  "final_metrics_match": true,
+  "model_sha256_match": true,
+  "config_matches_saved_artifact_after_empty_mapping_normalization": true,
+  "empty_mapping_keys_omitted_by_wandb": [
+    "augmentation_parameters"
+  ]
+}

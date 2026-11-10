@@ -1,0 +1,9 @@
+{
+  "metrics_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/evaluation/metrics.json",
+  "model_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+  "sha256": "47f1ff292e7b1adbd7c9da43a7a989de17878a1e0035eaaafb49bee86b53fc87",
+  "status": "succeeded",
+  "test_macro_f1": 0.7148014859460309,
+  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/REPORT.md",
+  "validation_macro_f1": 0.7835540476651688
+}

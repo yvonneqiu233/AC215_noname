@@ -1,0 +1,36 @@
+{
+  "state": "PIPELINE_STATE_SUCCEEDED",
+  "latest_attempt": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-eval-20261110-v4",
+  "start_time": "2026-11-10T22:10:38.271695Z",
+  "end_time": "2026-11-10T22:22:47.234623Z",
+  "tasks": {
+    "evaluate-model": {
+      "state": "SUCCEEDED",
+      "start_time": "2026-11-10T22:16:37.624962Z",
+      "end_time": "2026-11-10T22:19:31.944200Z",
+      "custom_job": "projects/214105608631/locations/us-central1/customJobs/5562280143524724736"
+    },
+    "publish-report": {
+      "state": "SUCCEEDED",
+      "start_time": "2026-11-10T22:19:32.567079Z",
+      "end_time": "2026-11-10T22:22:46.920545Z",
+      "custom_job": "projects/214105608631/locations/us-central1/customJobs/3032383052849348608"
+    },
+    "preprocess-data": {
+      "state": "SUCCEEDED",
+      "start_time": "2026-11-10T22:10:39.681557Z",
+      "end_time": "2026-11-10T22:16:37.071940Z",
+      "custom_job": "projects/214105608631/locations/us-central1/customJobs/2742182351860662272"
+    }
+  },
+  "pipeline_image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+  "report_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/REPORT.md",
+  "validation_macro_f1": 0.7743375763680632,
+  "test_macro_f1": 0.7341308966884531,
+  "all_648_predictions_and_probabilities_match_reference": true,
+  "report_and_evaluation_checksums_verified": true,
+  "effective_runtime_permissions_verified": true,
+  "exact_iam_bindings_inspected": false,
+  "training_performed": false,
+  "deployment_performed": false
+}

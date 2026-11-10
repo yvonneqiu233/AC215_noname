@@ -1,10 +1,10 @@
 {
-  "name": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-eval-20261110-v4",
-  "displayName": "pawguide-vision-eval-20261110-v4",
-  "createTime": "2026-11-10T22:10:37.456149Z",
-  "startTime": "2026-11-10T22:10:38.271695Z",
-  "endTime": "2026-11-10T22:22:47.234623Z",
-  "updateTime": "2026-11-10T22:22:47.234623Z",
+  "name": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-noaug-eval-20261110-v1",
+  "displayName": "pawguide-vision-noaug-eval-20261110-v1",
+  "createTime": "2026-11-10T23:35:00.645854Z",
+  "startTime": "2026-11-10T23:35:01.553231Z",
+  "endTime": "2026-11-10T23:48:10.329407Z",
+  "updateTime": "2026-11-10T23:48:10.329407Z",
   "pipelineSpec": {
     "deploymentConfig": {
       "@type": "type.googleapis.com/ml_pipelines.PipelineDeploymentConfig",
@@ -413,19 +413,19 @@
     "pipelineContext": {
       "name": "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-evaluation",
       "displayName": "pawguide-vision-evaluation",
-      "etag": "1794348638430",
+      "etag": "1794353701657",
       "createTime": "2026-11-10T22:10:38.430Z",
-      "updateTime": "2026-11-10T22:10:38.430Z",
+      "updateTime": "2026-11-10T23:35:01.657Z",
       "schemaTitle": "system.Pipeline",
       "schemaVersion": "0.0.1",
       "metadata": {}
     },
     "pipelineRunContext": {
-      "name": "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-eval-20261110-v4",
-      "displayName": "pawguide-vision-eval-20261110-v4",
-      "etag": "1794348638653",
-      "createTime": "2026-11-10T22:10:38.653Z",
-      "updateTime": "2026-11-10T22:10:38.653Z",
+      "name": "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-noaug-eval-20261110-v1",
+      "displayName": "pawguide-vision-noaug-eval-20261110-v1",
+      "etag": "1794353701764",
+      "createTime": "2026-11-10T23:35:01.764Z",
+      "updateTime": "2026-11-10T23:35:01.764Z",
       "parentContexts": [
         "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-evaluation"
       ],
@@ -435,204 +435,204 @@
     },
     "taskDetails": [
       {
-        "taskId": "-5390720294816055296",
+        "taskId": "-8521566460768681984",
         "taskName": "evaluate-model",
-        "createTime": "2026-11-10T22:10:39.173407Z",
-        "startTime": "2026-11-10T22:16:37.624962Z",
-        "endTime": "2026-11-10T22:19:31.944200Z",
+        "createTime": "2026-11-10T23:35:02.118415Z",
+        "startTime": "2026-11-10T23:40:19.516816Z",
+        "endTime": "2026-11-10T23:43:03.195902Z",
         "executorDetail": {
           "containerDetail": {
-            "mainJob": "projects/214105608631/locations/us-central1/customJobs/5562280143524724736"
+            "mainJob": "projects/214105608631/locations/us-central1/customJobs/1332696405982052352"
           }
         },
         "state": "SUCCEEDED",
         "execution": {
-          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/13714456367545922614",
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/13462315398371910223",
           "displayName": "evaluate-model",
           "state": "COMPLETE",
-          "etag": "1794349171845",
-          "createTime": "2026-11-10T22:16:37.330Z",
-          "updateTime": "2026-11-10T22:19:31.845Z",
+          "etag": "1794354183168",
+          "createTime": "2026-11-10T23:40:19.304Z",
+          "updateTime": "2026-11-10T23:43:03.168Z",
           "schemaTitle": "system.ContainerExecution",
           "schemaVersion": "0.0.1",
           "metadata": {
-            "output:evaluation_receipt": "{\n  \"predictions\": {\n    \"sha256\": \"edc353f0e5841a583a6eed986b72f782eda447314b57a98ba9bad103b7526e80\",\n    \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/predictions.json\"\n  },\n  \"sha256\": \"8484abbbe12ed758b90bddec6e2f13a0a1875cd480839f8a3d7f77a2e13da0b9\",\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/metrics.json\"\n}\n",
-            "input:reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
-            "input:prepared_receipt": "{\n  \"bundle_sha256\": \"4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3\",\n  \"manifest_sha256\": \"2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4\",\n  \"preprocessed_images\": 648,\n  \"preprocessing\": {\n    \"antialias\": true,\n    \"center_crop\": 224,\n    \"color_mode\": \"RGB\",\n    \"id\": \"resnet18-imagenet1k-v1-rgb-v1\",\n    \"interpolation\": \"bilinear\",\n    \"mean\": [\n      0.485,\n      0.456,\n      0.406\n    ],\n    \"orientation\": \"exif_transpose\",\n    \"resize_short_edge\": 256,\n    \"scale\": \"uint8_to_float_0_1\",\n    \"std\": [\n      0.229,\n      0.224,\n      0.225\n    ]\n  },\n  \"random_augmentation\": false,\n  \"sha256\": \"5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615\",\n  \"split_counts\": {\n    \"test\": 324,\n    \"train\": 969,\n    \"val\": 324\n  },\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt\",\n  \"validated_images\": 1617\n}\n",
-            "input:reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
-            "input:checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+            "input:checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt",
+            "input:checkpoint_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+            "input:prepared_receipt": "{\n  \"bundle_sha256\": \"4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3\",\n  \"manifest_sha256\": \"2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4\",\n  \"preprocessed_images\": 648,\n  \"preprocessing\": {\n    \"antialias\": true,\n    \"center_crop\": 224,\n    \"color_mode\": \"RGB\",\n    \"id\": \"resnet18-imagenet1k-v1-rgb-v1\",\n    \"interpolation\": \"bilinear\",\n    \"mean\": [\n      0.485,\n      0.456,\n      0.406\n    ],\n    \"orientation\": \"exif_transpose\",\n    \"resize_short_edge\": 256,\n    \"scale\": \"uint8_to_float_0_1\",\n    \"std\": [\n      0.229,\n      0.224,\n      0.225\n    ]\n  },\n  \"random_augmentation\": false,\n  \"sha256\": \"5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615\",\n  \"split_counts\": {\n    \"test\": 324,\n    \"train\": 969,\n    \"val\": 324\n  },\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/preprocessing/evaluation-tensors.pt\",\n  \"validated_images\": 1617\n}\n",
+            "input:reference_sha256": "2302521687b2b47496a82b9a46a676c573237f5ec5cf32ab8a73d0d410e07f31",
             "vmlmd_lineage_integration": {
               "pipeline_run_component": {
-                "parent_task_names": [
-                  "pawguide-vision-eval-20261110-v4"
-                ],
-                "pipeline_run_id": "pawguide-vision-eval-20261110-v4",
                 "task_name": "evaluate-model",
                 "location_id": "us-central1",
+                "pipeline_run_id": "pawguide-vision-noaug-eval-20261110-v1",
+                "parent_task_names": [
+                  "pawguide-vision-noaug-eval-20261110-v1"
+                ],
                 "project_id": "new-acp-workspace"
               }
             },
-            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4",
-            "input:checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt"
+            "input:reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/metrics.json",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1",
+            "output:evaluation_receipt": "{\n  \"predictions\": {\n    \"sha256\": \"5e93c52bd7bc153bac2a1d8769ee978249bec5a3ef4859b08b7441f3795c9035\",\n    \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/evaluation/predictions.json\"\n  },\n  \"sha256\": \"efb9eff543a88b25a48b616a9a5aea4967349a324591392bb416f7080b2bb5e5\",\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/evaluation/metrics.json\"\n}\n"
           }
         },
-        "parentTaskId": "-310659915142135808",
+        "parentTaskId": "7565291408198729728",
         "pipelineTaskStatus": [
           {
-            "updateTime": "2026-11-10T22:19:31.777070522Z",
+            "updateTime": "2026-11-10T23:43:03.106868331Z",
             "state": "SUCCEEDED"
           }
         ],
         "taskUniqueName": "evaluate-model"
       },
       {
-        "taskId": "-779034276388667392",
+        "taskId": "-3909880442341294080",
         "taskName": "publish-report",
-        "createTime": "2026-11-10T22:10:39.173407Z",
-        "startTime": "2026-11-10T22:19:32.567079Z",
-        "endTime": "2026-11-10T22:22:46.920545Z",
+        "createTime": "2026-11-10T23:35:02.118415Z",
+        "startTime": "2026-11-10T23:43:03.772180Z",
+        "endTime": "2026-11-10T23:48:10.030116Z",
         "executorDetail": {
           "containerDetail": {
-            "mainJob": "projects/214105608631/locations/us-central1/customJobs/3032383052849348608"
+            "mainJob": "projects/214105608631/locations/us-central1/customJobs/8158746066192171008"
           }
         },
         "state": "SUCCEEDED",
         "execution": {
-          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/3575708147803355898",
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/10953507708782430549",
           "displayName": "publish-report",
           "state": "COMPLETE",
-          "etag": "1794349366890",
-          "createTime": "2026-11-10T22:19:32.194Z",
-          "updateTime": "2026-11-10T22:22:46.890Z",
+          "etag": "1794354490001",
+          "createTime": "2026-11-10T23:43:03.450Z",
+          "updateTime": "2026-11-10T23:48:10.001Z",
           "schemaTitle": "system.ContainerExecution",
           "schemaVersion": "0.0.1",
           "metadata": {
-            "output:report_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/REPORT.md",
+            "input:evaluation_receipt": "{\n  \"predictions\": {\n    \"sha256\": \"5e93c52bd7bc153bac2a1d8769ee978249bec5a3ef4859b08b7441f3795c9035\",\n    \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/evaluation/predictions.json\"\n  },\n  \"sha256\": \"efb9eff543a88b25a48b616a9a5aea4967349a324591392bb416f7080b2bb5e5\",\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/evaluation/metrics.json\"\n}\n",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1",
             "vmlmd_lineage_integration": {
               "pipeline_run_component": {
-                "parent_task_names": [
-                  "pawguide-vision-eval-20261110-v4"
-                ],
-                "pipeline_run_id": "pawguide-vision-eval-20261110-v4",
                 "location_id": "us-central1",
+                "parent_task_names": [
+                  "pawguide-vision-noaug-eval-20261110-v1"
+                ],
+                "pipeline_run_id": "pawguide-vision-noaug-eval-20261110-v1",
                 "project_id": "new-acp-workspace",
                 "task_name": "publish-report"
               }
             },
-            "input:evaluation_receipt": "{\n  \"predictions\": {\n    \"sha256\": \"edc353f0e5841a583a6eed986b72f782eda447314b57a98ba9bad103b7526e80\",\n    \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/predictions.json\"\n  },\n  \"sha256\": \"8484abbbe12ed758b90bddec6e2f13a0a1875cd480839f8a3d7f77a2e13da0b9\",\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/metrics.json\"\n}\n",
-            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+            "output:report_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/REPORT.md"
           }
         },
-        "parentTaskId": "-310659915142135808",
+        "parentTaskId": "7565291408198729728",
         "pipelineTaskStatus": [
           {
-            "updateTime": "2026-11-10T22:22:46.812309314Z",
+            "updateTime": "2026-11-10T23:48:09.938210487Z",
             "state": "SUCCEEDED"
           }
         ],
         "taskUniqueName": "publish-report"
       },
       {
-        "taskId": "-310659915142135808",
-        "taskName": "pawguide-vision-eval-20261110-v4",
-        "createTime": "2026-11-10T22:10:38.271695Z",
-        "startTime": "2026-11-10T22:10:39.173407Z",
-        "endTime": "2026-11-10T22:22:47.220830Z",
-        "executorDetail": {},
-        "state": "SUCCEEDED",
-        "execution": {
-          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/63922310608797633",
-          "displayName": "pawguide-vision-eval-20261110-v4",
-          "state": "COMPLETE",
-          "etag": "1794349367192",
-          "createTime": "2026-11-10T22:10:39.042Z",
-          "updateTime": "2026-11-10T22:22:47.192Z",
-          "schemaTitle": "system.Run",
-          "schemaVersion": "0.0.1",
-          "metadata": {
-            "input:reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
-            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4",
-            "input:manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
-            "input:bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
-            "input:reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
-            "input:checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
-            "input:bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
-            "input:checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
-            "output:Output": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/REPORT.md",
-            "vmlmd_lineage_integration": {
-              "pipeline_run_component": {
-                "location_id": "us-central1",
-                "task_name": "pawguide-vision-eval-20261110-v4",
-                "project_id": "new-acp-workspace",
-                "pipeline_run_id": "pawguide-vision-eval-20261110-v4",
-                "parent_task_names": []
-              }
-            }
-          }
-        },
-        "pipelineTaskStatus": [
-          {
-            "updateTime": "2026-11-10T22:22:46.978145869Z",
-            "state": "SUCCEEDED"
-          }
-        ],
-        "taskUniqueName": "pawguide-vision-eval-20261110-v4"
-      },
-      {
-        "taskId": "8444337760466108416",
+        "taskId": "5313491594513481728",
         "taskName": "preprocess-data",
-        "createTime": "2026-11-10T22:10:39.173407Z",
-        "startTime": "2026-11-10T22:10:39.681557Z",
-        "endTime": "2026-11-10T22:16:37.071940Z",
+        "createTime": "2026-11-10T23:35:02.118415Z",
+        "startTime": "2026-11-10T23:35:02.551676Z",
+        "endTime": "2026-11-10T23:40:19.055762Z",
         "executorDetail": {
           "containerDetail": {
-            "mainJob": "projects/214105608631/locations/us-central1/customJobs/2742182351860662272"
+            "mainJob": "projects/214105608631/locations/us-central1/customJobs/8638379426507128832"
           }
         },
         "state": "SUCCEEDED",
         "execution": {
-          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/12085963754531305927",
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/17356928767026175488",
           "displayName": "preprocess-data",
           "state": "COMPLETE",
-          "etag": "1794348997005",
-          "createTime": "2026-11-10T22:10:39.369Z",
-          "updateTime": "2026-11-10T22:16:37.005Z",
+          "etag": "1794354019004",
+          "createTime": "2026-11-10T23:35:02.300Z",
+          "updateTime": "2026-11-10T23:40:19.004Z",
           "schemaTitle": "system.ContainerExecution",
           "schemaVersion": "0.0.1",
           "metadata": {
-            "input:bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
-            "input:bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+            "output:prepared_receipt": "{\n  \"bundle_sha256\": \"4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3\",\n  \"manifest_sha256\": \"2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4\",\n  \"preprocessed_images\": 648,\n  \"preprocessing\": {\n    \"antialias\": true,\n    \"center_crop\": 224,\n    \"color_mode\": \"RGB\",\n    \"id\": \"resnet18-imagenet1k-v1-rgb-v1\",\n    \"interpolation\": \"bilinear\",\n    \"mean\": [\n      0.485,\n      0.456,\n      0.406\n    ],\n    \"orientation\": \"exif_transpose\",\n    \"resize_short_edge\": 256,\n    \"scale\": \"uint8_to_float_0_1\",\n    \"std\": [\n      0.229,\n      0.224,\n      0.225\n    ]\n  },\n  \"random_augmentation\": false,\n  \"sha256\": \"5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615\",\n  \"split_counts\": {\n    \"test\": 324,\n    \"train\": 969,\n    \"val\": 324\n  },\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/preprocessing/evaluation-tensors.pt\",\n  \"validated_images\": 1617\n}\n",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1",
             "vmlmd_lineage_integration": {
               "pipeline_run_component": {
-                "parent_task_names": [
-                  "pawguide-vision-eval-20261110-v4"
-                ],
+                "pipeline_run_id": "pawguide-vision-noaug-eval-20261110-v1",
                 "task_name": "preprocess-data",
-                "location_id": "us-central1",
                 "project_id": "new-acp-workspace",
-                "pipeline_run_id": "pawguide-vision-eval-20261110-v4"
+                "parent_task_names": [
+                  "pawguide-vision-noaug-eval-20261110-v1"
+                ],
+                "location_id": "us-central1"
               }
             },
-            "output:prepared_receipt": "{\n  \"bundle_sha256\": \"4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3\",\n  \"manifest_sha256\": \"2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4\",\n  \"preprocessed_images\": 648,\n  \"preprocessing\": {\n    \"antialias\": true,\n    \"center_crop\": 224,\n    \"color_mode\": \"RGB\",\n    \"id\": \"resnet18-imagenet1k-v1-rgb-v1\",\n    \"interpolation\": \"bilinear\",\n    \"mean\": [\n      0.485,\n      0.456,\n      0.406\n    ],\n    \"orientation\": \"exif_transpose\",\n    \"resize_short_edge\": 256,\n    \"scale\": \"uint8_to_float_0_1\",\n    \"std\": [\n      0.229,\n      0.224,\n      0.225\n    ]\n  },\n  \"random_augmentation\": false,\n  \"sha256\": \"5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615\",\n  \"split_counts\": {\n    \"test\": 324,\n    \"train\": 969,\n    \"val\": 324\n  },\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt\",\n  \"validated_images\": 1617\n}\n",
+            "input:bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
             "input:manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
-            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+            "input:bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar"
           }
         },
-        "parentTaskId": "-310659915142135808",
+        "parentTaskId": "7565291408198729728",
         "pipelineTaskStatus": [
           {
-            "updateTime": "2026-11-10T22:16:36.912844649Z",
+            "updateTime": "2026-11-10T23:40:18.948111280Z",
             "state": "SUCCEEDED"
           }
         ],
         "taskUniqueName": "preprocess-data"
+      },
+      {
+        "taskId": "7565291408198729728",
+        "taskName": "pawguide-vision-noaug-eval-20261110-v1",
+        "createTime": "2026-11-10T23:35:01.553231Z",
+        "startTime": "2026-11-10T23:35:02.118415Z",
+        "endTime": "2026-11-10T23:48:10.318791Z",
+        "executorDetail": {},
+        "state": "SUCCEEDED",
+        "execution": {
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/9065124695358583027",
+          "displayName": "pawguide-vision-noaug-eval-20261110-v1",
+          "state": "COMPLETE",
+          "etag": "1794354490291",
+          "createTime": "2026-11-10T23:35:02.061Z",
+          "updateTime": "2026-11-10T23:48:10.291Z",
+          "schemaTitle": "system.Run",
+          "schemaVersion": "0.0.1",
+          "metadata": {
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "task_name": "pawguide-vision-noaug-eval-20261110-v1",
+                "project_id": "new-acp-workspace",
+                "location_id": "us-central1",
+                "parent_task_names": [],
+                "pipeline_run_id": "pawguide-vision-noaug-eval-20261110-v1"
+              }
+            },
+            "input:bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+            "input:checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt",
+            "input:bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+            "input:checkpoint_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+            "output:Output": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/REPORT.md",
+            "input:reference_sha256": "2302521687b2b47496a82b9a46a676c573237f5ec5cf32ab8a73d0d410e07f31",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1",
+            "input:reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/metrics.json",
+            "input:manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4"
+          }
+        },
+        "pipelineTaskStatus": [
+          {
+            "updateTime": "2026-11-10T23:48:10.072787804Z",
+            "state": "SUCCEEDED"
+          }
+        ],
+        "taskUniqueName": "pawguide-vision-noaug-eval-20261110-v1"
       }
     ]
   },
   "labels": {
     "project-component": "pawguide-vision",
     "milestone": "ms3",
-    "vertex-ai-pipelines-run-billing-id": "8848052162165473280"
+    "vertex-ai-pipelines-run-billing-id": "6908971047605764096"
   },
   "runtimeConfig": {
     "gcsOutputDirectory": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/artifacts",
@@ -640,11 +640,11 @@
       "bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
       "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
       "manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
-      "checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
-      "checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
-      "reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
-      "reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
-      "output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+      "checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt",
+      "checkpoint_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+      "reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/metrics.json",
+      "reference_sha256": "2302521687b2b47496a82b9a46a676c573237f5ec5cf32ab8a73d0d410e07f31",
+      "output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1"
     }
   },
   "serviceAccount": "pawguide-vision-train@new-acp-workspace.iam.gserviceaccount.com"

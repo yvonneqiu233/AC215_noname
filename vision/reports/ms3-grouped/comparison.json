@@ -45,6 +45,7 @@
   ],
   "validation_winner": "resnet18-grouped-layer4-v2",
   "validation_selected_by": "validation macro-F1",
-  "deployment_model": "resnet18-grouped-light-vertex-v2",
-  "deployment_selection_reason": "Engineering decision on 2026-11-10: use the same Vertex-trained checkpoint for the completed Pipeline evaluation and planned Cloud Run deployment; separate from validation ranking."
+  "deployment_model": "resnet18-grouped-noaug-vertex-v2",
+  "deployment_selection_reason": "User confirmed the no-augmentation Vertex checkpoint on 2026-11-10 after the supplemental comparison; highest validation macro-F1 among the two Vertex runs. Test ranking is not the selection criterion.",
+  "deployment_model_comparison": "cloud-comparison.json"
 }

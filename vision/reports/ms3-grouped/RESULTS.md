@@ -2,9 +2,14 @@
 
 Three completed runs follow the [predeclared plan and execution amendments](PLAN.md), using the existing DFML images, fresh ImageNet initialization, seed 42, and one frozen visual-group split. No external images were added.
 
-**Validation macro-F1 winner: `resnet18-grouped-layer4-v2`.** The predeclared validation ranking is unchanged.
+A fourth, supplemental no-augmentation Vertex run was requested after these three
+experiments. Its same-environment comparison with the light-augmentation Vertex
+run is documented separately in [CLOUD_COMPARISON.md](CLOUD_COMPARISON.md).
+The original three-run table and validation ranking below are preserved.
 
-**MS3 deployment choice (November 10): `resnet18-grouped-light-vertex-v2`.** Cindy chose the Vertex-trained checkpoint so that cloud training, the completed Pipeline evaluation and planned Cloud Run deployment use the same artifact. This engineering decision was made after reviewing the results; it is separate from the predeclared validation selection rule and is not evidence of statistical superiority. No deployed checkpoint has been changed here.
+**Original three-run validation macro-F1 winner: `resnet18-grouped-layer4-v2`.** The predeclared validation ranking is unchanged.
+
+**Final MS3 deployment choice (November 10): `resnet18-grouped-noaug-vertex-v2`.** After the supplemental cloud comparison, Cindy selected the unaugmented Vertex checkpoint, which has the higher validation macro-F1 among the two Vertex runs (0.7836 vs 0.7743). This supersedes the earlier light-augmentation handoff. Test ranking is not the selection criterion; the original three-run comparison is preserved below. No running service has been changed here.
 
 | Run | Best epoch / completed | Val macro-F1 | Test accuracy | Test macro-F1 | SoftPoop F1 | SoftPoop recall | Diarrhoea F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -54,9 +59,10 @@ were verified. See [execution details and screenshots](VERTEX.md).
 
 The cloud candidate has the highest observed test macro-F1 in this comparison,
 but its validation macro-F1 is below the unaugmented layer4 control. The latter
-remains the winner under the predeclared validation rule. The separate MS3
-deployment choice above prioritizes cloud artifact provenance and workflow
-consistency. This single-seed comparison does not establish statistical superiority.
+remains the winner within the original three runs under the predeclared validation
+rule. The final deployment choice comes from the supplemental two-cloud-run
+comparison linked above and uses validation macro-F1. This single-seed comparison
+does not establish statistical superiority.
 
 ## Automated preprocessing and evaluation
 
@@ -68,3 +74,9 @@ probabilities exactly matched those saved by the original cloud training run.
 This demonstrates repeatable evaluation in this execution, not another training
 experiment, a new independent test set, or a reason to change model selection.
 See [workflow instructions and evidence](../../pipelines/README.md).
+
+The final no-augmentation checkpoint subsequently passed its own Pipeline,
+`pawguide-vision-noaug-eval-20261110-v1`, with all three tasks successful and all
+648 predictions/probabilities matching the no-augmentation training outputs.
+The workflow instructions now default to that final checkpoint; the earlier
+light-run evidence above is preserved.

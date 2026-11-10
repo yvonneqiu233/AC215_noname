@@ -1,0 +1,6 @@
+outs:
+- md5: 695f4e932e57fe64b480cd3e1393c57b.dir
+  size: 45631422
+  nfiles: 16
+  hash: md5
+  path: resnet18-grouped-noaug-vertex-v2

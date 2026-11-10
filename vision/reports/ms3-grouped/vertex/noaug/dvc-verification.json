@@ -1,0 +1,33 @@
+{
+  "model_version": "resnet18-grouped-noaug-vertex-v2",
+  "dvc_pointer": "artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc",
+  "dvc_directory_md5": "695f4e932e57fe64b480cd3e1393c57b.dir",
+  "remote": "pawguide-storage",
+  "remote_url": "gs://pawguide-dvc-yvonneqiu/dvc_store",
+  "fresh_cache_pull_succeeded": true,
+  "restore_output": "A       artifacts/vision/resnet18-grouped-noaug-vertex-v2/\n17 files fetched and 16 files added",
+  "verification_method": "Isolated no-scm repository with empty cache; every restored SHA-256 compared to original.",
+  "all_files_match_original": true,
+  "file_count": 16,
+  "wandb_cache_excluded": true,
+  "file_sha256": {
+    "best.pt": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+    "cloud_context.json": "883f7be4de9aef6a17e09153727e12678c3e6a48f5d3c1286f67f543d801212f",
+    "completion.json": "8ade5709beb40899c82c0ec8ee4e924a852de76695fabfb7dbaf7fb173093c65",
+    "config.json": "ab1be7af694814a027ecb047253da3df847965b05cad961cfb1c4b20499d6e86",
+    "conflicts.json": "45f61269ddbebb6606055bec1de691031b8e0e5d305348edaad031a2ddfb5011",
+    "duplicates.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "history.json": "0b7c31bbb6448c6f29346dbf9ada71cf4c7dac030d46092a947a1ba0c307e04c",
+    "manifest.json": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+    "metadata.json": "7e86ab28aefe5fc51b94cd8e14581005d276402ea13d3222354a004f166d6a18",
+    "metrics.json": "2302521687b2b47496a82b9a46a676c573237f5ec5cf32ab8a73d0d410e07f31",
+    "predictions.json": "5e93c52bd7bc153bac2a1d8769ee978249bec5a3ef4859b08b7441f3795c9035",
+    "started.json": "31049aefde773502eb731f32848824e1874f07e44732fd336d108470286a934b",
+    "tracking.json": "4848d45dcbaaf128dcfd9410a090a389efc6c0d43a2ad4161c4b5d17eb3849d0",
+    "training.log": "fcdf017666b274cff3bb0a51a4cc0410c3ef9bf17482baf5accddc5cd518708d",
+    "verification.json": "81d827efb0205c3228cd0e995582d81b5b9330b72e79b7d5d222409e5626db3f",
+    "wandb-verification.json": "9d6cefc40794386a0c92fb532c052897f78e608fe69d070eaa4917f7e5b2a68b"
+  },
+  "dvc_version": "3.67.1",
+  "verified_at": "2026-11-10T23:32:03.543368+00:00"
+}

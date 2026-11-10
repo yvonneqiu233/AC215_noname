@@ -1,0 +1,25 @@
+{
+  "model_version": "resnet18-grouped-light-vertex-v2",
+  "origin": "Vertex AI CustomJob training in new-acp-workspace/us-central1",
+  "selection": "MS3 deployment choice on 2026-11-10 for consistent artifact provenance across Vertex training, completed Pipeline evaluation and planned Cloud Run deployment; separate from predeclared validation ranking",
+  "validation_winner": "resnet18-grouped-layer4-v2",
+  "validation_winner_record": "validation-winner-model.json",
+  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
+  "sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+  "vertex_training_job": "projects/214105608631/locations/us-central1/customJobs/3837577408102268928",
+  "vertex_evaluation_pipeline": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-eval-20261110-v4",
+  "wandb_run_id": "ssev7a2y",
+  "deployed": false,
+  "deployment_status": "Handoff prepared; actual Cloud Run deployment remains with Christina",
+  "dvc_pointer": "artifacts/vision/resnet18-grouped-light-vertex-v2.dvc",
+  "dvc_remote": "pawguide-storage",
+  "dvc_directory_md5": "b57004d6b596c115dccb9e5dd0c7cb01.dir",
+  "dvc_fresh_cache_pull_verified": true,
+  "class_names": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "dvc_verification_record": "dvc-cloud-verification.json"
+}

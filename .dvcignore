@@ -5,3 +5,5 @@
 # Keep local experiment-tracking caches out of the MS3 model package.
 /artifacts/vision/resnet18-grouped-layer4-v2/wandb/
 /artifacts/vision/resnet18-grouped-light-vertex-v2/wandb/
+/artifacts/vision/resnet18-grouped-head-v2/wandb/
+/artifacts/vision/resnet18-grouped-noaug-vertex-v2/wandb/
