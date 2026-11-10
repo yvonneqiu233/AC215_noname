@@ -1,0 +1,23 @@
+question_id,citation,valid_number,source,chunk_id,page,claim_supported,notes
+q001,[1],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s0,258,,
+q001,[2],Pass,merck_0162,merck_0162-p1-s9,1,,
+q001,[4],Pass,merck_0070,merck_0070-p1-s7,1,,
+q001,[5],Pass,merck_0162,merck_0162-p1-s10,1,,
+q001,[6],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p257-s6,257,,
+q001,[7],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s5,258,,
+q002,[1],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p73-s2,73,,
+q002,[2],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p73-s3,73,,
+q002,[3],Pass,puppy_book_2.pdf,puppy_book_2.pdf-p28-s3,28,,
+q003,[1],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s3,591,,
+q003,[2],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s0,591,,
+q003,[3],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p432-s5,432,,
+q004,[1],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p528-s4,528,,
+q005,[1],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p486-s1,486,,
+q005,[2],Pass,merck_0176,merck_0176-p1-s12,1,,
+q006,,,,,,,No citations (fallback or rejected answer)
+q007,[1],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p238-s4,238,,
+q007,[2],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p238-s5,238,,
+q008,[1],Pass,merck_0152,merck_0152-p1-s27,1,,
+q008,[3],Pass,Dog-Owners-Home-Veterinary-Handbook.pdf,Dog-Owners-Home-Veterinary-Handbook.pdf-p351-s6,351,,
+q009,,,,,,,No citations (fallback or rejected answer)
+q010,,,,,,,No citations (fallback or rejected answer)

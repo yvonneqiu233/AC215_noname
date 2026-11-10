@@ -5,7 +5,7 @@ as a named volume. The backend owns these records; model services only compute
 results. The prototype identifies puppies by ID and has no authentication layer.
 """
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 import sqlite3
 import os
@@ -250,7 +250,12 @@ class AskRequest(BaseModel):
 
 # POST /ask forwards the question to RAG API POST /retrieve.
 # The returned passages include source/page/text/distance supplied by RAG.
+import logging
+logger = logging.getLogger(__name__)
 
+EVAL_LOG_PATH = Path(
+    os.getenv("EVAL_LOG_PATH", "/app/runtime/rag_evaluation.jsonl")
+)
 
 @app.post("/ask")
 def ask_pawguide(request: AskRequest):
@@ -317,7 +322,6 @@ def ask_pawguide(request: AskRequest):
     try:
         judgment = evaluate_evidence(request.question, passages)
     except Exception as exc:
-        import logging
         logging.exception("Evidence evaluation failed")
 
         raise HTTPException(
@@ -418,12 +422,41 @@ def ask_pawguide(request: AskRequest):
             detail="Faithfulness evaluation unavailable"
         ) from exc
 
+
+    # Keep the raw answer for offline evaluation.
+    raw_answer = answer
+
+    # Log evaluation details locally, not in the public API.
+    if os.getenv("ENABLE_RAG_EVAL_LOGGING", "false").lower() == "true":
+        try:
+            EVAL_LOG_PATH.parent.mkdir(
+                parents=True, exist_ok=True
+            )
+
+            record = {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "question": request.question,
+                "raw_answer": raw_answer,
+                "retrieval_evaluation": evaluation_result,
+                "faithfulness_evaluation": faithfulness,
+                "passages": relevant_passages,
+            }
+
+            with EVAL_LOG_PATH.open(
+                "a", encoding="utf-8"
+            ) as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+        except OSError:
+            logger.exception("Could not write RAG evaluation log")
+
     if not faithfulness["faithful"]:
         answer = (
             "I couldn't verify that the generated answer is fully "
             "supported by the available veterinary references. "
             "Please consult a veterinarian for reliable guidance."
         )
+
 
     return {
     "question": request.question,

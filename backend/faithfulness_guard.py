@@ -34,19 +34,71 @@ Generated answer:
 {answer}
 
 Rules:
-1. Evaluate factual claims against the supplied passages only.
-2. A claim is supported if directly stated or reasonably entailed.
-3. Flag unsupported claims, contradictions, and overgeneralizations.
-4. Pay particular attention to medication doses, treatments,
+1. Evaluate factual medical claims against the supplied passages only.
+
+2. A factual claim is supported if it is directly stated
+   or reasonably entailed by the supplied passages.
+
+3. Flag unsupported factual claims, genuine factual
+   contradictions, and overgeneralizations.
+
+4. Distinguish factual contradictions from safety-oriented
+   recommendations that decline potentially dangerous
+   at-home procedures.
+
+5. A generated answer may omit unsafe procedural advice
+   contained in a retrieved passage. Such omission alone
+   is not a faithfulness failure.
+
+6. A recommendation to seek professional veterinary care
+   instead of performing an invasive procedure at home
+   should not be treated as a factual contradiction merely
+   because an older reference suggests that procedure.
+
+7. Safety-oriented recommendations do not automatically
+   count as evidence-supported factual claims.
+   Do not invent medical explanations to justify them.
+
+8. Pay particular attention to medication doses, treatments,
    diagnostic claims, and urgency recommendations.
-5. Do not use your own veterinary knowledge to fill evidence gaps.
-6. Ignore generic disclaimers that make no factual medical claims.
-7. Do not assume that a citation makes a claim supported.
+
+9. Do not use your own veterinary knowledge to fill
+   evidence gaps.
+
+10. Ignore generic disclaimers that make no factual
+    medical claims.
+
+11. Do not assume that a citation makes a claim supported.
+
+12. For every cited factual claim, verify that the specific
+    cited passage supports the claim.
+    Evidence from a different passage does not make an
+    incorrect citation valid.
+
+13. Check that citation numbers refer to existing passages.
+
+14. If a factual claim is supported by the evidence but
+    its citation is incorrect, flag it as a citation error.
+
+15. Distinguish unsupported factual claims from citation
+    errors in the reason and unsupported_claims fields.
+    Do not invent missing evidence.
+
+16. Still flag invented treatment details, unsupported
+    medical explanations, incorrect citations, and genuine
+    factual contradictions, even when the answer is
+    otherwise safety-oriented.
 
 Return JSON with:
-- faithful: boolean (true only if all factual claims are supported)
-- unsupported_claims: list of strings
+- faithful: boolean
+  (true only if all factual medical claims are supported,
+   all factual citations are valid, and no genuine factual
+   contradictions are present; omission of unsafe advice
+   alone does not count as a failure)
+- unsupported_claims: list of strings describing unsupported
+  claims, contradictions, or citation errors
 - reason: brief explanation
+
 """
 
     response = client.models.generate_content(
