@@ -377,10 +377,16 @@ The checkpoint/API checks and all 33 vision tests pass. The two interrupted loca
 attempts remain excluded from the comparison.
 
 [Execution and reproduction commands, logs, screenshots, and model handoff locations](vision/reports/ms3-grouped/VERTEX.md)
-are documented. The unaugmented layer4 control remains the recommendation under
-validation-based selection (0.7836); the deployed checkpoint has not been changed.
-The CPU cloud run and MPS controls differ in hardware and loader workers, so the
-comparison does not isolate augmentation alone.
+are documented. The unaugmented layer4 control remains the validation macro-F1
+winner (0.7836). For MS3 deployment, we chose `resnet18-grouped-light-vertex-v2`
+on November 10 to use the same checkpoint across Vertex training, Pipeline
+evaluation and the planned Cloud Run deployment. This is a separate engineering
+decision, not the result of the predeclared validation ranking or a claim of
+statistical superiority. The deployed checkpoint has not been changed here.
+Both layer4 runs use the same ResNet18 architecture, data split and learning rates;
+augmentation, hardware (MPS vs CPU) and loader workers differ. These are different
+training configurations, not a controlled comparison of local versus cloud quality
+or an isolated augmentation ablation.
 
 The [three-step Vertex Pipelines workflow](vision/pipelines/README.md) also
 completed successfully: `pawguide-vision-eval-20261110-v4`, November 10 at
@@ -400,19 +406,21 @@ large files are already in the shared GCS bucket:
 
 | Artifact | GCS location |
 | --- | --- |
-| Recommended checkpoint, selected by validation macro-F1 | `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt` |
-| Cloud-trained checkpoint evaluated by the Pipeline | `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt` |
+| MS3 deployment choice: Vertex-trained, Pipeline-evaluated checkpoint | `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt` |
+| Validation macro-F1 winner, retained as a local control | `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt` |
 | Frozen training images and split manifest | `gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar` |
 | Pipeline's preprocessed evaluation tensors | `gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt` |
 
 The recommended MS3 model package is also tracked by
+[`artifacts/vision/resnet18-grouped-light-vertex-v2.dvc`](artifacts/vision/resnet18-grouped-light-vertex-v2.dvc).
+It contains the checkpoint, configuration, provenance, logs and evaluation files;
+W&B caches are excluded by `.dvcignore`. The local control remains available through
 [`artifacts/vision/resnet18-grouped-layer4-v2.dvc`](artifacts/vision/resnet18-grouped-layer4-v2.dvc).
-It contains the checkpoint and ten small configuration, provenance and evaluation
-files; local W&B caches are excluded by `.dvcignore`. The package is stored in the
+Both packages are stored in the
 existing `pawguide-storage` DVC remote at `gs://pawguide-dvc-yvonneqiu/dvc_store`.
 DVC manages versions/checksums while GCS stores the actual file contents.
-The cloud-trained candidate, training bundle and evaluation tensors remain
-referenced directly by GCS URI/checksum. The MS2 DVC pointer is unchanged.
+The training bundle and evaluation tensors remain referenced directly by GCS
+URI/checksum. The MS2 DVC pointer is unchanged.
 Do not commit `.pt` files, the data bundle or evaluation tensors to Git.
 Inference requires only the chosen checkpoint and serving code, not the training
 bundle or evaluation tensors.
@@ -423,13 +431,13 @@ the shared bucket (`gcloud auth application-default login` if not configured):
 
 ```bash
 uvx --from 'dvc[gs]' dvc pull \
-  artifacts/vision/resnet18-grouped-layer4-v2.dvc -r pawguide-storage
+  artifacts/vision/resnet18-grouped-light-vertex-v2.dvc -r pawguide-storage
 
 python3 - <<'PYMODEL'
 import hashlib
 from pathlib import Path
-path = Path('artifacts/vision/resnet18-grouped-layer4-v2/best.pt')
-expected = '33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c'
+path = Path('artifacts/vision/resnet18-grouped-light-vertex-v2/best.pt')
+expected = 'ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab'
 assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, 'Checkpoint mismatch'
 print('MS3 checkpoint verified')
 PYMODEL

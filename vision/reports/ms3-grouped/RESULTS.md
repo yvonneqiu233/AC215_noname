@@ -2,7 +2,9 @@
 
 Three completed runs follow the [predeclared plan and execution amendments](PLAN.md), using the existing DFML images, fresh ImageNet initialization, seed 42, and one frozen visual-group split. No external images were added.
 
-**Recommended by validation macro-F1: `resnet18-grouped-layer4-v2`.** This recommendation is not based on test ranking; no deployed checkpoint has been changed.
+**Validation macro-F1 winner: `resnet18-grouped-layer4-v2`.** The predeclared validation ranking is unchanged.
+
+**MS3 deployment choice (November 10): `resnet18-grouped-light-vertex-v2`.** Cindy chose the Vertex-trained checkpoint so that cloud training, the completed Pipeline evaluation and planned Cloud Run deployment use the same artifact. This engineering decision was made after reviewing the results; it is separate from the predeclared validation selection rule and is not evidence of statistical superiority. No deployed checkpoint has been changed here.
 
 | Run | Best epoch / completed | Val macro-F1 | Test accuracy | Test macro-F1 | SoftPoop F1 | SoftPoop recall | Diarrhoea F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -35,6 +37,7 @@ Each checkpoint maximizes validation macro-F1, with earliest-epoch tie breaking.
 - Saved weights were verified against fresh ImageNet initialization: only intended parameters changed and BatchNorm buffers were preserved.
 - Saved checkpoints passed local FastAPI health and prediction checks. There were 28 passing unit/API/data-preparation tests, including augmentation isolation and selection-metric behavior.
 - The controls used local Apple MPS with offline W&B logs subsequently synced as local-control. The light augmentation run executed on Vertex AI CPU with online W&B. Hardware and loader-worker counts differ, so this is not a strictly isolated augmentation ablation. Cloud Run deployment is separate.
+- The two layer4 runs share the ResNet18 architecture, trainable layers, ImageNet initialization, frozen split, seed, optimizer and learning rates. The intended training change is light augmentation; execution also changes from MPS/zero loader workers to CPU/four workers. Their scores compare different training configurations, not the causal effect of local versus Vertex execution. Even identical configurations need not produce identical weights across hardware.
 
 ## Reproduction
 
@@ -50,9 +53,10 @@ hashes, weight checksum, frozen layers/BatchNorm buffers, and current API compat
 were verified. See [execution details and screenshots](VERTEX.md).
 
 The cloud candidate has the highest observed test macro-F1 in this comparison,
-but its validation macro-F1 is below the unaugmented layer4 control. The recommendation
-therefore remains the latter under the predeclared rule; test results did not change
-selection. This single-seed comparison does not establish statistical superiority.
+but its validation macro-F1 is below the unaugmented layer4 control. The latter
+remains the winner under the predeclared validation rule. The separate MS3
+deployment choice above prioritizes cloud artifact provenance and workflow
+consistency. This single-seed comparison does not establish statistical superiority.
 
 ## Automated preprocessing and evaluation
 

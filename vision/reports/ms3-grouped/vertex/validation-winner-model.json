@@ -1,0 +1,14 @@
+{
+  "model_version": "resnet18-grouped-layer4-v2",
+  "origin": "local MPS training; uploaded for deployment handoff",
+  "selection": "highest validation macro-F1 among predeclared grouped runs",
+  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt",
+  "sha256": "33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c",
+  "remote_generation": "1794345663018497",
+  "remote_size_md5_verified": true,
+  "deployed": false,
+  "dvc_pointer": "artifacts/vision/resnet18-grouped-layer4-v2.dvc",
+  "dvc_remote": "pawguide-storage",
+  "dvc_directory_md5": "a8f71177851ff8fa83e251d62a65a905.dir",
+  "dvc_fresh_cache_pull_verified": true
+}

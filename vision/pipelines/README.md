@@ -101,9 +101,12 @@ normalization; no random augmentation is used here.
    `completion.json`, `REPORT.md`, `evaluation/metrics.json` and
    `evaluation/predictions.json`. Preserve the final job JSON and a graph screenshot.
 
-The evaluated cloud checkpoint provides reproducible training/workflow evidence.
-The separately recommended serving checkpoint remains the unaugmented layer4
-control selected by validation macro-F1; see `../reports/ms3-grouped/RESULTS.md`.
+The evaluated cloud checkpoint `resnet18-grouped-light-vertex-v2` is also the
+MS3 deployment choice as of November 10, preserving the same checkpoint across
+training, this workflow and the planned Cloud Run deployment. The unaugmented
+local layer4 control remains the validation macro-F1 winner; this separate
+deployment decision does not change the experiment ranking. See
+`../reports/ms3-grouped/RESULTS.md`. Cloud Run deployment remains Christina's task.
 
 ## Logs and output locations
 

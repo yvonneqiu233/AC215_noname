@@ -1,0 +1,6 @@
+outs:
+- md5: b57004d6b596c115dccb9e5dd0c7cb01.dir
+  size: 45630451
+  nfiles: 16
+  hash: md5
+  path: resnet18-grouped-light-vertex-v2

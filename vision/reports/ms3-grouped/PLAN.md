@@ -62,3 +62,14 @@ Local MPS with offline W&B establishes runnable experiments. This is not a Verte
 AI run and does not satisfy the cloud-training requirement. Reuse the manifest,
 configuration, and commands for the subsequent cloud run. No deployment switch is
 part of this experiment.
+
+## Deployment decision after experiment completion (November 10, 2026)
+
+The validation rule above selects `resnet18-grouped-layer4-v2` and remains the
+recorded experiment outcome. After reviewing the results, Cindy chose
+`resnet18-grouped-light-vertex-v2` for MS3 deployment to use the same artifact
+across successful Vertex training, completed Pipeline evaluation and planned
+Cloud Run serving. This separate engineering choice does not amend the original
+experimental selection rule or establish superior generalization. The original
+validation winner and its DVC package are retained. Christina performs the actual
+deployment; changing the handoff recommendation does not update a running service.

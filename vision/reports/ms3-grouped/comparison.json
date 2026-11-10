@@ -43,6 +43,8 @@
       "checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab"
     }
   ],
-  "selected_by": "validation macro-F1",
-  "recommended_run": "resnet18-grouped-layer4-v2"
+  "validation_winner": "resnet18-grouped-layer4-v2",
+  "validation_selected_by": "validation macro-F1",
+  "deployment_model": "resnet18-grouped-light-vertex-v2",
+  "deployment_selection_reason": "Engineering decision on 2026-11-10: use the same Vertex-trained checkpoint for the completed Pipeline evaluation and planned Cloud Run deployment; separate from validation ranking."
 }

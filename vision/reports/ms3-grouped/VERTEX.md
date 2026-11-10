@@ -239,17 +239,24 @@ preserved; they did not modify the running cloud job. See
 
 ## Model locations for deployment handoff
 
-- Cloud-trained candidate: `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt`.
-- Recommended by the predeclared validation rule: `resnet18-grouped-layer4-v2`,
+- MS3 deployment choice (November 10): `resnet18-grouped-light-vertex-v2`, at
+  `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt`.
+  SHA-256: `ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab`.
+  This is the checkpoint trained by Vertex CustomJob `3837577408102268928` and
+  evaluated by successful Pipeline `pawguide-vision-eval-20261110-v4`.
+  The choice keeps the same artifact across cloud training, evaluation and planned
+  serving; it is a separate engineering decision from the validation ranking.
+- Winner under the predeclared validation rule: `resnet18-grouped-layer4-v2`,
   originally trained locally and uploaded under
   `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/`.
   Its SHA-256 is `33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c`.
   This upload is not another cloud training run.
-- DVC model package: `artifacts/vision/resnet18-grouped-layer4-v2.dvc`, using
+- DVC deployment package: `artifacts/vision/resnet18-grouped-light-vertex-v2.dvc`, using
   remote `pawguide-storage` (`gs://pawguide-dvc-yvonneqiu/dvc_store`). Pull this
-  pointer to restore the checkpoint plus ten small provenance/evaluation files.
-  The local W&B cache is excluded. The MS2 pointer remains unchanged; the
-  cloud-trained candidate remains separately available at its GCS URI above.
+  pointer to restore the cloud checkpoint and its provenance/evaluation files.
+  W&B caches are excluded. The local control's pointer
+  `artifacts/vision/resnet18-grouped-layer4-v2.dvc` and the MS2 pointer remain
+  unchanged. Both checkpoints also remain available at their GCS URIs above.
 - Class order is `Diarrhoea`, `LackOfWater`, `Normal`, `SoftPoop`.
   Serving uses deterministic resize 256, center crop 224 and ImageNet normalization;
   training-only random augmentation must not run during serving.
