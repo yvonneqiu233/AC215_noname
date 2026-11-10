@@ -475,6 +475,36 @@ VISION_API_URL = os.getenv(
     "VISION_API_URL",
     "http://localhost:8003"
 )
+# Authenticate requests to the private Cloud Run Vision API.
+# Local Docker Compose does not require authentication.
+VISION_AUTH_ENABLED = os.getenv(
+    "VISION_AUTH_ENABLED", "false"
+).lower() == "true"
+
+
+def get_vision_auth_headers():
+    """Return an ID token for the private Vision API."""
+
+    if not VISION_AUTH_ENABLED:
+        return {}
+
+    try:
+        auth_request = google.auth.transport.requests.Request()
+
+        token = google.oauth2.id_token.fetch_id_token(
+            auth_request,
+            VISION_API_URL.rstrip("/"),
+        )
+
+        return {"Authorization": f"Bearer {token}"}
+
+    except Exception as exc:
+        logger.exception("Failed to authenticate to Vision API")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Vision service authentication unavailable",
+        ) from exc
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
@@ -502,7 +532,7 @@ async def predict_stool_image(
             )
 
         response = requests.post(
-            f"{VISION_API_URL}/predict",
+            f"{VISION_API_URL.rstrip('/')}/predict",
             files={
                 "file": (
                     file.filename or "image",
@@ -510,6 +540,7 @@ async def predict_stool_image(
                     file.content_type or "application/octet-stream"
                 )
             },
+            headers=get_vision_auth_headers(),
             timeout=60
         )
 
@@ -591,15 +622,16 @@ def upload_record_image(
     # 3. Send image to vision API for validation and analysis
     try:
         response = requests.post(
-            f"{VISION_API_URL}/predict",
+            f"{VISION_API_URL.rstrip('/')}/predict",
             files={
                 "file": (
                     file.filename or "image",
                     raw,
-                    file.content_type or "application/octet-stream"
+                    file.content_type or "application/octet-stream",
                 )
             },
-            timeout=60
+            headers=get_vision_auth_headers(),
+            timeout=60,
         )
     except requests.RequestException as exc:
         raise HTTPException(
