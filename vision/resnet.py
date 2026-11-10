@@ -2,6 +2,7 @@
 import torch
 from torch import nn
 from torchvision.models import ResNet18_Weights, resnet18
+from torchvision import transforms
 
 
 WEIGHTS = ResNet18_Weights.IMAGENET1K_V1
@@ -25,15 +26,41 @@ def image_transform():
     return WEIGHTS.transforms()
 
 
-def build_resnet(num_classes, pretrained=True):
-    """Build a frozen ResNet-18 backbone with a new trainable classification head.
+TRAIN_AUGMENTATION = {
+    "light": {"horizontal_flip_probability": 0.5, "rotation_degrees": 10,
+              "brightness": 0.1, "rotation_fill_rgb": [124, 116, 104]},
+    "none": {},
+}
+
+
+def training_transform(augmentation="none"):
+    """Keep serving preprocessing fixed; augment only training images."""
+    if augmentation not in TRAIN_AUGMENTATION:
+        raise ValueError("Unknown augmentation")
+    if augmentation == "none":
+        return image_transform()
+    return transforms.Compose([
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomRotation(10, interpolation=transforms.InterpolationMode.BILINEAR,
+                                  fill=(124, 116, 104)),
+        transforms.ColorJitter(brightness=0.1),
+        image_transform(),
+    ])
+
+
+def build_resnet(num_classes, pretrained=True, trainable="head"):
+    """Build ResNet-18 with a trainable head and optionally the final stage.
 
     Training starts from ImageNet weights. Serving sets pretrained=False and
     immediately replaces all parameters with those from the saved checkpoint.
     """
+    if trainable not in {"head", "layer4"}:
+        raise ValueError("trainable must be 'head' or 'layer4'")
     model = resnet18(weights=WEIGHTS if pretrained else None)
     model.requires_grad_(False)
     model.fc = nn.Linear(model.fc.in_features, num_classes)
+    if trainable == "layer4":
+        model.layer4.requires_grad_(True)
     # Freeze BatchNorm running statistics as well as backbone parameters.
     model.eval()
     return model

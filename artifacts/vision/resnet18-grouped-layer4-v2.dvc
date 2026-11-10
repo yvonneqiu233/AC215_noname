@@ -1,0 +1,6 @@
+outs:
+- md5: a8f71177851ff8fa83e251d62a65a905.dir
+  size: 45626061
+  nfiles: 11
+  hash: md5
+  path: resnet18-grouped-layer4-v2

@@ -1,0 +1,338 @@
+/tmp/pawguide-ms3-venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_gcs_requires_bucket_and_prefix (test_cloud_train.CloudBundleTests.test_gcs_requires_bucket_and_prefix) ... ok
+test_job_is_bounded_and_does_not_embed_a_secret_value (test_cloud_train.CloudBundleTests.test_job_is_bounded_and_does_not_embed_a_secret_value) ... ok
+test_path_traversal_is_rejected (test_cloud_train.CloudBundleTests.test_path_traversal_is_rejected) ... ok
+test_regular_files_extract_without_changing_content (test_cloud_train.CloudBundleTests.test_regular_files_extract_without_changing_content) ... ok
+test_symlinks_are_rejected (test_cloud_train.CloudBundleTests.test_symlinks_are_rejected) ... ok
+test_misaligned_labels_rejected (test_pipeline.PipelineIntegrityTests.test_misaligned_labels_rejected) ... ok
+test_nonfinite_tensors_rejected (test_pipeline.PipelineIntegrityTests.test_nonfinite_tensors_rejected) ... ok
+test_reference_detects_changed_predictions_even_with_same_accuracy (test_pipeline.PipelineIntegrityTests.test_reference_detects_changed_predictions_even_with_same_accuracy) ... ok
+test_small_float_variation_accepted_but_wrong_model_rejected (test_pipeline.PipelineIntegrityTests.test_small_float_variation_accepted_but_wrong_model_rejected) ... ok
+test_wrong_manifest_rejected (test_pipeline.PipelineIntegrityTests.test_wrong_manifest_rejected) ... ok
+test_conflicting_labels_stop_before_writing (test_prepare.PrepareTests.test_conflicting_labels_stop_before_writing) ... ok
+test_corrupt_image_stops_before_writing (test_prepare.PrepareTests.test_corrupt_image_stops_before_writing) ... ok
+test_dog_groups_never_cross_splits (test_prepare.PrepareTests.test_dog_groups_never_cross_splits) ... ok
+test_exact_duplicate_removed_and_audited (test_prepare.PrepareTests.test_exact_duplicate_removed_and_audited) ... ok
+test_explicit_conflict_exclusion_removes_every_copy_and_records_audit (test_prepare.PrepareTests.test_explicit_conflict_exclusion_removes_every_copy_and_records_audit) ... ok
+test_pixel_limit_is_still_enforced (test_prepare.PrepareTests.test_pixel_limit_is_still_enforced) ... ok
+test_stable_split_and_no_overwrite (test_prepare.PrepareTests.test_stable_split_and_no_overwrite) ... ok
+test_unknown_groups_require_explicit_opt_in (test_prepare.PrepareTests.test_unknown_groups_require_explicit_opt_in) ... ok
+test_unsupported_format_with_jpg_extension_is_rejected (test_prepare.PrepareTests.test_unsupported_format_with_jpg_extension_is_rejected) ... ok
+test_webp_with_jpg_extension_is_decoded_and_recorded (test_prepare.PrepareTests.test_webp_with_jpg_extension_is_decoded_and_recorded) ... {
+  "output": "/var/folders/5n/2s_4dmg115s8835dm1rq3c400000gn/T/tmpd3rbdwo7/prepared",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_group",
+  "group_mapping_sha256": "1bb56f6b9dee4954fd76ef978abd7ca91f6b0637c183737239defac344dd29a5",
+  "manifest_sha256": "7ac0161ea29ba75289362fd5ba0fb2b3a4042b2edbbd00742ba8d2f198830760",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 12,
+      "LackOfWater": 12,
+      "Normal": 12,
+      "SoftPoop": 12
+    },
+    "val": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    },
+    "test": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    }
+  },
+  "duplicates_removed": 0,
+  "conflicting_label_policy": "error",
+  "conflicting_pixel_groups": 0,
+  "conflicting_images_excluded": 0,
+  "image_format_counts": {
+    "PNG": 80
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Group IDs are supplied externally; inferred visual groups are not verified dog identities.",
+    "Grouping reduces identified overlap but cannot guarantee the absence of undetected near-duplicates."
+  ]
+}
+{
+  "output": "/var/folders/5n/2s_4dmg115s8835dm1rq3c400000gn/T/tmpfzzbdwo6/prepared",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_image_exploratory",
+  "group_mapping_sha256": null,
+  "manifest_sha256": "2d6aac2aa2a6f641d13d06dbbd8942785dd15c76c0855f506ed92545142bf9b0",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 12,
+      "LackOfWater": 12,
+      "Normal": 12,
+      "SoftPoop": 12
+    },
+    "val": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    },
+    "test": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    }
+  },
+  "duplicates_removed": 1,
+  "conflicting_label_policy": "error",
+  "conflicting_pixel_groups": 0,
+  "conflicting_images_excluded": 0,
+  "image_format_counts": {
+    "PNG": 80
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+  ]
+}
+{
+  "output": "/var/folders/5n/2s_4dmg115s8835dm1rq3c400000gn/T/tmp96tf_to8/prepared",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_image_exploratory",
+  "group_mapping_sha256": null,
+  "manifest_sha256": "861bf1ebcf9d472789d58f8551627bc1f7ab4fe9ee5252eed4e7e19346ccd105",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 11,
+      "LackOfWater": 12,
+      "Normal": 12,
+      "SoftPoop": 12
+    },
+    "val": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    },
+    "test": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    }
+  },
+  "duplicates_removed": 0,
+  "conflicting_label_policy": "exclude_all_copies",
+  "conflicting_pixel_groups": 1,
+  "conflicting_images_excluded": 3,
+  "image_format_counts": {
+    "PNG": 79
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+  ]
+}
+{
+  "output": "/var/folders/5n/2s_4dmg115s8835dm1rq3c400000gn/T/tmpv_b2eomm/prepared",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_image_exploratory",
+  "group_mapping_sha256": null,
+  "manifest_sha256": "2d6aac2aa2a6f641d13d06dbbd8942785dd15c76c0855f506ed92545142bf9b0",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 12,
+      "LackOfWater": 12,
+      "Normal": 12,
+      "SoftPoop": 12
+    },
+    "val": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    },
+    "test": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    }
+  },
+  "duplicates_removed": 0,
+  "conflicting_label_policy": "error",
+  "conflicting_pixel_groups": 0,
+  "conflicting_images_excluded": 0,
+  "image_format_counts": {
+    "PNG": 80
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+  ]
+}
+{
+  "output": "/var/folders/5n/2s_4dmg115s8835dm1rq3c400000gn/T/tmpv_b2eomm/repeat",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_image_exploratory",
+  "group_mapping_sha256": null,
+  "manifest_sha256": "2d6aac2aa2a6f641d13d06dbbd8942785dd15c76c0855f506ed92545142bf9b0",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 12,
+      "LackOfWater": 12,
+      "Normal": 12,
+      "SoftPoop": 12
+    },
+    "val": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    },
+    "test": {
+      "Diarrhoea": 4,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    }
+  },
+  "duplicates_removed": 0,
+  "conflicting_label_policy": "error",
+  "conflicting_pixel_groups": 0,
+  "conflicting_images_excluded": 0,
+  "image_format_counts": {
+    "PNG": 80
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+  ]
+}
+{
+  "output": "/var/folders/5n/2s_4dmg115s8835dm1rq3c400000gn/T/tmp_01huysr/prepared",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_image_exploratory",
+  "group_mapping_sha256": null,
+  "manifest_sha256": "5f8fd7989c498844c88bf2159bb63a88aef1a7f70fff7ceaeb03ed5ed530764a",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 12,
+      "LackOfWater": 12,
+      "Normal": 12,
+      "SoftPoop": 12
+    },
+    "val": {
+      "Diarrhoea": 5,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    },
+    "test": {
+      "Diarrhoea": 5,
+      "LackOfWater": 4,
+      "Normal": 4,
+      "SoftPoop": 4
+    }
+  },
+  "duplicates_removed": 0,
+  "conflicting_label_policy": "error",
+  "conflicting_pixel_groups": 0,
+  "conflicting_images_excluded": 0,
+  "image_format_counts": {
+    "PNG": 80,
+    "WEBP": 2
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+  ]
+}ok
+test_changed_image_is_rejected (test_resnet.ManifestValidationTests.test_changed_image_is_rejected) ... ok
+test_changed_manifest_is_rejected (test_resnet.ManifestValidationTests.test_changed_manifest_is_rejected) ... ok
+test_cross_split_dog_leakage_is_rejected (test_resnet.ManifestValidationTests.test_cross_split_dog_leakage_is_rejected) ... ok
+test_augmentation_is_training_only_and_seed_reproducible (test_resnet.ResNetTests.test_augmentation_is_training_only_and_seed_reproducible) ... ok
+test_fine_tuning_updates_layer4_and_head_but_preserves_earlier_layers_and_bn_buffers (test_resnet.ResNetTests.test_fine_tuning_updates_layer4_and_head_but_preserves_earlier_layers_and_bn_buffers) ... ok
+test_inference_uses_same_transform_class_order_and_checkpoint (test_resnet.ResNetTests.test_inference_uses_same_transform_class_order_and_checkpoint) ... ok
+test_initial_checkpoint_preserves_weights_and_rejects_dataset_mismatch (test_resnet.ResNetTests.test_initial_checkpoint_preserves_weights_and_rejects_dataset_mismatch) ... ok
+test_missing_checkpoint_and_incompatible_preprocessing_fail (test_resnet.ResNetTests.test_missing_checkpoint_and_incompatible_preprocessing_fail) ... ok
+test_orientation_and_rgb_conversion_are_shared (test_resnet.ResNetTests.test_orientation_and_rgb_conversion_are_shared) ... ok
+test_placeholder_is_still_explicitly_available (test_resnet.ResNetTests.test_placeholder_is_still_explicitly_available) ... 
+{"event": "vision_prediction", "status": "not_analyzed", "model_mode": "placeholder", "model_version": null, "inference_ms": 0.01, "predicted_label": null}
+ok
+test_real_mode_api_contract_and_disguised_webp (test_resnet.ResNetTests.test_real_mode_api_contract_and_disguised_webp) ... {"event": "vision_prediction", "status": "success", "model_mode": "resnet18", "model_version": "synthetic-test-only", "inference_ms": 16.69, "predicted_label": "LackOfWater"}
+ok
+test_selection_honors_declared_metric_when_loss_and_f1_disagree (test_resnet.ResNetTests.test_selection_honors_declared_metric_when_loss_and_f1_disagree) ... ok
+test_training_changes_only_head_and_preserves_batchnorm (test_resnet.ResNetTests.test_training_changes_only_head_and_preserves_batchnorm) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 1.600s
+
+OK

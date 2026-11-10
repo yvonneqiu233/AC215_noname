@@ -1,0 +1,8 @@
+[project]
+name = "pawguide-vision-pipeline-compiler"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = ["kfp>=2.14,<3"]
+
+[tool.uv]
+package = false

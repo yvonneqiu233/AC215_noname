@@ -1,0 +1,26 @@
+{
+  "model_version": "resnet18-grouped-layer4-v2",
+  "dvc_pointer": "artifacts/vision/resnet18-grouped-layer4-v2.dvc",
+  "dvc_directory_md5": "a8f71177851ff8fa83e251d62a65a905.dir",
+  "remote": "pawguide-storage",
+  "remote_url": "gs://pawguide-dvc-yvonneqiu/dvc_store",
+  "fresh_cache_pull_succeeded": true,
+  "restore_output": "12 files fetched and 11 files added",
+  "verification_method": "Isolated no-scm repository with empty cache; all 11 restored file SHA-256 values compared to originals before temporary directory cleanup.",
+  "all_11_files_match_original": true,
+  "wandb_cache_excluded": true,
+  "file_sha256": {
+    "best.pt": "33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c",
+    "config.json": "5dd4991aebd721d20989009e586d50c902567661b5456db8db1d3c07b2049069",
+    "conflicts.json": "45f61269ddbebb6606055bec1de691031b8e0e5d305348edaad031a2ddfb5011",
+    "duplicates.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "history.json": "1fa110ce4b9a1ba7c8a4cf4547277e31d31c8fb8f8be7f28d7f11318af81b937",
+    "manifest.json": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+    "metadata.json": "7e86ab28aefe5fc51b94cd8e14581005d276402ea13d3222354a004f166d6a18",
+    "metrics.json": "127dc62bac3d94aba44b01e9cbc24192db17887b0b9bda5a759627d2b2b159b6",
+    "predictions.json": "51fa04f999dfc8b8164d5191d1f83405ddf008d2ed5ff0b7a533890cc3a4f443",
+    "tracking.json": "8bde27cac01f9b6c162997396a15878a6feafc9482b1fc5a67da3c411ab4c399",
+    "verification.json": "e59d1eb4bb5c0dd737af4c253a2d9fb660754ccb6b9e8116853aeb425aba0532"
+  },
+  "dvc_version": "3.67.1"
+}

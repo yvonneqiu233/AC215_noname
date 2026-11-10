@@ -30,3 +30,13 @@ explicit = true
 dev = [
     "httpx>=0.28,<1",
 ]
+training = [
+    "wandb>=0.22,<1",
+]
+audit = [
+    "opencv-python-headless==4.10.0.84",
+]
+cloud = [
+    "google-cloud-storage>=3,<4",
+    "google-cloud-secret-manager>=2,<3",
+]

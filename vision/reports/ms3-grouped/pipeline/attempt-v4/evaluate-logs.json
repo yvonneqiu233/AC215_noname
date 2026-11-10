@@ -1,0 +1,176 @@
+[
+  {
+    "insertId": "1e02qm3dftcv",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "QUEUED"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:16:39.639546515Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Waiting for job to be provisioned.",
+    "timestamp": "2026-11-10T22:16:38.349631963Z"
+  },
+  {
+    "insertId": "1e02qm3dftcw",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:16:39.639546515Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Waiting for training program to start.",
+    "timestamp": "2026-11-10T22:16:38.431697034Z"
+  },
+  {
+    "insertId": "1e02qm3dftdf",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "PREPARING"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:16:43.648166150Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is preparing.",
+    "timestamp": "2026-11-10T22:16:42.691299471Z"
+  },
+  {
+    "insertId": "1e02qm3dfthg",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "RUNNING"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:17:16.645288592Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T22:17:15.501992801Z"
+  },
+  {
+    "insertId": "3c4s0if50mph7",
+    "jsonPayload": {
+      "levelname": "INFO",
+      "result": {
+        "predictions": {
+          "sha256": "edc353f0e5841a583a6eed986b72f782eda447314b57a98ba9bad103b7526e80",
+          "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/predictions.json"
+        },
+        "sha256": "8484abbbe12ed758b90bddec6e2f13a0a1875cd480839f8a3d7f77a2e13da0b9",
+        "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/metrics.json"
+      },
+      "stage": "evaluate",
+      "status": "succeeded"
+    },
+    "labels": {
+      "compute.googleapis.com/resource_id": "2662929449382455343",
+      "compute.googleapis.com/resource_name": "gke-cml-1110-221040--e2-standard-4-43-c189db3c-74hh",
+      "compute.googleapis.com/zone": "us-central1-f",
+      "ml.googleapis.com/job_id/log_area": "root",
+      "ml.googleapis.com/tpu_worker_id": "",
+      "ml.googleapis.com/trial_id": "",
+      "ml.googleapis.com/trial_type": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T22:19:01.005410252Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-11-10T22:18:58.589119198Z"
+  },
+  {
+    "insertId": "1e02qm3dftty",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:19:23.658976088Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Tearing down training program.",
+    "timestamp": "2026-11-10T22:19:22.068799694Z"
+  },
+  {
+    "insertId": "1e02qm3dfu1z",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:21:09.673908065Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Finished tearing down training program.",
+    "timestamp": "2026-11-10T22:21:08.186197907Z"
+  },
+  {
+    "insertId": "1e02qm3dfu22",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "SUCCEEDED"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F5562280143524724736",
+    "receiveTimestamp": "2026-11-10T22:21:09.673908065Z",
+    "resource": {
+      "labels": {
+        "job_id": "5562280143524724736",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job completed successfully.",
+    "timestamp": "2026-11-10T22:21:08.548002900Z"
+  }
+]

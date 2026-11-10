@@ -1,0 +1,94 @@
+{
+  "id": "ssev7a2y",
+  "state": "finished",
+  "url": "https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/ssev7a2y",
+  "execution": "vertex-ai-custom-training",
+  "epoch_count_verified": 8,
+  "final_metrics_match": true,
+  "model_sha256_match": true,
+  "source_snapshot_checks": {
+    "main.py": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": false,
+      "same_python_ast": false,
+      "difference": "Current inference API adds structured prediction logging; training does not import main.py. Current API checkpoint compatibility was tested."
+    },
+    "model.py": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": false,
+      "same_python_ast": true
+    },
+    "pyproject.toml": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": true
+    },
+    "resnet.py": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": true
+    },
+    "train.py": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": false,
+      "same_python_ast": true
+    },
+    "uv.lock": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": true
+    },
+    "vision.py": {
+      "image_matches_recorded_hash": true,
+      "current_workspace_matches_hash": false,
+      "same_python_ast": true
+    }
+  },
+  "history": [
+    {
+      "_step": 1,
+      "epoch": 1,
+      "val/macro_f1": 0.6511534249492965,
+      "train/loss": 1.1718722492056612
+    },
+    {
+      "_step": 2,
+      "epoch": 2,
+      "val/macro_f1": 0.6908508441017311,
+      "train/loss": 0.7622945320372488
+    },
+    {
+      "train/loss": 0.6209037907967504,
+      "_step": 3,
+      "epoch": 3,
+      "val/macro_f1": 0.7274997269165312
+    },
+    {
+      "_step": 4,
+      "epoch": 4,
+      "val/macro_f1": 0.7417627492907356,
+      "train/loss": 0.5152674968766723
+    },
+    {
+      "_step": 5,
+      "epoch": 5,
+      "val/macro_f1": 0.7743375763680632,
+      "train/loss": 0.4377793257266006
+    },
+    {
+      "_step": 6,
+      "epoch": 6,
+      "val/macro_f1": 0.7556601037259914,
+      "train/loss": 0.3855111047210339
+    },
+    {
+      "_step": 7,
+      "epoch": 7,
+      "val/macro_f1": 0.7633081713430758,
+      "train/loss": 0.32185110968025354
+    },
+    {
+      "_step": 8,
+      "epoch": 8,
+      "val/macro_f1": 0.7523816746294564,
+      "train/loss": 0.29505753550982206
+    }
+  ]
+}
