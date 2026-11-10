@@ -8,7 +8,20 @@ import os
 
 import chromadb
 from sentence_transformers import SentenceTransformer
+import json
+import logging
+import sys
+import time
 
+logger = logging.getLogger("pawguide.rag")
+logger.setLevel(logging.INFO)
+
+if not logger.handlers:
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(handler)
+
+logger.propagate = False
 
 # --------------------------------------------------
 # 1. Configure the embedding model
@@ -100,10 +113,32 @@ def retrieve(query, top_k=3):
 
     # ChromaDB performs the nearest-neighbor search and returns
     # the top-k passages with metadata and cosine distances.
+    start_time = time.perf_counter()
+
     results = collection.query(
         query_embeddings=query_embedding.tolist(),
         n_results=top_k,
         include=["documents", "metadatas", "distances"],
+    )
+
+    retrieval_ms = round(
+        (time.perf_counter() - start_time) * 1000,
+        2,
+    )
+
+    logger.info(
+        json.dumps({
+            "event": "rag_retrieval",
+            "status": "success",
+            "collection": collection.name,
+            "top_k": top_k,
+            "num_results": len(results["documents"][0]),
+            "retrieval_ms": retrieval_ms,
+            "distances": [
+                round(d, 4)
+                for d in results["distances"][0]
+            ],
+        })
     )
 
     # --------------------------------------------------
