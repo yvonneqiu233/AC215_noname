@@ -1,0 +1,5 @@
+{
+  "reason": "Full-resolution PIL augmentation CPU bottleneck; restart from ImageNet with 4 image-loader workers. No test metrics existed for this attempt.",
+  "epochs_completed": 3,
+  "include_in_final_comparison": false
+}

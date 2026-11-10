@@ -1,0 +1,651 @@
+{
+  "name": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-eval-20261110-v4",
+  "displayName": "pawguide-vision-eval-20261110-v4",
+  "createTime": "2026-11-10T22:10:37.456149Z",
+  "startTime": "2026-11-10T22:10:38.271695Z",
+  "endTime": "2026-11-10T22:22:47.234623Z",
+  "updateTime": "2026-11-10T22:22:47.234623Z",
+  "pipelineSpec": {
+    "deploymentConfig": {
+      "@type": "type.googleapis.com/ml_pipelines.PipelineDeploymentConfig",
+      "executors": {
+        "exec-evaluate-model": {
+          "container": {
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "args": [
+              "evaluate",
+              "--prepared-receipt",
+              "{{$.inputs.parameters['prepared_receipt']}}",
+              "--checkpoint-uri",
+              "{{$.inputs.parameters['checkpoint_uri']}}",
+              "--checkpoint-sha256",
+              "{{$.inputs.parameters['checkpoint_sha256']}}",
+              "--reference-uri",
+              "{{$.inputs.parameters['reference_uri']}}",
+              "--reference-sha256",
+              "{{$.inputs.parameters['reference_sha256']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['evaluation_receipt'].output_file}}"
+            ],
+            "resources": {
+              "cpuLimit": 4,
+              "memoryLimit": 8,
+              "resourceCpuLimit": "4",
+              "resourceMemoryLimit": "8G"
+            }
+          }
+        },
+        "exec-preprocess-data": {
+          "container": {
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "args": [
+              "preprocess",
+              "--bundle-uri",
+              "{{$.inputs.parameters['bundle_uri']}}",
+              "--bundle-sha256",
+              "{{$.inputs.parameters['bundle_sha256']}}",
+              "--manifest-sha256",
+              "{{$.inputs.parameters['manifest_sha256']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['prepared_receipt'].output_file}}"
+            ],
+            "resources": {
+              "cpuLimit": 4,
+              "memoryLimit": 8,
+              "resourceCpuLimit": "4",
+              "resourceMemoryLimit": "8G"
+            }
+          }
+        },
+        "exec-publish-report": {
+          "container": {
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "args": [
+              "publish",
+              "--evaluation-receipt",
+              "{{$.inputs.parameters['evaluation_receipt']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['report_uri'].output_file}}"
+            ],
+            "resources": {
+              "cpuLimit": 1,
+              "memoryLimit": 2,
+              "resourceCpuLimit": "1",
+              "resourceMemoryLimit": "2G"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "comp-evaluate-model": {
+        "inputDefinitions": {
+          "parameters": {
+            "checkpoint_sha256": {
+              "parameterType": "STRING"
+            },
+            "checkpoint_uri": {
+              "parameterType": "STRING"
+            },
+            "output_prefix": {
+              "parameterType": "STRING"
+            },
+            "prepared_receipt": {
+              "parameterType": "STRING"
+            },
+            "reference_sha256": {
+              "parameterType": "STRING"
+            },
+            "reference_uri": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "outputDefinitions": {
+          "parameters": {
+            "evaluation_receipt": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "executorLabel": "exec-evaluate-model"
+      },
+      "comp-preprocess-data": {
+        "inputDefinitions": {
+          "parameters": {
+            "bundle_sha256": {
+              "parameterType": "STRING"
+            },
+            "bundle_uri": {
+              "parameterType": "STRING"
+            },
+            "manifest_sha256": {
+              "parameterType": "STRING"
+            },
+            "output_prefix": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "outputDefinitions": {
+          "parameters": {
+            "prepared_receipt": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "executorLabel": "exec-preprocess-data"
+      },
+      "comp-publish-report": {
+        "inputDefinitions": {
+          "parameters": {
+            "evaluation_receipt": {
+              "parameterType": "STRING"
+            },
+            "output_prefix": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "outputDefinitions": {
+          "parameters": {
+            "report_uri": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "executorLabel": "exec-publish-report"
+      }
+    },
+    "schemaVersion": "2.1.0",
+    "root": {
+      "inputDefinitions": {
+        "parameters": {
+          "bundle_sha256": {
+            "parameterType": "STRING"
+          },
+          "bundle_uri": {
+            "parameterType": "STRING"
+          },
+          "checkpoint_sha256": {
+            "parameterType": "STRING"
+          },
+          "checkpoint_uri": {
+            "parameterType": "STRING"
+          },
+          "manifest_sha256": {
+            "parameterType": "STRING"
+          },
+          "output_prefix": {
+            "parameterType": "STRING"
+          },
+          "reference_sha256": {
+            "parameterType": "STRING"
+          },
+          "reference_uri": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "parameters": {
+          "Output": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "dag": {
+        "tasks": {
+          "evaluate-model": {
+            "taskInfo": {
+              "name": "evaluate-model"
+            },
+            "inputs": {
+              "parameters": {
+                "checkpoint_sha256": {
+                  "componentInputParameter": "checkpoint_sha256"
+                },
+                "checkpoint_uri": {
+                  "componentInputParameter": "checkpoint_uri"
+                },
+                "output_prefix": {
+                  "componentInputParameter": "output_prefix"
+                },
+                "prepared_receipt": {
+                  "taskOutputParameter": {
+                    "producerTask": "preprocess-data",
+                    "outputParameterKey": "prepared_receipt"
+                  }
+                },
+                "reference_sha256": {
+                  "componentInputParameter": "reference_sha256"
+                },
+                "reference_uri": {
+                  "componentInputParameter": "reference_uri"
+                }
+              }
+            },
+            "dependentTasks": [
+              "preprocess-data"
+            ],
+            "cachingOptions": {},
+            "componentRef": {
+              "name": "comp-evaluate-model"
+            }
+          },
+          "preprocess-data": {
+            "taskInfo": {
+              "name": "preprocess-data"
+            },
+            "inputs": {
+              "parameters": {
+                "bundle_sha256": {
+                  "componentInputParameter": "bundle_sha256"
+                },
+                "bundle_uri": {
+                  "componentInputParameter": "bundle_uri"
+                },
+                "manifest_sha256": {
+                  "componentInputParameter": "manifest_sha256"
+                },
+                "output_prefix": {
+                  "componentInputParameter": "output_prefix"
+                }
+              }
+            },
+            "cachingOptions": {},
+            "componentRef": {
+              "name": "comp-preprocess-data"
+            }
+          },
+          "publish-report": {
+            "taskInfo": {
+              "name": "publish-report"
+            },
+            "inputs": {
+              "parameters": {
+                "evaluation_receipt": {
+                  "taskOutputParameter": {
+                    "producerTask": "evaluate-model",
+                    "outputParameterKey": "evaluation_receipt"
+                  }
+                },
+                "output_prefix": {
+                  "componentInputParameter": "output_prefix"
+                }
+              }
+            },
+            "dependentTasks": [
+              "evaluate-model"
+            ],
+            "cachingOptions": {},
+            "componentRef": {
+              "name": "comp-publish-report"
+            }
+          }
+        },
+        "outputs": {
+          "parameters": {
+            "Output": {
+              "valueFromParameter": {
+                "producerSubtask": "publish-report",
+                "outputParameterKey": "report_uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sdkVersion": "kfp-2.18.0",
+    "pipelineInfo": {
+      "name": "pawguide-vision-evaluation",
+      "description": "Validate/preprocess frozen data, evaluate a fixed checkpoint, publish a verified report."
+    },
+    "deploymentSpec": {
+      "executors": {
+        "exec-evaluate-model": {
+          "container": {
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "args": [
+              "evaluate",
+              "--prepared-receipt",
+              "{{$.inputs.parameters['prepared_receipt']}}",
+              "--checkpoint-uri",
+              "{{$.inputs.parameters['checkpoint_uri']}}",
+              "--checkpoint-sha256",
+              "{{$.inputs.parameters['checkpoint_sha256']}}",
+              "--reference-uri",
+              "{{$.inputs.parameters['reference_uri']}}",
+              "--reference-sha256",
+              "{{$.inputs.parameters['reference_sha256']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['evaluation_receipt'].output_file}}"
+            ],
+            "resources": {
+              "cpuLimit": 4,
+              "memoryLimit": 8,
+              "resourceCpuLimit": "4",
+              "resourceMemoryLimit": "8G"
+            }
+          }
+        },
+        "exec-preprocess-data": {
+          "container": {
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "args": [
+              "preprocess",
+              "--bundle-uri",
+              "{{$.inputs.parameters['bundle_uri']}}",
+              "--bundle-sha256",
+              "{{$.inputs.parameters['bundle_sha256']}}",
+              "--manifest-sha256",
+              "{{$.inputs.parameters['manifest_sha256']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['prepared_receipt'].output_file}}"
+            ],
+            "resources": {
+              "cpuLimit": 4,
+              "memoryLimit": 8,
+              "resourceCpuLimit": "4",
+              "resourceMemoryLimit": "8G"
+            }
+          }
+        },
+        "exec-publish-report": {
+          "container": {
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "args": [
+              "publish",
+              "--evaluation-receipt",
+              "{{$.inputs.parameters['evaluation_receipt']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['report_uri'].output_file}}"
+            ],
+            "resources": {
+              "cpuLimit": 1,
+              "memoryLimit": 2,
+              "resourceCpuLimit": "1",
+              "resourceMemoryLimit": "2G"
+            }
+          }
+        }
+      }
+    }
+  },
+  "state": "PIPELINE_STATE_SUCCEEDED",
+  "jobDetail": {
+    "pipelineContext": {
+      "name": "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-evaluation",
+      "displayName": "pawguide-vision-evaluation",
+      "etag": "1794348638430",
+      "createTime": "2026-11-10T22:10:38.430Z",
+      "updateTime": "2026-11-10T22:10:38.430Z",
+      "schemaTitle": "system.Pipeline",
+      "schemaVersion": "0.0.1",
+      "metadata": {}
+    },
+    "pipelineRunContext": {
+      "name": "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-eval-20261110-v4",
+      "displayName": "pawguide-vision-eval-20261110-v4",
+      "etag": "1794348638653",
+      "createTime": "2026-11-10T22:10:38.653Z",
+      "updateTime": "2026-11-10T22:10:38.653Z",
+      "parentContexts": [
+        "projects/214105608631/locations/us-central1/metadataStores/default/contexts/pawguide-vision-evaluation"
+      ],
+      "schemaTitle": "system.PipelineRun",
+      "schemaVersion": "0.0.1",
+      "metadata": {}
+    },
+    "taskDetails": [
+      {
+        "taskId": "-5390720294816055296",
+        "taskName": "evaluate-model",
+        "createTime": "2026-11-10T22:10:39.173407Z",
+        "startTime": "2026-11-10T22:16:37.624962Z",
+        "endTime": "2026-11-10T22:19:31.944200Z",
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/214105608631/locations/us-central1/customJobs/5562280143524724736"
+          }
+        },
+        "state": "SUCCEEDED",
+        "execution": {
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/13714456367545922614",
+          "displayName": "evaluate-model",
+          "state": "COMPLETE",
+          "etag": "1794349171845",
+          "createTime": "2026-11-10T22:16:37.330Z",
+          "updateTime": "2026-11-10T22:19:31.845Z",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "metadata": {
+            "output:evaluation_receipt": "{\n  \"predictions\": {\n    \"sha256\": \"edc353f0e5841a583a6eed986b72f782eda447314b57a98ba9bad103b7526e80\",\n    \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/predictions.json\"\n  },\n  \"sha256\": \"8484abbbe12ed758b90bddec6e2f13a0a1875cd480839f8a3d7f77a2e13da0b9\",\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/metrics.json\"\n}\n",
+            "input:reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
+            "input:prepared_receipt": "{\n  \"bundle_sha256\": \"4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3\",\n  \"manifest_sha256\": \"2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4\",\n  \"preprocessed_images\": 648,\n  \"preprocessing\": {\n    \"antialias\": true,\n    \"center_crop\": 224,\n    \"color_mode\": \"RGB\",\n    \"id\": \"resnet18-imagenet1k-v1-rgb-v1\",\n    \"interpolation\": \"bilinear\",\n    \"mean\": [\n      0.485,\n      0.456,\n      0.406\n    ],\n    \"orientation\": \"exif_transpose\",\n    \"resize_short_edge\": 256,\n    \"scale\": \"uint8_to_float_0_1\",\n    \"std\": [\n      0.229,\n      0.224,\n      0.225\n    ]\n  },\n  \"random_augmentation\": false,\n  \"sha256\": \"5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615\",\n  \"split_counts\": {\n    \"test\": 324,\n    \"train\": 969,\n    \"val\": 324\n  },\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt\",\n  \"validated_images\": 1617\n}\n",
+            "input:reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
+            "input:checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "parent_task_names": [
+                  "pawguide-vision-eval-20261110-v4"
+                ],
+                "pipeline_run_id": "pawguide-vision-eval-20261110-v4",
+                "task_name": "evaluate-model",
+                "location_id": "us-central1",
+                "project_id": "new-acp-workspace"
+              }
+            },
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4",
+            "input:checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt"
+          }
+        },
+        "parentTaskId": "-310659915142135808",
+        "pipelineTaskStatus": [
+          {
+            "updateTime": "2026-11-10T22:19:31.777070522Z",
+            "state": "SUCCEEDED"
+          }
+        ],
+        "taskUniqueName": "evaluate-model"
+      },
+      {
+        "taskId": "-779034276388667392",
+        "taskName": "publish-report",
+        "createTime": "2026-11-10T22:10:39.173407Z",
+        "startTime": "2026-11-10T22:19:32.567079Z",
+        "endTime": "2026-11-10T22:22:46.920545Z",
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/214105608631/locations/us-central1/customJobs/3032383052849348608"
+          }
+        },
+        "state": "SUCCEEDED",
+        "execution": {
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/3575708147803355898",
+          "displayName": "publish-report",
+          "state": "COMPLETE",
+          "etag": "1794349366890",
+          "createTime": "2026-11-10T22:19:32.194Z",
+          "updateTime": "2026-11-10T22:22:46.890Z",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "metadata": {
+            "output:report_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/REPORT.md",
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "parent_task_names": [
+                  "pawguide-vision-eval-20261110-v4"
+                ],
+                "pipeline_run_id": "pawguide-vision-eval-20261110-v4",
+                "location_id": "us-central1",
+                "project_id": "new-acp-workspace",
+                "task_name": "publish-report"
+              }
+            },
+            "input:evaluation_receipt": "{\n  \"predictions\": {\n    \"sha256\": \"edc353f0e5841a583a6eed986b72f782eda447314b57a98ba9bad103b7526e80\",\n    \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/predictions.json\"\n  },\n  \"sha256\": \"8484abbbe12ed758b90bddec6e2f13a0a1875cd480839f8a3d7f77a2e13da0b9\",\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/metrics.json\"\n}\n",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+          }
+        },
+        "parentTaskId": "-310659915142135808",
+        "pipelineTaskStatus": [
+          {
+            "updateTime": "2026-11-10T22:22:46.812309314Z",
+            "state": "SUCCEEDED"
+          }
+        ],
+        "taskUniqueName": "publish-report"
+      },
+      {
+        "taskId": "-310659915142135808",
+        "taskName": "pawguide-vision-eval-20261110-v4",
+        "createTime": "2026-11-10T22:10:38.271695Z",
+        "startTime": "2026-11-10T22:10:39.173407Z",
+        "endTime": "2026-11-10T22:22:47.220830Z",
+        "executorDetail": {},
+        "state": "SUCCEEDED",
+        "execution": {
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/63922310608797633",
+          "displayName": "pawguide-vision-eval-20261110-v4",
+          "state": "COMPLETE",
+          "etag": "1794349367192",
+          "createTime": "2026-11-10T22:10:39.042Z",
+          "updateTime": "2026-11-10T22:22:47.192Z",
+          "schemaTitle": "system.Run",
+          "schemaVersion": "0.0.1",
+          "metadata": {
+            "input:reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4",
+            "input:manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+            "input:bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+            "input:reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
+            "input:checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
+            "input:bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+            "input:checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+            "output:Output": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/REPORT.md",
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "location_id": "us-central1",
+                "task_name": "pawguide-vision-eval-20261110-v4",
+                "project_id": "new-acp-workspace",
+                "pipeline_run_id": "pawguide-vision-eval-20261110-v4",
+                "parent_task_names": []
+              }
+            }
+          }
+        },
+        "pipelineTaskStatus": [
+          {
+            "updateTime": "2026-11-10T22:22:46.978145869Z",
+            "state": "SUCCEEDED"
+          }
+        ],
+        "taskUniqueName": "pawguide-vision-eval-20261110-v4"
+      },
+      {
+        "taskId": "8444337760466108416",
+        "taskName": "preprocess-data",
+        "createTime": "2026-11-10T22:10:39.173407Z",
+        "startTime": "2026-11-10T22:10:39.681557Z",
+        "endTime": "2026-11-10T22:16:37.071940Z",
+        "executorDetail": {
+          "containerDetail": {
+            "mainJob": "projects/214105608631/locations/us-central1/customJobs/2742182351860662272"
+          }
+        },
+        "state": "SUCCEEDED",
+        "execution": {
+          "name": "projects/214105608631/locations/us-central1/metadataStores/default/executions/12085963754531305927",
+          "displayName": "preprocess-data",
+          "state": "COMPLETE",
+          "etag": "1794348997005",
+          "createTime": "2026-11-10T22:10:39.369Z",
+          "updateTime": "2026-11-10T22:16:37.005Z",
+          "schemaTitle": "system.ContainerExecution",
+          "schemaVersion": "0.0.1",
+          "metadata": {
+            "input:bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+            "input:bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+            "vmlmd_lineage_integration": {
+              "pipeline_run_component": {
+                "parent_task_names": [
+                  "pawguide-vision-eval-20261110-v4"
+                ],
+                "task_name": "preprocess-data",
+                "location_id": "us-central1",
+                "project_id": "new-acp-workspace",
+                "pipeline_run_id": "pawguide-vision-eval-20261110-v4"
+              }
+            },
+            "output:prepared_receipt": "{\n  \"bundle_sha256\": \"4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3\",\n  \"manifest_sha256\": \"2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4\",\n  \"preprocessed_images\": 648,\n  \"preprocessing\": {\n    \"antialias\": true,\n    \"center_crop\": 224,\n    \"color_mode\": \"RGB\",\n    \"id\": \"resnet18-imagenet1k-v1-rgb-v1\",\n    \"interpolation\": \"bilinear\",\n    \"mean\": [\n      0.485,\n      0.456,\n      0.406\n    ],\n    \"orientation\": \"exif_transpose\",\n    \"resize_short_edge\": 256,\n    \"scale\": \"uint8_to_float_0_1\",\n    \"std\": [\n      0.229,\n      0.224,\n      0.225\n    ]\n  },\n  \"random_augmentation\": false,\n  \"sha256\": \"5b4f1f092488529877753b01ef431c374bf63e35c5d6d8cd4177c022b35ac615\",\n  \"split_counts\": {\n    \"test\": 324,\n    \"train\": 969,\n    \"val\": 324\n  },\n  \"uri\": \"gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt\",\n  \"validated_images\": 1617\n}\n",
+            "input:manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+            "input:output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+          }
+        },
+        "parentTaskId": "-310659915142135808",
+        "pipelineTaskStatus": [
+          {
+            "updateTime": "2026-11-10T22:16:36.912844649Z",
+            "state": "SUCCEEDED"
+          }
+        ],
+        "taskUniqueName": "preprocess-data"
+      }
+    ]
+  },
+  "labels": {
+    "project-component": "pawguide-vision",
+    "milestone": "ms3",
+    "vertex-ai-pipelines-run-billing-id": "8848052162165473280"
+  },
+  "runtimeConfig": {
+    "gcsOutputDirectory": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/artifacts",
+    "parameterValues": {
+      "bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+      "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+      "manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+      "checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
+      "checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+      "reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
+      "reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
+      "output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+    }
+  },
+  "serviceAccount": "pawguide-vision-train@new-acp-workspace.iam.gserviceaccount.com"
+}

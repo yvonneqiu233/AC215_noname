@@ -1,0 +1,45 @@
+{
+  "images": 1623,
+  "groups": 1431,
+  "non_singleton_groups": 148,
+  "grouped_images": 340,
+  "matches": 238,
+  "mixed_label_groups": {
+    "259": [
+      "Diarrhoea/Diarrhoea_49.jpg",
+      "Diarrhoea/Diarrhoea_51.jpg",
+      "Diarrhoea/Diarrhoea_58.jpg",
+      "Diarrhoea/Diarrhoea_61.jpg",
+      "SoftPoop/SoftPoop_49.jpg",
+      "SoftPoop/SoftPoop_52.jpg",
+      "SoftPoop/SoftPoop_53.jpg",
+      "SoftPoop/SoftPoop_54.jpg",
+      "SoftPoop/SoftPoop_55.jpg"
+    ],
+    "354": [
+      "LackOfWater/LackOfWater_133.jpg",
+      "Normal/Normal_120.jpg"
+    ],
+    "390": [
+      "LackOfWater/LackOfWater_166.jpg",
+      "Normal/Normal_198.jpg"
+    ],
+    "747": [
+      "LackOfWater/LackOfWater_54.jpg",
+      "Normal/Normal_387.jpg"
+    ],
+    "852": [
+      "Normal/Normal_148.jpg",
+      "SoftPoop/SoftPoop_77.jpg"
+    ]
+  },
+  "opencv": "4.10.0",
+  "seed": 42,
+  "source_sha256": "546c0f578e1f2d3a090e3223f27698d9e19b5e476d3103cabc5848b2b5e75a6a",
+  "limitations": [
+    "Visual similarity groups are inferred, not dog identities.",
+    "Candidate retrieval and matching may miss near duplicates.",
+    "Shared backgrounds may conservatively join distinct captures.",
+    "No expert label review is implied."
+  ]
+}

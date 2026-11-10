@@ -232,6 +232,210 @@ Validation accuracy is **72.84%**, test accuracy **63.58%**, and test macro F1
 on unseen dogs or clinical usefulness. See the [baseline report](vision/reports/resnet18-v1/RESULTS.md)
 for configuration, per-class results, hashes and limitations.
 
+### MS3 additions: final-stage fine-tuning and experiment tracking
+
+The initial local runs below are retained as historical experiments; use the
+[grouped-split results](vision/reports/ms3-grouped/RESULTS.md) for the final MS3
+comparison. Historical test macro-F1 is **0.6889** for
+layer4 fine-tuning, **0.6432** for the head-only continuation, and **0.6289** for
+the MS2 baseline. SoftPoop F1 is **0.5812**, **0.5172**, and **0.4815**, respectively.
+See the [run comparison and confusion matrices](vision/reports/ms3-finetuning/RESULTS.md)
+for configurations, limitations, and saved-model/API verification.
+
+The training command now supports `--trainable layer4`, which updates the final
+ResNet-18 residual stage and the classification head. Earlier stages stay frozen.
+All BatchNorm running statistics stay fixed; the affine parameters in `layer4`
+are trainable. Serving uses the same architecture, preprocessing and class order.
+
+The first comparison continues from MS2 `best.pt` for five additional epochs.
+Both runs use the same 969/324/324 manifest, seed 42, batch size 32, deterministic
+preprocessing, Adam, and no augmentation. The classifier learning rate is
+`1e-4`; the unfrozen stage uses `1e-5`. A head-only continuation controls for the
+extra training time. Each run selects its checkpoint by minimum validation loss,
+then evaluates the historical test split. No external images are added.
+
+**Evaluation limitation:** the external-data audit found same-scene near-duplicates
+across the original DFML splits. These runs are exploratory comparisons on that
+historical split, not independent estimates of generalization to unseen dogs or
+scenes. The original MS2 artifacts remain intact. The grouped-split experiments
+documented below address known cross-split visual overlap and start from fresh
+ImageNet weights, rather than the checkpoint trained on the overlapping old split.
+
+From the repository root, install the locked training dependencies:
+
+```bash
+uv sync --project vision --frozen --group training
+```
+
+Run the fine-tuning experiment into a new directory (existing outputs are rejected):
+
+```bash
+uv run --project vision --group training python vision/train.py \
+  --data data/vision/raw-v1 --prepared data/vision/prepared-v1 \
+  --init-checkpoint artifacts/vision/resnet18-v1/best.pt \
+  --trainable layer4 --lr 0.0001 --backbone-lr 0.00001 \
+  --epochs 5 --batch-size 32 --seed 42 --device auto \
+  --wandb-mode offline --wandb-project pawguide-vision \
+  --output artifacts/vision/resnet18-ms3-layer4-v1 \
+  --model-version resnet18-ms3-layer4-v1 \
+  --limitation 'Known same-scene near-duplicates cross the historical DFML splits; exploratory comparison only.'
+```
+
+For the control, run the same command with `--trainable head`, and replace both
+the output directory and model version with `resnet18-ms3-head-control-v1`.
+The `--backbone-lr` argument is unused for the head-only control. Use distinct
+output names when reproducing runs. Initialization verifies architecture, class
+order, preprocessing, and dataset manifest checksum before loading weights.
+
+Each run saves its configuration, source/checkpoint hashes, epoch history,
+validation/test metrics, per-image predictions and `best.pt`. W&B records loss,
+accuracy, macro-F1, and each class's F1/recall. Offline mode requires no W&B login;
+its local log is not a hosted dashboard. To upload it later to the intended team
+workspace, authenticate and sync the specific offline-run directory:
+
+```bash
+uv run --project vision --group training wandb login
+uv run --project vision --group training wandb sync \
+  --entity YOUR_TEAM --project pawguide-vision \
+  artifacts/vision/resnet18-ms3-layer4-v1/wandb/offline-run-*
+```
+
+For a new online run, pass `--wandb-mode online --wandb-entity YOUR_TEAM`.
+This local experiment does not fulfill the separate Vertex AI training requirement
+and does not update the deployed model. Rebuild the vision image after changing
+its copied code; earlier unchanged Docker layers may be reused.
+
+Tests include checks that only the intended parameters change, BatchNorm buffers
+stay unchanged, incompatible initialization checkpoints are rejected, and the
+existing inference API contract is preserved:
+
+```bash
+uv run --project vision --group training python -m unittest discover -s vision/tests -v
+```
+
+### MS3 additions: visual grouping and controlled augmentation
+
+The follow-up experiment uses a new visual-group split, fresh ImageNet
+initialization, and a predeclared validation macro-F1 selection rule. See the
+[experiment plan](vision/reports/ms3-grouped/PLAN.md) and
+[grouped-run results](vision/reports/ms3-grouped/RESULTS.md).
+
+The audit identified 148 non-singleton visual components in 1,623 source images.
+On the historical retained manifest, 78 inferred components crossed splits.
+All eight contact sheets were inspected by the AI assistant, not a veterinarian
+or independent human annotator. A 27-image screenshot component is deliberately
+grouped by shared UI/source presentation despite spanning different scenes.
+The same six exact-pixel label-conflict images are excluded, leaving 1,617 images
+in 1,428 groups. The new split has 969 train / 324 validation / 324 test images;
+899 images have a different assignment from the historical manifest. Every
+retained group stays in one split. Inferred groups do not establish unseen-dog
+generalization or guarantee that every near-duplicate has been found.
+
+Use the committed reviewed mapping for exact split reproduction:
+
+```bash
+uv run --project vision --frozen --group training python vision/vision.py prepare \
+  --data data/vision/raw-v1 --output data/vision/prepared-grouped-v2 \
+  --groups vision/reports/ms3-grouped/data-audit/groups.csv \
+  --exclude-conflicting-labels --seed 42
+
+uv run --project vision --frozen --group training python vision/run_grouped_experiments.py
+```
+
+Existing directories are rejected. Reuse the prepared manifest if it already
+exists; choose a new `--output-root` for repeat training. `--run head`, `--run
+layer4`, or `--run light` selects one of the three fixed experiments. All start
+from ImageNet with head LR `0.001`, seed 42, up to 10 epochs, and patience 3.
+The latter two unfreeze layer4 at LR `0.00001`; only `light` uses horizontal flips,
+small rotations, and mild brightness changes. Validation/test/serving transforms
+are unchanged. Macro-F1 selects the checkpoint; exact ties keep the earlier epoch.
+The light run uses four image-loader workers to parallelize full-resolution
+augmentation; controls use zero. The initial single-worker light attempt was
+interrupted, archived separately, and restarted from ImageNet. Configs record the
+worker count as well as the seed; see the plan's execution amendment.
+
+To rerun the automated grouping audit into a fresh directory:
+
+```bash
+uv run --project vision --frozen --group audit python vision/audit_groups.py \
+  --data data/vision/raw-v1 --output artifacts/vision/group-audit-repeat
+```
+
+Review the resulting contact sheets before adopting a regenerated mapping.
+`data-audit/review.json` records interpretation of mixed-label and shared-UI
+components. The audit checks visual relationships, not clinical label accuracy.
+The runner defaults to offline W&B; use `--wandb-mode online --wandb-entity
+YOUR_TEAM` for an authenticated online run. Local runs are not Vertex AI jobs.
+The historical checkpoint must not initialize training on this new split.
+
+The light augmentation experiment completed on Vertex AI in `new-acp-workspace`:
+job `3837577408102268928` succeeded, and [W&B run ssev7a2y](https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/ssev7a2y)
+is finished. It early-stopped after 8 epochs, selected epoch 5, and achieved
+validation macro-F1 0.7743 / test macro-F1 0.7341. Weights, metrics and logs are in
+`gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/`.
+The checkpoint/API checks and all 33 vision tests pass. The two interrupted local light
+attempts remain excluded from the comparison.
+
+[Execution and reproduction commands, logs, screenshots, and model handoff locations](vision/reports/ms3-grouped/VERTEX.md)
+are documented. The unaugmented layer4 control remains the recommendation under
+validation-based selection (0.7836); the deployed checkpoint has not been changed.
+The CPU cloud run and MPS controls differ in hardware and loader workers, so the
+comparison does not isolate augmentation alone.
+
+The [three-step Vertex Pipelines workflow](vision/pipelines/README.md) also
+completed successfully: `pawguide-vision-eval-20261110-v4`, November 10 at
+5:22:47 PM ET, with all three components `SUCCEEDED`. It validated 1,617 images,
+preprocessed 648 validation/test images, evaluated the fixed cloud checkpoint,
+and published the report to GCS. All 648 predictions and probabilities matched
+the original cloud run. This covers MS3 Objective 3's automated preprocessing
+and evaluation options. It performs no retraining or deployment.
+The workflow page includes reproduction commands, logs, final state and a graph
+screenshot. Cloud Run deployment and deployed integration/API/logging evidence
+remain separate team deliverables.
+
+### Retrieve the MS3 model and large artifacts
+
+Git contains the code, small reports, input/output locations and checksums. The
+large files are already in the shared GCS bucket:
+
+| Artifact | GCS location |
+| --- | --- |
+| Recommended checkpoint, selected by validation macro-F1 | `gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt` |
+| Cloud-trained checkpoint evaluated by the Pipeline | `gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt` |
+| Frozen training images and split manifest | `gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar` |
+| Pipeline's preprocessed evaluation tensors | `gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/preprocessing/evaluation-tensors.pt` |
+
+These new MS3 artifacts are referenced directly by GCS URI and checksum; no new
+MS3 `.dvc` pointer has been created. The existing DVC pointer still restores the
+MS2 model. Do not commit `.pt` files, the data bundle or the evaluation tensors to
+Git. Inference requires only the chosen checkpoint and serving code, not the
+training bundle or evaluation tensors.
+
+To download and verify the recommended checkpoint, run from the repository root
+using a Google account with read access to the shared bucket:
+
+```bash
+mkdir -p artifacts/vision/resnet18-grouped-layer4-v2
+gcloud storage cp --no-clobber \
+  gs://pawguide-dvc-yvonneqiu/vision-ms3/models/resnet18-grouped-layer4-v2/best.pt \
+  artifacts/vision/resnet18-grouped-layer4-v2/best.pt \
+  --project=new-acp-workspace
+
+python3 - <<'PYMODEL'
+import hashlib
+from pathlib import Path
+path = Path('artifacts/vision/resnet18-grouped-layer4-v2/best.pt')
+expected = '33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c'
+assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, 'Checkpoint mismatch'
+print('MS3 checkpoint verified')
+PYMODEL
+```
+
+Downloading does not change the running service. Set `VISION_CHECKPOINT` to the
+checkpoint's path inside the deployment and preserve the recorded version/hash
+when Christina updates Cloud Run. The existing Compose configuration below still
+loads MS2 until its deployment configuration is explicitly updated.
+
 ### Restore and run inference
 
 For standalone Vision use, authenticate as described in [Run PawGuide](#run-pawguide)

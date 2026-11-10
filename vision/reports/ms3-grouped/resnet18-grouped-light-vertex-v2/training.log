@@ -1,0 +1,57 @@
+Device: cpu; split sizes: {'train': 969, 'val': 324, 'test': 324}
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from WANDB_API_KEY.
+wandb: Currently logged in as: baymincindy200 (baymincindy200-harvard-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /tmp/pawguide-training/run/wandb/run-20261110_205407-ssev7a2y
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run resnet18-grouped-light-vertex-v2
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/ssev7a2y
+Epoch 1/10: train loss=1.1719, acc=0.4840; val loss=0.8949, acc=0.6667
+Epoch 2/10: train loss=0.7623, acc=0.6945; val loss=0.7480, acc=0.6944
+Epoch 3/10: train loss=0.6209, acc=0.7554; val loss=0.6625, acc=0.7346
+Epoch 4/10: train loss=0.5153, acc=0.8080; val loss=0.6819, acc=0.7469
+Epoch 5/10: train loss=0.4378, acc=0.8421; val loss=0.6593, acc=0.7778
+Epoch 6/10: train loss=0.3855, acc=0.8421; val loss=0.6501, acc=0.7623
+Epoch 7/10: train loss=0.3219, acc=0.8813; val loss=0.7375, acc=0.7685
+Epoch 8/10: train loss=0.2951, acc=0.8978; val loss=0.7471, acc=0.7593
+Early stopping at epoch 8; selected epoch 5
+{
+  "best_epoch": 5,
+  "test_accuracy": 0.7314814814814815,
+  "test_macro_f1": 0.7341308966884531,
+  "checkpoint": "/tmp/pawguide-training/run/best.pt"
+}
+wandb: updating run metadata
+wandb: uploading history steps 7-8, summary, console lines 9-14
+wandb: 
+wandb: Run history:
+wandb:                           epoch ▁▂▃▄▅▆▇█
+wandb:       selected_val/Diarrhoea/f1 ▁
+wandb:   selected_val/Diarrhoea/recall ▁
+wandb:     selected_val/LackOfWater/f1 ▁
+wandb: selected_val/LackOfWater/recall ▁
+wandb:          selected_val/Normal/f1 ▁
+wandb:      selected_val/Normal/recall ▁
+wandb:        selected_val/SoftPoop/f1 ▁
+wandb:    selected_val/SoftPoop/recall ▁
+wandb:           selected_val/accuracy ▁
+wandb:                             +35 ...
+wandb: 
+wandb: Run summary:
+wandb:                      best_epoch 5
+wandb:                           epoch 8
+wandb:                    model_sha256 ee43126eca86d4891bde...
+wandb:       selected_val/Diarrhoea/f1 0.81967
+wandb:   selected_val/Diarrhoea/recall 0.79365
+wandb:     selected_val/LackOfWater/f1 0.8186
+wandb: selected_val/LackOfWater/recall 0.91667
+wandb:          selected_val/Normal/f1 0.75138
+wandb:      selected_val/Normal/recall 0.69388
+wandb:        selected_val/SoftPoop/f1 0.70769
+wandb:                             +37 ...
+wandb: 
+wandb: 🚀 View run resnet18-grouped-light-vertex-v2 at: https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/ssev7a2y
+wandb: ⭐️ View project at: https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: /tmp/pawguide-training/run/wandb/run-20261110_205407-ssev7a2y/logs

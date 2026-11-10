@@ -1,0 +1,46 @@
+{
+  "model_version": "resnet18-grouped-layer4-v2",
+  "initialization": "ImageNet, seed 42, no historical DFML weights",
+  "changed_state_entries": [
+    "layer4.0.conv1.weight",
+    "layer4.0.bn1.weight",
+    "layer4.0.bn1.bias",
+    "layer4.0.conv2.weight",
+    "layer4.0.bn2.weight",
+    "layer4.0.bn2.bias",
+    "layer4.0.downsample.0.weight",
+    "layer4.0.downsample.1.weight",
+    "layer4.0.downsample.1.bias",
+    "layer4.1.conv1.weight",
+    "layer4.1.bn1.weight",
+    "layer4.1.bn1.bias",
+    "layer4.1.conv2.weight",
+    "layer4.1.bn2.weight",
+    "layer4.1.bn2.bias",
+    "fc.weight",
+    "fc.bias"
+  ],
+  "all_earlier_stages_unchanged": true,
+  "all_batchnorm_buffers_unchanged": true,
+  "validation_macro_f1_selection_verified": true,
+  "manifest_integrity_verified": true,
+  "local_api_health_status": 200,
+  "local_api_prediction_status": 200,
+  "local_api_prediction": {
+    "status": "success",
+    "model_mode": "resnet18",
+    "model_version": "resnet18-grouped-layer4-v2",
+    "model_sha256": "33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c",
+    "dataset_snapshot_id": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+    "predicted_label": "Diarrhoea",
+    "class_probabilities": {
+      "Diarrhoea": 0.9627119898796082,
+      "LackOfWater": 1.0773575809253089e-08,
+      "Normal": 2.1899208149989136e-05,
+      "SoftPoop": 0.037266168743371964
+    },
+    "input_sha256": "4163b268a8051a3d9a92c7920cd07e366492ebc9ac835bea14b4151b298da76c",
+    "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+  },
+  "test_suite": "23 unit/API/data-preparation tests passed"
+}

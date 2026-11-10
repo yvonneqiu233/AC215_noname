@@ -1,0 +1,335 @@
+{
+  "displayName": "pawguide-vision-eval-20261110-v4",
+  "pipelineSpec": {
+    "components": {
+      "comp-evaluate-model": {
+        "executorLabel": "exec-evaluate-model",
+        "inputDefinitions": {
+          "parameters": {
+            "checkpoint_sha256": {
+              "parameterType": "STRING"
+            },
+            "checkpoint_uri": {
+              "parameterType": "STRING"
+            },
+            "output_prefix": {
+              "parameterType": "STRING"
+            },
+            "prepared_receipt": {
+              "parameterType": "STRING"
+            },
+            "reference_sha256": {
+              "parameterType": "STRING"
+            },
+            "reference_uri": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "outputDefinitions": {
+          "parameters": {
+            "evaluation_receipt": {
+              "parameterType": "STRING"
+            }
+          }
+        }
+      },
+      "comp-preprocess-data": {
+        "executorLabel": "exec-preprocess-data",
+        "inputDefinitions": {
+          "parameters": {
+            "bundle_sha256": {
+              "parameterType": "STRING"
+            },
+            "bundle_uri": {
+              "parameterType": "STRING"
+            },
+            "manifest_sha256": {
+              "parameterType": "STRING"
+            },
+            "output_prefix": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "outputDefinitions": {
+          "parameters": {
+            "prepared_receipt": {
+              "parameterType": "STRING"
+            }
+          }
+        }
+      },
+      "comp-publish-report": {
+        "executorLabel": "exec-publish-report",
+        "inputDefinitions": {
+          "parameters": {
+            "evaluation_receipt": {
+              "parameterType": "STRING"
+            },
+            "output_prefix": {
+              "parameterType": "STRING"
+            }
+          }
+        },
+        "outputDefinitions": {
+          "parameters": {
+            "report_uri": {
+              "parameterType": "STRING"
+            }
+          }
+        }
+      }
+    },
+    "deploymentSpec": {
+      "executors": {
+        "exec-evaluate-model": {
+          "container": {
+            "args": [
+              "evaluate",
+              "--prepared-receipt",
+              "{{$.inputs.parameters['prepared_receipt']}}",
+              "--checkpoint-uri",
+              "{{$.inputs.parameters['checkpoint_uri']}}",
+              "--checkpoint-sha256",
+              "{{$.inputs.parameters['checkpoint_sha256']}}",
+              "--reference-uri",
+              "{{$.inputs.parameters['reference_uri']}}",
+              "--reference-sha256",
+              "{{$.inputs.parameters['reference_sha256']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['evaluation_receipt'].output_file}}"
+            ],
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "resources": {
+              "cpuLimit": 4.0,
+              "memoryLimit": 8.0,
+              "resourceCpuLimit": "4",
+              "resourceMemoryLimit": "8G"
+            }
+          }
+        },
+        "exec-preprocess-data": {
+          "container": {
+            "args": [
+              "preprocess",
+              "--bundle-uri",
+              "{{$.inputs.parameters['bundle_uri']}}",
+              "--bundle-sha256",
+              "{{$.inputs.parameters['bundle_sha256']}}",
+              "--manifest-sha256",
+              "{{$.inputs.parameters['manifest_sha256']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['prepared_receipt'].output_file}}"
+            ],
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "resources": {
+              "cpuLimit": 4.0,
+              "memoryLimit": 8.0,
+              "resourceCpuLimit": "4",
+              "resourceMemoryLimit": "8G"
+            }
+          }
+        },
+        "exec-publish-report": {
+          "container": {
+            "args": [
+              "publish",
+              "--evaluation-receipt",
+              "{{$.inputs.parameters['evaluation_receipt']}}",
+              "--output-prefix",
+              "{{$.inputs.parameters['output_prefix']}}",
+              "--receipt",
+              "{{$.outputs.parameters['report_uri'].output_file}}"
+            ],
+            "command": [
+              "/app/.venv/bin/python",
+              "/app/pipeline_steps.py"
+            ],
+            "image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+            "resources": {
+              "cpuLimit": 1.0,
+              "memoryLimit": 2.0,
+              "resourceCpuLimit": "1",
+              "resourceMemoryLimit": "2G"
+            }
+          }
+        }
+      }
+    },
+    "pipelineInfo": {
+      "description": "Validate/preprocess frozen data, evaluate a fixed checkpoint, publish a verified report.",
+      "name": "pawguide-vision-evaluation"
+    },
+    "root": {
+      "dag": {
+        "outputs": {
+          "parameters": {
+            "Output": {
+              "valueFromParameter": {
+                "outputParameterKey": "report_uri",
+                "producerSubtask": "publish-report"
+              }
+            }
+          }
+        },
+        "tasks": {
+          "evaluate-model": {
+            "cachingOptions": {},
+            "componentRef": {
+              "name": "comp-evaluate-model"
+            },
+            "dependentTasks": [
+              "preprocess-data"
+            ],
+            "inputs": {
+              "parameters": {
+                "checkpoint_sha256": {
+                  "componentInputParameter": "checkpoint_sha256"
+                },
+                "checkpoint_uri": {
+                  "componentInputParameter": "checkpoint_uri"
+                },
+                "output_prefix": {
+                  "componentInputParameter": "output_prefix"
+                },
+                "prepared_receipt": {
+                  "taskOutputParameter": {
+                    "outputParameterKey": "prepared_receipt",
+                    "producerTask": "preprocess-data"
+                  }
+                },
+                "reference_sha256": {
+                  "componentInputParameter": "reference_sha256"
+                },
+                "reference_uri": {
+                  "componentInputParameter": "reference_uri"
+                }
+              }
+            },
+            "taskInfo": {
+              "name": "evaluate-model"
+            }
+          },
+          "preprocess-data": {
+            "cachingOptions": {},
+            "componentRef": {
+              "name": "comp-preprocess-data"
+            },
+            "inputs": {
+              "parameters": {
+                "bundle_sha256": {
+                  "componentInputParameter": "bundle_sha256"
+                },
+                "bundle_uri": {
+                  "componentInputParameter": "bundle_uri"
+                },
+                "manifest_sha256": {
+                  "componentInputParameter": "manifest_sha256"
+                },
+                "output_prefix": {
+                  "componentInputParameter": "output_prefix"
+                }
+              }
+            },
+            "taskInfo": {
+              "name": "preprocess-data"
+            }
+          },
+          "publish-report": {
+            "cachingOptions": {},
+            "componentRef": {
+              "name": "comp-publish-report"
+            },
+            "dependentTasks": [
+              "evaluate-model"
+            ],
+            "inputs": {
+              "parameters": {
+                "evaluation_receipt": {
+                  "taskOutputParameter": {
+                    "outputParameterKey": "evaluation_receipt",
+                    "producerTask": "evaluate-model"
+                  }
+                },
+                "output_prefix": {
+                  "componentInputParameter": "output_prefix"
+                }
+              }
+            },
+            "taskInfo": {
+              "name": "publish-report"
+            }
+          }
+        }
+      },
+      "inputDefinitions": {
+        "parameters": {
+          "bundle_sha256": {
+            "parameterType": "STRING"
+          },
+          "bundle_uri": {
+            "parameterType": "STRING"
+          },
+          "checkpoint_sha256": {
+            "parameterType": "STRING"
+          },
+          "checkpoint_uri": {
+            "parameterType": "STRING"
+          },
+          "manifest_sha256": {
+            "parameterType": "STRING"
+          },
+          "output_prefix": {
+            "parameterType": "STRING"
+          },
+          "reference_sha256": {
+            "parameterType": "STRING"
+          },
+          "reference_uri": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "parameters": {
+          "Output": {
+            "parameterType": "STRING"
+          }
+        }
+      }
+    },
+    "schemaVersion": "2.1.0",
+    "sdkVersion": "kfp-2.18.0"
+  },
+  "serviceAccount": "pawguide-vision-train@new-acp-workspace.iam.gserviceaccount.com",
+  "runtimeConfig": {
+    "gcsOutputDirectory": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/artifacts",
+    "parameterValues": {
+      "bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+      "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+      "manifest_sha256": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+      "checkpoint_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/best.pt",
+      "checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+      "reference_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110/metrics.json",
+      "reference_sha256": "147c88b6fa89201689a157370c0a36535544eb49272fa60b0184276cd3f939a3",
+      "output_prefix": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4"
+    }
+  },
+  "labels": {
+    "project-component": "pawguide-vision",
+    "milestone": "ms3"
+  }
+}

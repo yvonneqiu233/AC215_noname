@@ -1,0 +1,192 @@
+{
+  "best_epoch": 5,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "dataset_snapshot_id": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+  "elapsed_seconds": 1309.056413424,
+  "epochs_completed": 8,
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Group IDs are supplied externally; inferred visual groups are not verified dog identities.",
+    "Grouping reduces identified overlap but cannot guarantee the absence of undetected near-duplicates.",
+    "Single fixed-seed exploratory run; probabilities are not calibrated."
+  ],
+  "majority_baseline": {
+    "label_from_training": "Normal",
+    "test_accuracy": 0.30246913580246915
+  },
+  "model_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+  "model_version": "resnet18-grouped-light-vertex-v2",
+  "test": {
+    "accuracy": 0.7314814814814815,
+    "confusion_matrix": [
+      [
+        50,
+        4,
+        7,
+        2
+      ],
+      [
+        1,
+        83,
+        9,
+        3
+      ],
+      [
+        5,
+        28,
+        57,
+        8
+      ],
+      [
+        8,
+        4,
+        8,
+        47
+      ]
+    ],
+    "count": 324,
+    "loss": 0.712313136200846,
+    "macro_f1": 0.7341308966884531,
+    "per_class": {
+      "Diarrhoea": {
+        "f1-score": 0.7874015748031497,
+        "precision": 0.78125,
+        "recall": 0.7936507936507936,
+        "support": 63.0
+      },
+      "LackOfWater": {
+        "f1-score": 0.772093023255814,
+        "precision": 0.6974789915966386,
+        "recall": 0.8645833333333334,
+        "support": 96.0
+      },
+      "Normal": {
+        "f1-score": 0.6368715083798883,
+        "precision": 0.7037037037037037,
+        "recall": 0.5816326530612245,
+        "support": 98.0
+      },
+      "SoftPoop": {
+        "f1-score": 0.7401574803149606,
+        "precision": 0.7833333333333333,
+        "recall": 0.7014925373134329,
+        "support": 67.0
+      },
+      "accuracy": 0.7314814814814815,
+      "macro avg": {
+        "f1-score": 0.7341308966884531,
+        "precision": 0.7414415071584188,
+        "recall": 0.7353398293396961,
+        "support": 324.0
+      },
+      "weighted avg": {
+        "f1-score": 0.7275653964428642,
+        "precision": 0.7334044120048567,
+        "recall": 0.7314814814814815,
+        "support": 324.0
+      }
+    },
+    "per_class_f1": {
+      "Diarrhoea": 0.7874015748031497,
+      "LackOfWater": 0.772093023255814,
+      "Normal": 0.6368715083798883,
+      "SoftPoop": 0.7401574803149606
+    },
+    "per_class_recall": {
+      "Diarrhoea": 0.7936507936507936,
+      "LackOfWater": 0.8645833333333334,
+      "Normal": 0.5816326530612245,
+      "SoftPoop": 0.7014925373134329
+    }
+  },
+  "validation": {
+    "accuracy": 0.7777777777777778,
+    "confusion_matrix": [
+      [
+        50,
+        6,
+        0,
+        7
+      ],
+      [
+        0,
+        88,
+        7,
+        1
+      ],
+      [
+        1,
+        20,
+        68,
+        9
+      ],
+      [
+        8,
+        5,
+        8,
+        46
+      ]
+    ],
+    "count": 324,
+    "loss": 0.6592966023786568,
+    "macro_f1": 0.7743375763680632,
+    "per_class": {
+      "Diarrhoea": {
+        "f1-score": 0.819672131147541,
+        "precision": 0.847457627118644,
+        "recall": 0.7936507936507936,
+        "support": 63.0
+      },
+      "LackOfWater": {
+        "f1-score": 0.8186046511627907,
+        "precision": 0.7394957983193278,
+        "recall": 0.9166666666666666,
+        "support": 96.0
+      },
+      "Normal": {
+        "f1-score": 0.7513812154696132,
+        "precision": 0.8192771084337349,
+        "recall": 0.6938775510204082,
+        "support": 98.0
+      },
+      "SoftPoop": {
+        "f1-score": 0.7076923076923077,
+        "precision": 0.7301587301587301,
+        "recall": 0.6865671641791045,
+        "support": 67.0
+      },
+      "accuracy": 0.7777777777777778,
+      "macro avg": {
+        "f1-score": 0.7743375763680632,
+        "precision": 0.7840973160076092,
+        "recall": 0.7726905438792433,
+        "support": 324.0
+      },
+      "weighted avg": {
+        "f1-score": 0.7755436250164497,
+        "precision": 0.7826889465872561,
+        "recall": 0.7777777777777778,
+        "support": 324.0
+      }
+    },
+    "per_class_f1": {
+      "Diarrhoea": 0.819672131147541,
+      "LackOfWater": 0.8186046511627907,
+      "Normal": 0.7513812154696132,
+      "SoftPoop": 0.7076923076923077
+    },
+    "per_class_recall": {
+      "Diarrhoea": 0.7936507936507936,
+      "LackOfWater": 0.9166666666666666,
+      "Normal": 0.6938775510204082,
+      "SoftPoop": 0.6865671641791045
+    }
+  }
+}

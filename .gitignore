@@ -5,6 +5,8 @@ __pycache__/
 .env.*
 secrets/
 .DS_Store
+# Local W&B cache; curated experiment evidence is kept under vision/reports/.
+wandb/
 data/processed/
 
 # RAG data

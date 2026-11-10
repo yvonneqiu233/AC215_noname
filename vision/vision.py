@@ -224,7 +224,10 @@ def prepare(args):
             "Labels are inherited from source folders and have not been expert-reviewed here.",
             "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
             "Dataset usage rights and label definitions must be confirmed with the source.",
-        ] + ([] if grouped else [
+        ] + ([
+            "Group IDs are supplied externally; inferred visual groups are not verified dog identities.",
+            "Grouping reduces identified overlap but cannot guarantee the absence of undetected near-duplicates."
+        ] if grouped else [
             "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
         ]),
     }
@@ -234,6 +237,8 @@ def prepare(args):
     (args.output / "metadata.json").write_bytes(json_bytes(metadata))
     (args.output / "duplicates.json").write_bytes(json_bytes(duplicates))
     (args.output / "conflicts.json").write_bytes(json_bytes(conflicts))
+    if grouped:
+        (args.output / "groups.csv").write_bytes(args.groups.read_bytes())
     print(json.dumps({"output": str(args.output), **metadata}, indent=2))
 
 
