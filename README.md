@@ -680,3 +680,113 @@ uv run --project vision --locked python -m unittest discover -s vision/tests -v
 
 These checks cover split integrity, frozen weights, preprocessing, checkpoint
 loading and the API contract; measured model performance is in the baseline report.
+
+## Milestone 3: Cloud Deployment and API Testing
+
+### Cloud architecture
+
+PawGuide uses a microservice architecture deployed on Google Cloud Platform:
+
+- **Backend:** FastAPI deployed to Cloud Run (`pawguide-backend`). Handles veterinary questions, puppy health records, image uploads, and service orchestration.
+- **RAG API:** FastAPI deployed to private Cloud Run (`pawguide-rag-api`). Generates embeddings and retrieves veterinary reference passages from ChromaDB.
+- **ChromaDB:** Hosted on a Google Compute Engine VM (`pawguide-chromadb`) using persistent disk storage and private VPC networking.
+- **Vision API:** FastAPI deployed to private Cloud Run (`pawguide-vision-api`). Performs image classification using the selected ResNet-18 checkpoint.
+- **Vertex AI:** Used for Vision model training and Gemini-based RAG evaluation and answer generation.
+
+The backend authenticates to private Cloud Run services using Google-issued identity tokens. The RAG API connects to ChromaDB over the VPC.
+
+### Final Vision model
+
+The deployed MS3 model is `resnet18-grouped-noaug-vertex-v2`, trained on Vertex AI and tracked through DVC.
+
+To reproduce the Vision API deployment from the repository root:
+
+```bash
+bash scripts/deploy-vision.sh
+```
+
+The script retrieves the checkpoint through DVC, packages it in a temporary Docker build context, and deploys it to Cloud Run.
+
+### Automated API testing
+
+Backend tests:
+
+```bash
+cd backend
+uv run python -m pytest -v tests/
+```
+
+Vision tests:
+
+```bash
+cd vision
+uv run python -m pytest -v tests/
+```
+
+Verified MS3 test results:
+
+- Backend: 13 tests passed.
+- Vision: 33 tests passed.
+- Total: 46 tests passed.
+
+Tests cover health-record operations, API validation, image uploads, mocked RAG/Vision interactions, preprocessing, ResNet training and inference, and pipeline integrity.
+
+### Deployed API smoke tests
+
+The MS3 backend and model services are deployed to Google Cloud Run in `us-east1`. The Vision and RAG services are private and are accessed by the backend using Google-issued identity tokens.
+
+Check backend availability:
+
+```bash
+BACKEND_URL="https://pawguide-backend-214105608631.us-east1.run.app"
+curl -fS "$BACKEND_URL/health"
+```
+
+Test image classification using the final Vertex AI-trained ResNet-18 model:
+
+```bash
+curl -sS -X POST "$BACKEND_URL/vision/predict" \
+  -F "file=@/absolute/path/to/test-image.webp" \
+  | python3 -m json.tool
+```
+
+A successful response includes `status: success`, `model_mode: resnet18`, `model_version: resnet18-grouped-noaug-vertex-v2`, and class probabilities.
+
+Test RAG and Gemini question answering while the ChromaDB VM is running:
+
+```bash
+curl -sS -X POST "$BACKEND_URL/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"How can I house-train my new puppy?","top_k":5}' \
+  | python3 -m json.tool
+```
+
+The response includes retrieved evidence, an answer or safe fallback, and retrieval evaluation information. Faithfulness evaluation is included when an answer is generated.
+
+The backend also supports creating puppy health records, attaching classified images, and retrieving health history. These workflows were tested on Cloud Run, but local container storage is not durable across instance replacement.
+
+### Cloud Run Vision monitoring
+
+Structured prediction events can be inspected with:
+
+```bash
+gcloud logging read \
+  'resource.type="cloud_run_revision" AND resource.labels.service_name="pawguide-vision-api" AND jsonPayload.event="vision_prediction"' \
+  --project=new-acp-workspace \
+  --limit=10 \
+  --format="table(timestamp,jsonPayload.model_version,jsonPayload.inference_ms,jsonPayload.predicted_label,jsonPayload.status)"
+```
+
+The final model's deployed inference and logging were verified on revision `pawguide-vision-api-00005-nij`.
+
+### Monitoring
+
+The Vision API writes structured prediction events to Google Cloud Logging. Each event includes model version, prediction status, predicted class, and inference latency.
+
+RAG retrieval and evaluation logging are implemented separately and should be verified against the deployed RAG service.
+
+### Known limitations
+
+The deployed backend currently stores SQLite health records and uploaded photographs on Cloud Run's ephemeral filesystem. These files are not guaranteed to persist across instance restarts or revisions.
+
+Durable cloud storage is a future improvement. The current deployment demonstrates API integration and model serving, not production-grade longitudinal data persistence.
