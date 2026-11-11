@@ -45,7 +45,10 @@ class PipelineIntegrityTests(unittest.TestCase):
                      'class_order': CLASSES, 'validation': values, 'test': values}
         actual = copy.deepcopy(reference)
         actual['test']['confusion_matrix'] = [[0, 1], [0, 1]]
-        with self.assertRaisesRegex(ValueError, 'Predictions differ'):
+        with self.assertRaisesRegex(
+            ValueError,
+            "Confusion matrix differs from the fixed reference",
+        ):
             verify_reference(actual, reference)
 
     def test_small_float_variation_accepted_but_wrong_model_rejected(self):
