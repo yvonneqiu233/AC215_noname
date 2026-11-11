@@ -695,6 +695,26 @@ PawGuide uses a microservice architecture deployed on Google Cloud Platform:
 
 The backend authenticates to private Cloud Run services using Google-issued identity tokens. The RAG API connects to ChromaDB over the VPC.
 
+### Reproducing Cloud Run deployments
+
+PawGuide provides deployment scripts for its three FastAPI services. Run the scripts from the repository root with authenticated Google Cloud CLI access and the required project permissions.
+
+| Service | Deployment command | Cloud Run port |
+| --- | --- | --- |
+| Backend | `bash scripts/deploy-backend.sh` | 8000 |
+| RAG API | `bash scripts/deploy-rag.sh` | 8001 |
+| Vision API | `bash scripts/deploy-vision.sh` | 8003 |
+
+The Backend deployment configures the RAG and Vision API URLs, service-to-service authentication, and Gemini through Vertex AI.
+
+The RAG API deployment configures Direct VPC egress through the `default` network and subnet to reach ChromaDB at the private IP `10.142.0.2:8000`.
+
+The Vision deployment restores the final DVC-tracked checkpoint, packages the model into the inference image, and configures ResNet-18 serving.
+
+**Infrastructure prerequisites:** These scripts assume that the Google Cloud project, service account permissions, IAM invoker bindings, VPC network, firewall rules, and ChromaDB Compute Engine VM already exist. They deploy application services but do not provision all infrastructure from scratch.
+
+The scripts are documented deployment procedures; clean-environment deployment reproducibility has not yet been independently verified.
+
 ### Final Vision model
 
 The deployed MS3 model is `resnet18-grouped-noaug-vertex-v2`, trained on Vertex AI and tracked through DVC.
