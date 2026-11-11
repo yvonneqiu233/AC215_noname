@@ -24,3 +24,4 @@ data/vision/*
 artifacts/vision/*
 !artifacts/vision/*.dvc
 evaluation/results/rag_evaluation_after.jsonl
+/backups/
