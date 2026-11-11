@@ -396,7 +396,11 @@ for learning curves, per-class results and limitations. **The final deployment
 handoff is `resnet18-grouped-noaug-vertex-v2`**, confirmed by Cindy after this
 comparison. It has the higher validation macro-F1 among the two Vertex runs;
 the light version's higher observed test macro-F1 is retained in the report.
-Christina performs the actual Cloud Run deployment.
+Cloud Run now serves this model on revision `pawguide-vision-api-00005-nij` (100% traffic).
+The deployed API's version/hash and error handling were verified on November 10, 2026.
+The [model record](vision/reports/ms3-grouped/vertex/recommended-model.json)
+identifies the checkpoint and observed deployment revision. Christina maintains
+the deployment configuration and submits her deployment changes separately.
 
 The [three-step Vertex Pipelines workflow](vision/pipelines/README.md) completed
 successfully for the final no-augmentation checkpoint: `pawguide-vision-noaug-eval-20261110-v1`,
@@ -407,8 +411,8 @@ Vertex training outputs. This covers MS3 Objective 3's automated preprocessing
 and evaluation options; it performs no retraining or deployment. The previous
 light-model Pipeline `pawguide-vision-eval-20261110-v4` is retained as historical evidence.
 The workflow page includes reproduction commands, logs, final state and a graph
-screenshot. Cloud Run deployment and deployed integration/API/logging evidence
-remain separate team deliverables.
+screenshot. Deployment evidence is a separate team deliverable; Yvonne still
+needs to verify the full backend/frontend integration flow.
 
 ### Retrieve the MS3 model and large artifacts
 
@@ -472,11 +476,15 @@ PYMODEL
 
 Downloading does not change the running service. Set `VISION_CHECKPOINT` to the
 checkpoint's path inside the deployment and preserve the recorded version/hash
-when Christina updates Cloud Run. The existing Compose configuration below still
+when rebuilding the service. The deployed image now contains the final checkpoint.
+The existing Compose configuration below still
 loads MS2 until its deployment configuration is explicitly updated.
 
-Christina uses this package to update the Vision Cloud Run service and verifies
-the returned model version/hash, class probabilities and prediction logs. Yvonne
+Christina should package `artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt`
+for subsequent deployments and verify the returned model version/hash. The current
+container loads `/app/checkpoint/best.pt`; replacing a checkpoint baked into an image
+requires rebuilding and redeploying that image. Christina submits any changes to
+her Dockerfile or deployment scripts. Yvonne
 uses the deployed URL and caller permissions to verify backend image forwarding,
 check-in/history storage and display, and failure handling. Yvonne only needs the
 local model package for local debugging; normal backend calls do not load PyTorch

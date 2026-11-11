@@ -7,8 +7,10 @@ Vertex CustomJob `3793350652386607104` and tracked in W&B `9t57na4u`.
 Its dedicated Pipeline `pawguide-vision-noaug-eval-20261110-v1` succeeded;
 all 648 predictions/probabilities matched its training outputs. See the
 [current model handoff](#current-deployment-handoff) and
-[canonical model record](vertex/recommended-model.json). Christina performs
-the actual Cloud Run update. The original light-run history follows below.
+[canonical model record](vertex/recommended-model.json). Cloud Run now serves
+this checkpoint on revision `pawguide-vision-api-00005-nij`, verified on November 10, 2026.
+Christina maintains and separately submits the deployment configuration and evidence.
+The original light-run history follows below.
 
 ### Original light-augmentation training run
 
@@ -299,8 +301,16 @@ all 648 predictions/probabilities exactly matched the training outputs. See the
 - Class order is `Diarrhoea`, `LackOfWater`, `Normal`, `SoftPoop`.
   Serving uses deterministic resize 256, center crop 224 and ImageNet normalization;
   training-only random augmentation must not run during serving.
-- No deployment or Compose checkpoint switch has been made. Christina deploys the
-  chosen checkpoint; Yvonne verifies the deployed integration and API behavior.
+- Cloud Run was updated to revision `pawguide-vision-api-00005-nij`, with 100% traffic.
+  Authenticated health/prediction, version/hash, invalid/empty image errors and
+  private access were verified. The service URL, runtime settings and IAM bindings
+  were unchanged during that update. Local Compose remains pinned to MS2;
+  Yvonne verifies backend/frontend integration.
+- For subsequent deployments, Christina packages
+  `artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt` at the serving path
+  `/app/checkpoint/best.pt` (`VISION_CHECKPOINT`). A baked-in checkpoint change
+  requires an image rebuild and redeployment. Christina submits her Dockerfile
+  or deployment-script changes and deployment evidence separately.
 
 ## Team branch review (November 10, 2026)
 

@@ -8,8 +8,8 @@
   "vertex_training_job": "projects/214105608631/locations/us-central1/customJobs/3793350652386607104",
   "vertex_evaluation_pipeline": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-noaug-eval-20261110-v1",
   "wandb_run_id": "9t57na4u",
-  "deployed": false,
-  "deployment_status": "Handoff prepared; actual Cloud Run deployment remains with Christina",
+  "deployed": true,
+  "deployment_status": "Cloud Run updated and verified on November 10, 2026, 07:55:49 PM ET",
   "dvc_pointer": "artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc",
   "dvc_remote": "pawguide-storage",
   "dvc_directory_md5": "695f4e932e57fe64b480cd3e1393c57b.dir",
@@ -25,5 +25,8 @@
   "original_three_run_validation_winner": "resnet18-grouped-layer4-v2",
   "pipeline_verified": true,
   "original_validation_winner_record": "validation-winner-model.json",
-  "pipeline_status_record": "../pipeline/attempt-noaug-v1/status.json"
+  "pipeline_status_record": "../pipeline/attempt-noaug-v1/status.json",
+  "cloud_run_url": "https://pawguide-vision-api-n5druodlpq-ue.a.run.app",
+  "cloud_run_revision": "pawguide-vision-api-00005-nij",
+  "cloud_run_image": "us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-vision-api@sha256:a831fce738a95d14818d434cec14d0b763d496dd9a6ae4e690fc6da13f0405f8"
 }
