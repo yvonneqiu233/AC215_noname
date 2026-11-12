@@ -126,3 +126,14 @@ Earlier offline retrieval experiments on 10 source-derived questions yielded Hit
 - Improve source provenance (human-readable Merck article title/URL rather than IDs such as `merck_0108`) and source freshness; older veterinary books can conflict with contemporary recommendations.
 - Consider a separate explicit clinical safety policy/check independent of citation faithfulness. A source-supported answer can still be harmful.
 - Retrieval retry is bounded to one expanded search; faithfulness failures currently fall back rather than regenerate. Future work could attempt a limited regeneration followed by a fresh guard check, but **this is not implemented**.
+
+## Evaluation Evidence
+
+- [Offline retrieval evaluation](../evidence/rag_evaluation/offline_retrieval.png)
+- [LLM-as-a-judge evaluation](../evidence/rag_evaluation/offline_judge.png)
+- [Online RAG safeguards](../evidence/rag_evaluation/online_guard.png)
+- [Cloud Run monitoring dashboard](../evidence/rag_evaluation/cloud_run_metrics.png)
+- [Structured RAG logging](../evidence/MS3_rag_structured_logging.png)
+
+Evaluation scripts and machine-readable results are
+available in `evaluation/` and `evaluation/results/`.
