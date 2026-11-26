@@ -21,6 +21,7 @@ from retrieval_guard import evaluate_evidence
 from faithfulness_guard import evaluate_faithfulness
 import google.auth.transport.requests
 import google.oauth2.id_token
+import time
 
 # 1. LOCAL PERSISTENT STORAGE
 # __file__ is this Python file; runtime/ sits next to it.
@@ -257,9 +258,79 @@ EVAL_LOG_PATH = Path(
     os.getenv("EVAL_LOG_PATH", "/app/runtime/rag_evaluation.jsonl")
 )
 
+def log_rag_quality(quality: dict, started_at: float):
+    """Emit one structured quality event for each RAG request.
+
+    Cloud Run automatically collects JSON written to stdout
+    and makes it available in Cloud Logging.
+    """
+
+    # Measure the complete RAG workflow duration in milliseconds.
+    quality["latency_ms"] = round(
+        (time.perf_counter() - started_at) * 1000,
+        2,
+    )
+
+    # Write structured JSON to stdout rather than a local file.
+    print(json.dumps(quality), flush=True)
+
+
 @app.post("/ask")
 def ask_pawguide(request: AskRequest):
-    """Retrieve, judge, optionally retry, then generate an answer."""
+    """Handle a RAG request and monitor its final quality outcome."""
+
+    started_at = time.perf_counter()
+
+    # Keep monitoring state local to each request.
+    # None means that the corresponding gate was not evaluated.
+    quality = {
+        "severity": "INFO",
+        "event": "rag_quality",
+        "requested_top_k": request.top_k,
+        "initial_evidence_sufficient": None,
+        "final_evidence_sufficient": None,
+        "retry_performed": False,
+        "faithful": None,
+        "fallback_used": False,
+        "outcome": "pending",
+        "http_status": 500,
+    }
+
+    try:
+        # Execute the existing RAG workflow.
+        result = run_rag_workflow(request, quality)
+
+        quality["http_status"] = 200
+
+        return result
+
+    except HTTPException as exc:
+        # Preserve the existing API error response.
+        quality["http_status"] = exc.status_code
+        quality["severity"] = "ERROR"
+        quality["outcome"] = "service_error"
+
+        raise
+
+    except Exception:
+        # Record unexpected application failures.
+        quality["severity"] = "ERROR"
+        quality["outcome"] = "internal_error"
+
+        raise
+
+    finally:
+        # Emit a terminal quality event for successful requests,
+        # early returns, and application failures.
+        log_rag_quality(quality, started_at)
+
+
+def run_rag_workflow(request: AskRequest, quality: dict):
+    """Retrieve, judge, optionally retry, then generate an answer.
+
+    The quality dictionary is shared with the endpoint wrapper
+    so that monitoring signals can be updated during execution.
+    """
 
     def retrieve(top_k: int) -> list[dict]:
         try:
@@ -272,7 +343,9 @@ def ask_pawguide(request: AskRequest):
                 headers=get_rag_auth_headers(),
                 timeout=60,
             )
+
             response.raise_for_status()
+
         except requests.RequestException as exc:
             raise HTTPException(
                 status_code=503,
@@ -307,6 +380,11 @@ def ask_pawguide(request: AskRequest):
     evaluations = []
 
     if not passages:
+        # No retrieved evidence means the evidence gate has failed.
+        quality["initial_evidence_sufficient"] = False
+        quality["final_evidence_sufficient"] = False
+        quality["fallback_used"] = True
+        quality["outcome"] = "empty_retrieval"
         return {
             "question": request.question,
             "answer": "No relevant reference passages were found.",
@@ -321,6 +399,7 @@ def ask_pawguide(request: AskRequest):
     # 2. Evaluate initial evidence
     try:
         judgment = evaluate_evidence(request.question, passages)
+
     except Exception as exc:
         logging.exception("Evidence evaluation failed")
 
@@ -334,6 +413,17 @@ def ask_pawguide(request: AskRequest):
         "top_k": len(passages),
         **judgment,
     })
+    # Record the initial evidence sufficiency judgment.
+    quality["initial_evidence_sufficient"] = judgment[
+        "evidence_sufficient"
+    ]
+
+    # The initial judgment remains final unless retrieval is retried.
+    quality["final_evidence_sufficient"] = judgment[
+        "evidence_sufficient"
+    ]
+
+    # 3. Retry retrieval once if evidence is insufficient
 
     # 3. Retry retrieval once if evidence is insufficient
     if not judgment["evidence_sufficient"]:
@@ -341,12 +431,20 @@ def ask_pawguide(request: AskRequest):
 
         if retry_k > request.top_k:
             retry_performed = True
+
+            # Record the retry attempt before calling the RAG service.
+            quality["retry_performed"] = True
+
+            # The final judgment is unknown until retry completes.
+            quality["final_evidence_sufficient"] = None
+
             passages = retrieve(retry_k)
 
             try:
                 judgment = evaluate_evidence(
                     request.question, passages
                 )
+
             except Exception as exc:
                 raise HTTPException(
                     status_code=503,
@@ -359,6 +457,12 @@ def ask_pawguide(request: AskRequest):
                 **judgment,
             })
 
+            # Record the final judgment after re-evaluation.
+            quality["final_evidence_sufficient"] = judgment[
+                "evidence_sufficient"
+            ]
+
+
     evaluation_result = {
         "evidence_sufficient": judgment["evidence_sufficient"],
         "retry_performed": retry_performed,
@@ -366,7 +470,12 @@ def ask_pawguide(request: AskRequest):
     }
 
     # 4. Do not generate an unsupported medical answer
+    # 4. Do not generate an unsupported medical answer
     if not judgment["evidence_sufficient"]:
+        # Record the final evidence gate failure and safe fallback.
+        quality["fallback_used"] = True
+        quality["outcome"] = "insufficient_evidence"
+
         return {
             "question": request.question,
             "answer": (
@@ -391,6 +500,10 @@ def ask_pawguide(request: AskRequest):
     ]
 
     if not relevant_passages:
+    # No usable passages remain after relevance filtering.
+        quality["fallback_used"] = True
+        quality["outcome"] = "no_relevant_passages"
+
         return {
             "question": request.question,
             "answer": (
@@ -405,23 +518,29 @@ def ask_pawguide(request: AskRequest):
         answer = generate_answer(
             request.question, relevant_passages
         )
+
     except Exception as exc:
         raise HTTPException(
             status_code=503,
             detail="LLM generation unavailable",
         ) from exc
+
+    # 6. Evaluate whether the generated answer is grounded in evidence.
     try:
         faithfulness = evaluate_faithfulness(
             request.question,
             answer,
             relevant_passages,
         )
+
     except Exception as exc:
         raise HTTPException(
             status_code=503,
-            detail="Faithfulness evaluation unavailable"
+            detail="Faithfulness evaluation unavailable",
         ) from exc
 
+    # Record the faithfulness judgment before replacing the answer.
+    quality["faithful"] = faithfulness["faithful"]
 
     # Keep the raw answer for offline evaluation.
     raw_answer = answer
@@ -450,21 +569,30 @@ def ask_pawguide(request: AskRequest):
         except OSError:
             logger.exception("Could not write RAG evaluation log")
 
+
+    # 7. Replace unsupported answers with a safe fallback.
     if not faithfulness["faithful"]:
+        # The generated answer failed the faithfulness gate.
+        quality["fallback_used"] = True
+        quality["outcome"] = "unfaithful_answer"
+
         answer = (
             "I couldn't verify that the generated answer is fully "
             "supported by the available veterinary references. "
             "Please consult a veterinarian for reliable guidance."
         )
 
+    else:
+        # Both evidence and faithfulness gates have passed.
+        quality["outcome"] = "success"
 
     return {
-    "question": request.question,
-    "answer": answer,
-    "passages": relevant_passages,
-    "retrieval_evaluation": evaluation_result,
-    "faithfulness_evaluation": faithfulness,
-}
+        "question": request.question,
+        "answer": answer,
+        "passages": relevant_passages,
+        "retrieval_evaluation": evaluation_result,
+        "faithfulness_evaluation": faithfulness,
+    }
 
 
 
