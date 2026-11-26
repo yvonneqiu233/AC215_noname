@@ -508,16 +508,21 @@ def get_vision_auth_headers():
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
+
 @app.post("/vision/predict")
-async def predict_stool_image(
+def predict_stool_image(
     file: UploadFile = File(...)
-    ):
-    """Predict an uploaded image without saving a check-in or image file."""
+):
+    """Predict an uploaded image without saving a check-in or image file.
+
+    Use a synchronous route because the upstream Vision request is blocking.
+    FastAPI executes synchronous routes in a worker thread.
+    """
 
     try:
-        # Read one byte beyond the cap to detect an oversized upload without
-        # loading an arbitrarily large request into memory.
-        image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
+        # Read one byte beyond the cap to detect oversized uploads
+        # without loading an arbitrarily large file into memory.
+        image_bytes = file.file.read(MAX_IMAGE_BYTES + 1)
 
         if len(image_bytes) > MAX_IMAGE_BYTES:
             raise HTTPException(
@@ -531,6 +536,7 @@ async def predict_stool_image(
                 detail="Image is empty."
             )
 
+        # Forward the image to the separate Vision API container.
         response = requests.post(
             f"{VISION_API_URL.rstrip('/')}/predict",
             files={
@@ -544,6 +550,7 @@ async def predict_stool_image(
             timeout=60
         )
 
+        # Preserve validation errors from the upstream Vision API.
         if response.status_code in (413, 422):
             raise HTTPException(
                 status_code=response.status_code,
@@ -553,21 +560,32 @@ async def predict_stool_image(
         response.raise_for_status()
 
         return response.json()
-    # Network errors, timeouts, and HTTP failures become a 503 for the UI.
+
+    # Handle malformed JSON before the broader RequestException.
+    # JSONDecodeError inherits from both RequestException and ValueError.
+    except requests.exceptions.JSONDecodeError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Invalid vision response: {exc}"
+        ) from exc
+
+    # Network errors, timeouts, and upstream HTTP failures.
     except requests.RequestException as exc:
         raise HTTPException(
             status_code=503,
             detail=f"Vision service unavailable: {exc}"
-        )
+        ) from exc
 
+    # Handle other invalid response values.
     except ValueError as exc:
         raise HTTPException(
             status_code=502,
             detail=f"Invalid vision response: {exc}"
-        )
+        ) from exc
 
     finally:
-        await file.close()
+        # Close the underlying file using its synchronous interface.
+        file.file.close()
 
 IMAGE_DIR = DATA_DIR / "images"
 IMAGE_DIR.mkdir(parents=True, exist_ok=True)
