@@ -30,6 +30,7 @@ explicit = true
 dev = [
     "httpx>=0.28,<1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
 training = [
     "wandb>=0.22,<1",
@@ -41,3 +42,13 @@ cloud = [
     "google-cloud-storage>=3,<4",
     "google-cloud-secret-manager>=2,<3",
 ]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", ".venv/*"]
+
+[tool.coverage.report]
+show_missing = true
