@@ -17,12 +17,27 @@ if [[ ! -f "$CONFIG_FILE" ]]; then
     exit 1
 fi
 
-# Check whether the dashboard already exists.
+# Find the existing dashboard by its exact display name.
 EXISTING_DASHBOARD="$(gcloud monitoring dashboards list \
     --project "$PROJECT" \
-    --filter="displayName='$DASHBOARD_NAME'" \
-    --format="value(name)")"
+    --format=json | python -c '
+import json
+import sys
 
+dashboards = json.load(sys.stdin)
+target = sys.argv[1]
+
+matches = [
+    dashboard["name"]
+    for dashboard in dashboards
+    if dashboard.get("displayName") == target
+]
+
+if len(matches) > 1:
+    sys.exit("Multiple dashboards have the same display name.")
+
+print(matches[0] if matches else "")
+' "$DASHBOARD_NAME")"
 # Create or update the dashboard instead of creating duplicates.
 if [[ -n "$EXISTING_DASHBOARD" ]]; then
 

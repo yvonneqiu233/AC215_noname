@@ -25,3 +25,8 @@ artifacts/vision/*
 !artifacts/vision/*.dvc
 evaluation/results/rag_evaluation_after.jsonl
 /backups/
+
+# Test coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
