@@ -9,7 +9,7 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 
-RUN uv sync --frozen --no-install-project
+RUN uv sync --frozen --no-install-project --no-dev
 
 # Copy the API entry point and retrieval logic into the container.
 COPY main.py retrieve.py ./
