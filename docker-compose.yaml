@@ -3,7 +3,7 @@
 # Published ports bind to localhost; services use Compose names internally.
 services:
 
-  # FastAPI backend
+    # FastAPI backend
   backend:
     build:
       context: ./backend
@@ -13,28 +13,24 @@ services:
       - "127.0.0.1:8000:8000"
 
     volumes:
-      # Keep SQLite records and uploaded photos across container replacement.
       - backend_data:/app/runtime
       - ../secrets/pawguide-dvc-key.json:/app/secrets/gcp-key.json:ro
 
     environment:
       RAG_API_URL: http://rag-api:8001
       VISION_API_URL: http://vision-api:8003
-
       GCP_PROJECT: ${GCP_PROJECT}
       GCP_LOCATION: global
-      GEMINI_MODEL: gemini-4-argon
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       GOOGLE_APPLICATION_CREDENTIALS: /app/secrets/gcp-key.json
-      ENABLE_RAG_EVAL_LOGGING: "true"
+      ENABLE_RAG_EVAL_LOGGING: ${ENABLE_RAG_EVAL_LOGGING:-false}
       EVAL_LOG_PATH: "/app/runtime/rag_evaluation.jsonl"
 
     depends_on:
-      # RAG must pass its HTTP check. Vision is only required to have started;
-      # the backend reports a service error if an image request reaches it early.
       rag-api:
         condition: service_healthy
       vision-api:
-        condition: service_started
+        condition: service_healthy
 
     restart: unless-stopped
 
@@ -48,7 +44,6 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
-
   # Streamlit frontend
   frontend:
     build:
@@ -191,27 +186,30 @@ services:
       - /data/raw-v1.dvc
     restart: "no"
 
-  # Vision API
+    # Vision API
   vision-api:
     build:
       context: ./vision
       dockerfile: Dockerfile
-
     ports:
       - "127.0.0.1:8003:8003"
-
     volumes:
-      # Serving needs the trained checkpoint, not the raw training images.
-      - ./artifacts/vision/resnet18-v1:/app/artifacts/vision/resnet18-v1:ro
-
+      - ./artifacts/vision/resnet18-grouped-noaug-vertex-v2:/app/artifacts/vision/resnet18-grouped-noaug-vertex-v2:ro
     environment:
-      # This Compose deployment uses real inference. Placeholder remains an
-      # explicit option in the Python API for tests or a separately configured run.
       VISION_MODE: resnet18
       VISION_DEVICE: cpu
-      VISION_CHECKPOINT: /app/artifacts/vision/resnet18-v1/best.pt
-
+      VISION_CHECKPOINT: /app/artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 volumes:
   backend_data:
