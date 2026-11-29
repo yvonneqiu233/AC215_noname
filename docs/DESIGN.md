@@ -1,0 +1,437 @@
+# PawGuide — Application Design Document
+
+**Milestone 4 | AC215 | November 2026**
+
+## 1. Application overview
+
+PawGuide is a prototype dog digestive-health tracking application. It combines longitudinal puppy observations, stool-image classification and an evidence-grounded veterinary question-answering assistant. Its purpose is to help owners organize observations and access educational information, not to diagnose disease or replace veterinary care.
+
+The application separates the user interface, record management, image inference and knowledge retrieval into independently built services. Offline data preparation and model training are separated from online serving.
+
+## 2. User interface and user flows
+
+The Streamlit application has four tabs. The following existing MS2 interface references are retained as historical mockups; the current assistant additionally generates and validates answers.
+
+| Tab | Purpose | Existing interface reference |
+|---|---|---|
+| Daily Check-in | Enter observations and optionally attach a stool photograph | [Tab 1](../evidence/wireframe%3Amockup/PawGuideMS2_tab1.pdf) |
+| Health Overview | Review longitudinal observations and trends | [Tab 2](../evidence/wireframe%3Amockup/PawGuideMS2_tab2.pdf) |
+| Health History | Review saved observations, images and classifications | [Tab 3](../evidence/wireframe%3Amockup/PawGuideMS2_tab3.pdf) |
+| PawGuide Assistant | Ask veterinary questions and review answers and supporting passages | [Tab 4](../evidence/wireframe%3Amockup/PawGuideMS2_tab4.pdf) |
+
+```mermaid
+flowchart TD
+    U[Open PawGuide] --> T{Choose tab}
+    T --> C[Daily Check-in]
+    C --> S[Save observation]
+    S --> I{Attach image?}
+    I -->|Yes| P[Classify and attach image]
+    I -->|No| D[Record saved]
+    P --> D
+    T --> O[Health Overview]
+    O --> R[Load records and display trends]
+    T --> H[Health History]
+    H --> V[Review records and saved images]
+    T --> A[PawGuide Assistant]
+    A --> Q[Submit question]
+    Q --> E[Read grounded answer or fallback]
+    E --> F[Review supporting passages]
+```
+
+## 3. Solution architecture
+
+```mermaid
+flowchart TD
+    U[Pet owner] --> UI[Streamlit frontend]
+    UI --> B[FastAPI backend]
+    B --> DB[(SQLite observations and image metadata)]
+    B --> FS[(Uploaded image files)]
+    B --> R[RAG API]
+    B --> V[Vision API]
+    B --> G[Gemini on Vertex AI]
+    R --> C[(ChromaDB veterinary collection)]
+    V --> M[ResNet18 checkpoint]
+```
+
+The backend owns records and coordinates model services. The RAG API performs vector retrieval but does not generate answers. The Vision API performs image inference but does not persist user photographs. Gemini performs evidence assessment, answer generation and faithfulness assessment through backend modules. The frontend communicates with the backend rather than directly accessing model services or storage.
+
+## 4. Technical architecture
+
+### 4.1 Local deployment
+
+```mermaid
+flowchart LR
+    U[Browser] -->|localhost 8501| F
+    subgraph Compose[Docker Compose network]
+        F[frontend:8501] -->|HTTP| B[backend:8000]
+        B --> R[rag-api:8001]
+        B --> V[vision-api:8003]
+        R --> C[chromadb:8000]
+        B --> BV[(backend_data volume)]
+        S[Read-only DVC snapshot] --> INIT[chroma-init]
+        INIT --> W[(Working Chroma directory)]
+        C --> W
+        K[Read-only trained checkpoint] --> V
+        A[Read-only credential mount] --> B
+    end
+    B --> G[Vertex AI Gemini]
+```
+
+| Service | Host port | Container port | Responsibility |
+|---|---:|---:|---|
+| frontend | 8501 | 8501 | Streamlit UI |
+| backend | 8000 | 8000 | Record management and orchestration |
+| rag-api | 8001 | 8001 | Query embedding and retrieval |
+| chromadb | 8002 | 8000 | Persistent vector index |
+| vision-api | 8003 | 8003 | Image inference |
+| chroma-init | — | — | One-shot snapshot restoration |
+
+Published ports bind to `127.0.0.1`. Internal requests use Compose service names. `chroma-init` copies `data/chroma_snapshot` into `data/chroma_server` only when the working database does not exist. A missing snapshot causes initialization to fail. The backend waits for the RAG and Vision health checks, and the frontend waits for backend health. The RAG health check uses `/openapi.json`; the RAG `/health` endpoint does not continuously probe ChromaDB.
+
+After restoring required DVC artifacts and configuring the GCP project and credentials, the normal startup command is `docker compose up -d`. Offline `indexing` and `vision-data` profiles are excluded from ordinary startup. The local Vision service runs on CPU using `artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt`. The backend uses a named volume for `/app/runtime`; deleting that volume deletes saved local records and photographs.
+
+### 4.2 Cloud deployment
+
+```mermaid
+flowchart TD
+    F[Authorized client] --> B[Cloud Run: pawguide-backend]
+    subgraph GCP[Google Cloud: new-acp-workspace]
+        B -->|Identity token| R[Cloud Run: pawguide-rag-api]
+        B -->|Identity token| V[Cloud Run: pawguide-vision-api]
+        B -->|Runtime service account| G[Vertex AI Gemini]
+        R --> C[(ChromaDB service)]
+        B --> E[(Instance-local runtime storage)]
+        B --> L[Cloud Logging]
+        R --> L
+        V --> L
+        L --> M[Log-based metrics]
+        M --> D[Cloud Monitoring dashboard]
+    end
+```
+
+The three API services are deployed in `us-east1`. The backend deployment script configures the runtime service account, private service URLs, `RAG_AUTH_ENABLED=true`, `VISION_AUTH_ENABLED=true`, `GCP_LOCATION=global` and `GEMINI_MODEL=gemini-3.5-flash-lite`. The backend obtains audience-specific identity tokens for calls to the private model APIs and uses Google credentials for Vertex AI. Local Compose instead mounts a credential file outside the repository. Credentials must not be committed.
+
+The diagram represents the deployed API architecture, not a claim that the Streamlit frontend is deployed on Cloud Run. The exact cloud ChromaDB host and networking configuration are not specified in the supplied deployment script. Backend instance-local SQLite and image storage are not durable across Cloud Run instance replacement and are not shared across replicas.
+
+### 4.3 Observability
+
+The backend emits a structured `rag_quality` event at the end of each validated `/ask` request handled by the endpoint, including early returns and exceptions. Fields include requested top-k, initial and final evidence sufficiency, retry status, faithfulness, fallback usage, outcome, HTTP status and latency. A null judgment means that stage was not evaluated. Request validation failures occurring before endpoint execution are outside this wrapper.
+
+The RAG API emits `rag_retrieval` events containing collection, requested top-k, returned result count, distances and vector-search latency. The Vision API emits `vision_prediction` events containing model mode/version, predicted label, status and inference latency. Cloud Run collects stdout logs. Log-based metrics and a Cloud Monitoring dashboard support quality and operational monitoring. Optional detailed local RAG evaluation JSONL logging is disabled in the cloud deployment because it contains question, answer and evidence content.
+
+## 5. Data flow diagrams
+
+### 5.1 Offline veterinary knowledge preparation
+
+```mermaid
+flowchart LR
+    S[Veterinary PDF and HTML sources] --> I[Ingest and filter]
+    I --> C[Semantic chunking]
+    C --> E[Sentence embeddings]
+    E --> L[Load passages and metadata]
+    L --> DB[(ChromaDB collection)]
+    DB --> SNAP[Versioned snapshot]
+    SNAP --> RESTORE[Restore for serving]
+```
+
+The `rag/` pipeline prepares veterinary reference passages and their source metadata. Online retrieval uses `sentence-transformers/all-MiniLM-L6-v2` with normalized query embeddings against the `veterinary_knowledge_semantic` collection. Document and query embeddings must use compatible models and normalization. Returned distances measure vector proximity, not clinical confidence. Ordinary application startup restores the index instead of rebuilding it.
+
+### 5.2 Offline vision preparation and training
+
+```mermaid
+flowchart LR
+    D[Versioned stool-image dataset] --> P[Audit and preparation]
+    P --> T[Grouped model training]
+    T --> E[Validation and test evaluation]
+    T --> K[Versioned ResNet18 checkpoint]
+    K --> V[Vision API startup]
+    E --> R[Evaluation reports]
+```
+
+The vision code separates dataset preparation, training, evaluation and serving. DVC tracks data and model artifacts; the project includes Vertex AI training and evaluation workflow code. Online serving loads the checkpoint once during startup and does not retrain the model on uploaded images.
+
+### 5.3 Online records and inference
+
+```mermaid
+flowchart TD
+    F[Frontend] -->|Observation JSON| B[Backend]
+    B --> DB[(checkins)]
+    F -->|Image and record ID| B
+    B -->|Image bytes| V[Vision API]
+    V -->|Prediction metadata| B
+    B --> IMG[(Image files)]
+    B --> META[(checkin_images)]
+    DB --> H[History response]
+    META --> H
+    H --> F
+    IMG -->|Image retrieval through backend| F
+```
+
+`checkins` contains puppy ID, observation date, optional age and weight, appetite, activity, stool consistency and notes. `checkin_images` links at most one photograph to a check-in through a unique foreign key and stores its filename, SHA-256 hash, analysis status, predicted label, probabilities, model mode/version and notice. The image bytes remain on disk. History uses a left join so observations without images remain visible.
+
+### 5.4 Online question answering
+
+```mermaid
+flowchart TD
+    Q[Question and top-k] --> R[Retrieve passages]
+    R --> N{Any passages?}
+    N -->|No| F[Return fallback]
+    N -->|Yes| J[Evaluate evidence and relevance]
+    J --> S{Sufficient?}
+    S -->|No| K{Can increase top-k?}
+    K -->|Yes| RR[Retrieve once with top-k 8]
+    RR --> JJ[Re-evaluate evidence]
+    JJ --> SS{Sufficient?}
+    SS -->|No| F
+    K -->|No| F
+    S -->|Yes| P[Keep relevance scores 1 or 2]
+    SS -->|Yes| P
+    P --> A{Any relevant passages?}
+    A -->|No| F
+    A -->|Yes| G[Generate cited answer]
+    G --> V[Evaluate faithfulness]
+    V --> H{Faithful?}
+    H -->|Yes| O[Return answer and evidence]
+    H -->|No| F
+    F --> L[Emit quality event]
+    O --> L
+```
+
+The default top-k is 3 and the allowed range is 1–20. The retry rule is `min(20, max(8, requested_top_k))`, and a retry occurs only when this exceeds the initial top-k. Empty initial retrieval returns immediately. The evidence judge assigns relevance scores 0, 1 or 2 and a collective sufficiency judgment. Generation uses only passages with scores at least 1. The faithfulness judge checks factual support, contradictions and citation accuracy. A failed gate produces a fallback rather than an unsupported generated answer. Service failures return HTTP errors and are logged. Evidence support does not establish clinical correctness.
+
+## 6. Sequence diagrams
+
+### 6.1 Veterinary question answering
+
+```mermaid
+sequenceDiagram
+    actor U as Owner
+    participant F as Frontend
+    participant B as Backend
+    participant R as RAG API
+    participant C as ChromaDB
+    participant G as Gemini
+    U->>F: Enter question
+    F->>B: POST /ask
+    B->>R: POST /retrieve (query, top_k)
+    R->>C: Search normalized query embedding
+    C-->>R: Passages, metadata, distances
+    R-->>B: Retrieval results
+    alt No passages
+        B-->>F: Empty-retrieval fallback
+    else Passages available
+        B->>G: Evaluate evidence and relevance
+        G-->>B: Scores and sufficiency
+        opt Insufficient evidence and top_k below 8
+            B->>R: Retrieve with top_k 8
+            R->>C: Vector search
+            C-->>R: Expanded results
+            R-->>B: Passages
+            B->>G: Re-evaluate evidence
+            G-->>B: Updated judgment
+        end
+        alt Sufficient evidence and relevant passages
+            B->>G: Generate answer from filtered passages
+            G-->>B: Cited answer
+            B->>G: Evaluate faithfulness and citations
+            G-->>B: Faithfulness judgment
+            alt Faithful
+                B-->>F: Answer, passages, evaluations
+            else Unfaithful
+                B-->>F: Fallback, passages, evaluations
+            end
+        else Evidence gate fails
+            B-->>F: Evidence fallback
+        end
+    end
+    Note over B: Emit terminal rag_quality event in finally block
+    F-->>U: Display answer or fallback and available evidence
+```
+
+### 6.2 Save observation and attach image
+
+```mermaid
+sequenceDiagram
+    actor U as Owner
+    participant F as Frontend
+    participant B as Backend
+    participant D as SQLite
+    participant V as Vision API
+    participant S as Image filesystem
+    U->>F: Submit daily observation
+    F->>B: POST /records
+    B->>D: Insert check-in
+    D-->>B: Record ID
+    B-->>F: 201 saved, record_id
+    opt Attach photograph
+        F->>B: POST /records/{record_id}/image
+        B->>D: Verify record and absence of image
+        alt Missing record or duplicate image
+            B-->>F: 404 or 409
+        else Eligible record
+            B->>V: POST /predict with image bytes
+            V->>V: Validate, decode and predict
+            alt Invalid image or service failure
+                V-->>B: Error
+                B-->>F: Error without permanent image write
+            else Accepted result
+                V-->>B: Analysis metadata
+                B->>S: Save validated image under generated filename
+                B->>D: Insert linked image metadata
+                alt Database insert fails
+                    B->>S: Remove newly written image
+                    B-->>F: Error
+                else Saved
+                    B-->>F: record_id, image_saved, analysis
+                end
+            end
+        end
+    end
+```
+
+### 6.3 Review health history
+
+```mermaid
+sequenceDiagram
+    actor U as Owner
+    participant F as Frontend
+    participant B as Backend
+    participant D as SQLite
+    participant S as Image filesystem
+    U->>F: Open Health History
+    F->>B: GET /records/{puppy_id}
+    B->>D: Query check-ins and optional image metadata
+    D-->>B: Newest-first rows
+    B-->>F: Records and prediction metadata
+    opt Display saved photograph
+        F->>B: GET /records/{record_id}/image
+        B->>D: Look up filename
+        B->>S: Read image
+        B-->>F: Image bytes or 404
+    end
+    F-->>U: Display health history
+```
+
+## 7. API contracts
+
+FastAPI exposes interactive OpenAPI documentation at `/docs` for each API. The following contracts summarize the implemented endpoints.
+
+### 7.1 Backend (port 8000)
+
+| Method and path | Input | Successful response |
+|---|---|---|
+| GET `/health` | None | 200: `status`, `service` |
+| POST `/records` | Check-in JSON | 201: `status`, `record_id`, `puppy_id` |
+| GET `/records/{puppy_id}` | Puppy ID | 200: `puppy_id`, `records` |
+| POST `/vision/predict` | Multipart `file` | 200: Vision result; no record persistence |
+| POST `/records/{record_id}/image` | Record ID and multipart `file` | 200: `record_id`, `image_saved`, `analysis` |
+| GET `/records/{record_id}/image` | Record ID | 200: Original image bytes |
+| POST `/ask` | `question`, optional `top_k` | 200: `question`, `answer`, `passages`, `retrieval_evaluation`; `faithfulness_evaluation` when evaluated |
+
+Example check-in request:
+
+```json
+{
+  "puppy_id": "puppy_001",
+  "observation_date": "2026-11-29",
+  "age_weeks": 12,
+  "weight_kg": 4.5,
+  "appetite": "Normal",
+  "activity": "Normal",
+  "stool_consistency": "Formed",
+  "notes": "Example observation"
+}
+```
+
+`puppy_id` must be nonempty and `observation_date` must be a valid date. Age and weight are optional; if supplied, age must be at least 1 week and weight must be positive. Appetite, activity and stool consistency default to `Unknown`; notes default to an empty string.
+
+Example assistant request:
+
+```json
+{"question": "What should I monitor if my puppy has diarrhea?", "top_k": 3}
+```
+
+The retrieval evaluation contains `evidence_sufficient`, `retry_performed` and an `evaluations` list. Each evaluated round contains `round`, `top_k` (actual returned passage count), `relevance_scores`, `evidence_sufficient` and `reason`. Faithfulness evaluation contains `faithful`, `unsupported_claims` and `reason`. Early fallback responses omit the faithfulness evaluation when generation was not attempted.
+
+### 7.2 RAG API (port 8001)
+
+| Method and path | Input | Successful response |
+|---|---|---|
+| GET `/health` | None | 200: `{"status":"ok"}` |
+| POST `/retrieve` | Nonempty `query`, optional `top_k` (1–20; default 3) | 200: `query`, `results` |
+
+Each result contains `chunk_id`, `source`, `page`, `text` and `distance`. The API loads its encoder and existing collection during startup; it does not silently create an empty collection if the expected index is missing.
+
+### 7.3 Vision API (port 8003)
+
+| Method and path | Input | Successful response |
+|---|---|---|
+| GET `/health` | None | 200: `status`, `service`, `model_mode`, `model_ready` |
+| POST `/predict` | Multipart `file` | 200: Model result including analysis status and available prediction metadata |
+
+The configured ResNet18 model predicts one of four stool categories: `Diarrhoea`, `LackOfWater`, `Normal`, `SoftPoop`. Prediction metadata includes the label, class probabilities, model mode/version and notice where supplied. The backend accepts `success` or `not_analyzed` for linked-image persistence. The production-like local Compose configuration uses ResNet18, not placeholder mode.
+
+### 7.4 Error handling
+
+| Status | Meaning in this application |
+|---|---|
+| 404 | Missing check-in or saved image |
+| 409 | Duplicate image attachment |
+| 413 | Image exceeds 10 MiB |
+| 422 | Invalid request, empty image or unsupported/invalid image |
+| 502 | Malformed upstream response; linked-image endpoint also maps upstream HTTP failures here |
+| 503 | Model-service communication/authentication failure or unavailable Gemini stage |
+| 500 | Unexpected internal error |
+
+A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image uploads are validated before permanent storage; generated filenames avoid user-controlled storage paths. Database transactions and cleanup reduce orphan-file risk, but filesystem and database writes are not a single atomic transaction.
+
+## 8. Code organization
+
+| Path | Responsibility |
+|---|---|
+| `app/main.py` | Streamlit interface and backend HTTP calls |
+| `backend/main.py` | API routes, SQLite schema, image persistence, orchestration and quality logging |
+| `backend/llm.py` | Evidence-grounded Gemini generation |
+| `backend/retrieval_guard.py` | Passage relevance and evidence sufficiency assessment |
+| `backend/faithfulness_guard.py` | Generated-answer and citation assessment |
+| `rag/` | Source discovery, ingestion, filtering, chunking, embedding and indexing |
+| `rag-api/main.py`, `retrieve.py` | Retrieval HTTP interface and vector search |
+| `vision/main.py`, `model.py`, `resnet.py` | Vision serving, decoding, prediction and shared model architecture |
+| `vision/train.py`, `cloud_train.py`, `vertex_job.py`, `pipelines/` | Training and cloud evaluation workflows |
+| `evaluation/` | Offline RAG evaluation and citation checks |
+| `tests/integration/`, `tests/fixtures/` | Cross-service tests and isolated CI fixtures |
+| Component `tests/` directories | Unit and component tests |
+| `.github/workflows/` | Component and system integration CI |
+| `docker-compose.yaml`, `docker-compose.ci.yaml` | Local application and isolated CI stacks |
+| `scripts/`, `monitoring/` | Deployment and monitoring configuration |
+| `evidence/` | Interface references, test and deployment evidence |
+
+## 9. Design decisions and current limitations
+
+- Independent service boundaries allow changes to retrieval or vision serving without embedding those models in the backend. The trade-off is additional HTTP calls and service dependencies.
+- Offline indexing and training are excluded from normal startup to avoid unnecessary recomputation. The local ChromaDB image currently uses a floating `latest` tag, which limits exact environment reproducibility.
+- Evidence and faithfulness gates reduce unsupported answers but use LLM judgments rather than independent veterinary expert verification. The same configured model family is used for generation and evaluation. Citation support is not a guarantee of clinical accuracy or safety.
+- The assistant is question-based: `/ask` does not automatically incorporate saved puppy records, image predictions or conversation history. Record tracking and question answering are separate application flows.
+- Local SQLite and image files persist through ordinary container restarts using the named volume. Cloud Run instance-local storage is not durable or shared. Managed relational storage and object storage are future improvements, not implemented features.
+- The prototype uses puppy IDs without application-level authentication or authorization. Cloud service identity protects service-to-service calls but does not provide user-level record access control.
+- CI uses isolated retrieval data and synthetic vision weights to test service contracts. Live Gemini integration is opt-in and is not executed by the default CI workflow. Component UI tests and API-level system tests do not constitute full browser-level end-to-end automation.
+- Fresh-clone startup requires access to DVC artifacts and appropriate GCP credentials. The local stack has been exercised, but independent fresh-clone verification remains outstanding.
+
+
+## 10. Supporting Evidence
+
+### Continuous Integration and Testing
+
+- [Successful CI workflows](../evidence/MS4_CI_all_workflows_success.png)
+- [System integration tests](../evidence/MS4_integration_tests.png)
+- [Live integration tests with Gemini](../evidence/MS4_live_integration_tests.png)
+
+### Logging and Monitoring
+
+- [Structured RAG quality logs](../evidence/MS4_rag_quality_cloud_logging.png)
+- [RAG quality log-based metrics](../evidence/MS4_rag_quality_metrics.png)
+- [Cloud Monitoring dashboard — Part 1](../evidence/MS4_rag_monitoring_dashboard1.png)
+- [Cloud Monitoring dashboard — Part 2](../evidence/MS4_rag_monitoring_dashboard2.png)
+
+Additional testing results, coverage reports, and CI configurations
+are documented in [TESTING.md](TESTING.md).
