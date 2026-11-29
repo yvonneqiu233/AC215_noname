@@ -36,3 +36,11 @@ coverage.xml
 test-results.xml
 integration-results.xml
 integration-logs.txt
+
+# Generated test reports and caches
+coverage.xml
+test-results.xml
+integration-results.xml
+integration-logs.txt
+.pytest_cache/
+.ruff_cache/
