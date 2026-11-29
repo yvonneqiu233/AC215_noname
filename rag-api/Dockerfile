@@ -3,7 +3,7 @@
 # Use a lightweight Python 3.11 image as the base environment.
 FROM python:3.11-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.9.13 /uv /uvx /bin/
 
 WORKDIR /app
 
