@@ -1,0 +1,123 @@
+
+name: System Integration CI
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "rag-api/**"
+      - "vision/**"
+      - "app/**"
+      - "tests/integration/**"
+      - "tests/fixtures/**"
+      - "docker-compose.yaml"
+      - "docker-compose.ci.yaml"
+      - ".github/workflows/integration-ci.yml"
+
+  pull_request:
+    paths:
+      - "backend/**"
+      - "rag-api/**"
+      - "vision/**"
+      - "app/**"
+      - "tests/integration/**"
+      - "tests/fixtures/**"
+      - "docker-compose.yaml"
+      - "docker-compose.ci.yaml"
+      - ".github/workflows/integration-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-ci:
+    name: Application Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      RUN_LIVE_LLM_TESTS: "0"
+      COMPOSE_PROJECT_NAME: pawguide-ci
+
+    steps:
+      # 1. Check out repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Free disk space for ML container images
+      - name: Free disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          df -h
+
+      # 3. Install uv
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.13"
+          enable-cache: false
+
+      # 4. Install Python for the integration test runner
+      - name: Set up Python
+        run: uv python install 3.11
+
+      # 5. Install test runner dependencies
+      - name: Install test dependencies
+        run: uv sync --project backend --locked --python 3.11
+
+      # 6. Validate the CI Compose configuration
+      - name: Validate Docker Compose
+        run: docker compose -f docker-compose.ci.yaml config --quiet
+
+      # 7. Build application images
+      - name: Build application images
+        run: |
+          docker compose -f docker-compose.ci.yaml build
+          df -h
+
+      # 8. Start services and wait for readiness
+      - name: Start application stack
+        run: |
+          docker compose -f docker-compose.ci.yaml up \
+            -d --wait --wait-timeout 600
+
+          docker compose -f docker-compose.ci.yaml ps -a
+
+      # 9. Execute real HTTP integration tests
+      - name: Run system integration tests
+        run: |
+          uv run --project backend --no-sync pytest \
+            tests/integration/test_system.py \
+            -v \
+            --junitxml=integration-results.xml
+
+      # 10. Collect service logs for debugging
+      - name: Collect container logs
+        if: always()
+        run: |
+          docker compose -f docker-compose.ci.yaml ps -a
+          docker compose -f docker-compose.ci.yaml logs \
+            --no-color > integration-logs.txt
+
+      # 11. Preserve test results and service logs
+      - name: Upload integration reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-reports
+          path: |
+            integration-results.xml
+            integration-logs.txt
+          if-no-files-found: warn
+
+      # 12. Remove the temporary application stack and test data
+      - name: Clean up CI containers
+        if: always()
+        run: |
+          docker compose -f docker-compose.ci.yaml down \
+            --volumes --remove-orphans

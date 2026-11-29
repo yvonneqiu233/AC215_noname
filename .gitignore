@@ -30,3 +30,9 @@ evaluation/results/rag_evaluation_after.jsonl
 .coverage
 .coverage.*
 htmlcov/
+
+# Generated CI test reports
+coverage.xml
+test-results.xml
+integration-results.xml
+integration-logs.txt
