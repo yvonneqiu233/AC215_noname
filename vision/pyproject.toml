@@ -31,6 +31,7 @@ dev = [
     "httpx>=0.28,<1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
 ]
 training = [
     "wandb>=0.22,<1",
@@ -52,3 +53,4 @@ omit = ["tests/*", ".venv/*"]
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 50
