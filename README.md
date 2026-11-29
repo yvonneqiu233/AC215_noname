@@ -1,49 +1,95 @@
 # PawGuide
 
-PawGuide is a Streamlit puppy-health prototype with daily check-ins, health
-trends/history, stool-image classification and veterinary document retrieval.
-A FastAPI backend connects the UI to the Vision and RAG services.
+PawGuide is an AI-powered puppy digestive-health tracking prototype with daily
+check-ins, longitudinal health history, stool-image classification and grounded
+veterinary question answering. A Streamlit frontend communicates with a FastAPI
+backend, which orchestrates a ResNet-18 Vision API, a ChromaDB-backed RAG API,
+and Gemini on Vertex AI. It is an educational prototype, not a veterinary diagnostic tool.
+
+## Documentation
+
+- [Application design and API contracts](docs/DESIGN.md)
+- [Testing, coverage and continuous integration](docs/TESTING.md)
+- [Milestone 4 implementation and operational runbook](#milestone-4-application-integration-testing-and-monitoring)
+- [Vision evaluation pipeline](vision/pipelines/README.md)
 
 ## Run PawGuide
 
-Run commands from the repository root with Docker Compose, Python 3 and `uv`
-installed. DVC uses the shared `pawguide-storage` remote at
-`gs://pawguide-dvc-yvonneqiu/dvc_store`; authenticate with a bucket-readable
+Run commands from the repository root. Install Docker with Compose, Python 3,
+uv and Google Cloud CLI. Access to the shared DVC remote and a Google Cloud
+identity authorized to use Vertex AI are required for the full application.
+
+### 1. Restore inference artifacts
+
+DVC uses the `pawguide-storage` remote at
+`gs://pawguide-dvc-yvonneqiu/dvc_store`. Authenticate with a bucket-readable
 Google account if Application Default Credentials are not already configured:
 
 ```bash
 gcloud auth application-default login
+uvx --from 'dvc[gs]' dvc pull \
+  data/chroma_snapshot.dvc \
+  artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc \
+  -r pawguide-storage
 ```
 
-Restore the two artifacts needed for inference:
+Verify the selected checkpoint using the checksum in
+[Retrieve the MS3 model and large artifacts](#retrieve-the-ms3-model-and-large-artifacts).
+Training and re-indexing are not required for ordinary startup.
 
-```bash
-uvx --from 'dvc[gs]' dvc pull data/chroma_snapshot.dvc artifacts/vision/resnet18-v1.dvc -r pawguide-storage
+### 2. Configure local credentials
+
+Set the following values in the repository-root `.env` file (preserve any
+existing settings):
+
+```dotenv
+GCP_PROJECT=new-acp-workspace
+GEMINI_MODEL=gemini-3.5-flash-lite
+ENABLE_RAG_EVAL_LOGGING=false
 ```
 
-Run the [model checksum verification](#restore-and-run-inference) below, then:
+The current Compose configuration mounts an authorized Google service-account
+credential JSON from `../secrets/pawguide-dvc-key.json` relative to the repository
+root, read-only, at `/app/secrets/gcp-key.json`. Obtain credentials through the
+project administrator using the team's approved access procedure. The identity
+must have permission to invoke Vertex AI. Host ADC used by DVC does not
+automatically become available inside the backend container. Do not commit or
+share credential files or secrets in Git. Cloud Run uses its runtime service
+account rather than this local file mount.
+
+### 3. Start the application with one command
 
 ```bash
 docker compose up -d --build
 ```
 
-Open `http://localhost:8501`. API documentation is available on ports **8000**
-(backend), **8001** (RAG), and **8003** (Vision), each at `/docs`.
-The first build/start needs network access for dependencies and the RAG embedding
-model. Training and re-indexing are not required to use the saved artifacts.
+Open http://localhost:8501. API documentation is available at `/docs` on ports
+8000 (backend), 8001 (RAG), and 8003 (Vision). The first build/start requires
+network access for dependencies and the RAG embedding model.
 
-Compose's `chroma-init` requires `data/chroma_snapshot/chroma.sqlite3` and copies
-the snapshot into `data/chroma_server/` only when that directory has no
-`chroma.sqlite3`. An existing working database is preserved, even after pulling
-a different snapshot. Check-ins and uploaded photographs persist in the
-`backend_data` Docker volume; the working Chroma database persists in
-`data/chroma_server/`.
+```bash
+docker compose ps
+curl --fail http://localhost:8000/health
+curl --fail http://localhost:8001/health
+curl --fail http://localhost:8003/health
+curl --fail http://localhost:8501/_stcore/health
+```
 
-Stop the app while retaining its data:
+Vision health should report `model_mode: resnet18` and `model_ready: true`.
+`chroma-init` is a one-time initialization container; exiting successfully is
+expected. It copies `data/chroma_snapshot/` into `data/chroma_server/` only when
+no working `chroma.sqlite3` exists. Existing working databases are preserved.
+The `backend_data` named volume preserves local records and photographs.
+
+Stop the application while retaining data:
 
 ```bash
 docker compose stop
 ```
+
+Do not use `docker compose down -v` for normal shutdown. The existing local stack
+has been verified; an independent fresh-clone startup remains unverified.
+
 ## Frontend, backend, and service integration (MS2)
 
 ### User interface — Streamlit (`app/`)
@@ -56,7 +102,7 @@ workflows:
 | **Daily Check-in** | Record a puppy's age, weight, appetite, activity, stool consistency, and notes; optionally upload a stool image | `POST /records`, then `POST /records/{record_id}/image` for image uploads |
 | **Health Overview** | View weight trends and health-record summaries | `GET /records/{puppy_id}` |
 | **Health History** | Review earlier check-ins, saved photos, and associated model predictions | `GET /records/{puppy_id}` and `GET /records/{record_id}/image` |
-| **PawGuide Assistant** | Ask a puppy-care question and inspect retrieved source passages | `POST /ask` |
+| **PawGuide Assistant** | Ask a puppy-care question and view a grounded answer or safe fallback with source passages | `POST /ask` |
 
 The demo UI uses a sample puppy identifier (`puppy_001`). Streamlit communicates
 with FastAPI over HTTP; it does **not** connect directly to SQLite, ChromaDB, or
@@ -77,7 +123,7 @@ RAG and Vision APIs. The current endpoints are:
 | `POST` | `/records/{record_id}/image` | Validate, classify, and save one stool photograph associated with a record |
 | `GET` | `/records/{record_id}/image` | Serve the stored photograph to Health History |
 | `POST` | `/vision/predict` | Forward an image to the Vision API without saving a check-in |
-| `POST` | `/ask` | Forward a question to the RAG API and return source passages |
+| `POST` | `/ask` | Retrieve evidence, evaluate sufficiency, generate and validate an answer or return a safe fallback |
 
 The backend uses Python's built-in **SQLite** database at
 `backend/runtime/pawguide.db` when run locally, or `/app/runtime/pawguide.db`
@@ -102,9 +148,7 @@ variables: `RAG_API_URL=http://rag-api:8001` and
 These internal URLs differ from the public localhost URLs used to test APIs
 from your computer.
 
-The assistant currently returns retrieved evidence passages rather than an
-LLM-generated veterinary answer. Stool image predictions are an exploratory
-baseline and **not a veterinary diagnosis**.
+The MS4 assistant generates evidence-grounded answers using Gemini, with retrieval and faithfulness guards. Stool image predictions and generated answers are **not a veterinary diagnosis**.
 
 ### Container orchestration — Docker Compose
 
@@ -130,8 +174,7 @@ It does not overwrite an existing database; a stale or empty *existing* working
 database must be examined and backed up before replacement. First-time users
 must complete the `dvc pull` step before starting Compose. The RAG embedding
 model may take time to load, so test retrieval only after its API has finished
-starting. If the Compose version includes a RAG health check, the backend waits
-for the RAG API's readiness instead of merely its container startup.
+starting. The current Compose configuration waits for RAG and Vision health checks before starting the backend.
 
 ## RAG pipeline (MS2)
 
@@ -144,8 +187,7 @@ The indexing pipeline (`rag/`) runs four sequential steps:
 3. **Embedding:** `embed.py` generates 384-dimensional vectors using `sentence-transformers/all-MiniLM-L6-v2`.
 4. **Vector storage:** `load.py` uploads embeddings and metadata into the `veterinary_knowledge_semantic` ChromaDB collection using cosine distance.
 
-The pipeline is orchestrated by `run_pipeline.py`. The separate FastAPI retrieval service (`rag-api/`) exposes `POST /retrieve`, which embeds user queries using the same model and returns the top-k matching passages with source PDF, page number, and cosine distance. The backend connects this service to the Streamlit interface. The current
-assistant displays retrieved passages; it does not generate an LLM answer.
+The pipeline is orchestrated by `run_pipeline.py`. The separate FastAPI retrieval service (`rag-api/`) exposes `POST /retrieve`, which embeds user queries using the same model and returns the top-k matching passages with source PDF, page number, and cosine distance. The backend connects this service to the Streamlit interface. In MS2 the assistant displayed retrieved passages only; the current MS4 workflow adds guarded Gemini answer generation.
 
 ## RAG Pipeline and Retrieval Evidence
 
@@ -411,8 +453,7 @@ Vertex training outputs. This covers MS3 Objective 3's automated preprocessing
 and evaluation options; it performs no retraining or deployment. The previous
 light-model Pipeline `pawguide-vision-eval-20261110-v4` is retained as historical evidence.
 The workflow page includes reproduction commands, logs, final state and a graph
-screenshot. Deployment evidence is a separate team deliverable; Yvonne still
-needs to verify the full backend/frontend integration flow.
+screenshot. MS4 adds automated cross-service integration tests and frontend component tests; see [TESTING.md](docs/TESTING.md).
 
 ### Retrieve the MS3 model and large artifacts
 
@@ -477,8 +518,7 @@ PYMODEL
 Downloading does not change the running service. Set `VISION_CHECKPOINT` to the
 checkpoint's path inside the deployment and preserve the recorded version/hash
 when rebuilding the service. The deployed image now contains the final checkpoint.
-The existing Compose configuration below still
-loads MS2 until its deployment configuration is explicitly updated.
+The MS4 Compose configuration now mounts the selected no-augmentation checkpoint.
 
 Christina should package `artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt`
 for subsequent deployments and verify the returned model version/hash. The current
@@ -492,38 +532,20 @@ or access W&B. Both use the recorded metrics/limitations for the presentation.
 
 ### Restore and run inference
 
-The following commands retain the **historical MS2 baseline**. For the final MS3
-model, use the no-augmentation checkpoint download and verification above, and
-point the service's `VISION_CHECKPOINT` to that checkpoint. Authenticate as
-described in [Run PawGuide](#run-pawguide). Inference does not require raw
-training images or retraining.
+The current Compose configuration uses `resnet18-grouped-noaug-vertex-v2`.
+Restore and verify the selected checkpoint as described above, then run:
 
 ```bash
-uvx --from 'dvc[gs]' dvc pull artifacts/vision/resnet18-v1.dvc -r pawguide-storage
-
-# Verify the checkpoint and dataset manifest against the recorded report.
-python3 - <<'PYMODEL'
-import hashlib
-import json
-from pathlib import Path
-run = Path("artifacts/vision/resnet18-v1")
-expected = json.loads(Path("vision/reports/resnet18-v1/metrics.json").read_text())
-assert hashlib.sha256((run / "best.pt").read_bytes()).hexdigest() == expected["model_sha256"]
-assert hashlib.sha256((run / "manifest.json").read_bytes()).hexdigest() == expected["dataset_snapshot_id"]
-print("Model and manifest hashes verified")
-PYMODEL
-
 docker compose up -d --build vision-api
 curl --fail http://localhost:8003/health
 ```
 
 Compose selects `resnet18` mode and mounts the checkpoint read-only from
-`artifacts/vision/resnet18-v1/best.pt`. Health should report
+`artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt`. Health should report
 `model_mode: resnet18` and `model_ready: true`. Missing or incompatible weights
-fail startup; there is no silent placeholder fallback. Use
-[Run PawGuide](#run-pawguide) to start the complete application.
+fail startup; there is no silent placeholder fallback.
 
-Try predictions at `http://localhost:8003/docs`, or use:
+Try predictions at http://localhost:8003/docs, or use:
 
 ```bash
 curl -F "file=@/absolute/path/to/image.jpg" http://localhost:8003/predict
@@ -532,20 +554,21 @@ curl -F "file=@/absolute/path/to/image.jpg" http://localhost:8003/predict
 `POST /predict` accepts JPEG, PNG and WebP (up to 10 MiB and 24 million pixels,
 minimum 8 × 8). It returns the predicted class, four probabilities, and model,
 manifest and input hashes. Invalid formats or dimensions return 422; files
-exceeding the byte limit return 413. The backend stores photographs and results with check-ins; Vision only
-performs inference. Uploading a photograph never starts training.
+exceeding the byte limit return 413. Vision performs inference only.
 
-For development without Docker:
+For development without Docker, from the repository root:
 
 ```bash
 uv sync --project vision --locked
-VISION_MODE=resnet18 uv run --project vision --locked \
-  uvicorn main:app --app-dir vision --host 127.0.0.1 --port 8003
+VISION_MODE=resnet18 \
+VISION_CHECKPOINT="$PWD/artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt" \
+uv run --project vision --locked uvicorn main:app --app-dir vision --host 127.0.0.1 --port 8003
 ```
 
-Direct Python startup without `VISION_MODE` uses explicit placeholder mode
-(`status: not_analyzed`, no prediction). `VISION_CHECKPOINT` overrides the model
-path; `VISION_DEVICE` defaults to `cpu` for serving.
+Direct Python startup without `VISION_MODE` uses explicit placeholder mode.
+`VISION_DEVICE` defaults to `cpu` for serving. The historical MS2 checkpoint
+remains available through `artifacts/vision/resnet18-v1.dvc` and its recorded
+report at `vision/reports/resnet18-v1/`.
 
 ### Containerized data preparation (MS2)
 
@@ -803,10 +826,123 @@ The final model's deployed inference and logging were verified on revision `pawg
 
 The Vision API writes structured prediction events to Google Cloud Logging. Each event includes model version, prediction status, predicted class, and inference latency.
 
-RAG retrieval and evaluation logging are implemented separately and should be verified against the deployed RAG service.
+MS4 extends RAG quality logging and Cloud Monitoring as described below.
 
 ### Known limitations
 
 The deployed backend currently stores SQLite health records and uploaded photographs on Cloud Run's ephemeral filesystem. These files are not guaranteed to persist across instance restarts or revisions.
 
 Durable cloud storage is a future improvement. The current deployment demonstrates API integration and model serving, not production-grade longitudinal data persistence.
+
+
+## Milestone 4: Application Integration, Testing and Monitoring
+
+### Current RAG workflow
+
+The backend `/ask` endpoint orchestrates the online workflow:
+
+1. Retrieve top-k veterinary passages through the RAG API.
+2. Evaluate evidence sufficiency and passage relevance using Gemini.
+3. If evidence is insufficient, conditionally retry retrieval once with a larger top-k (up to 20).
+4. Generate a cited answer using relevant evidence when sufficient.
+5. Evaluate faithfulness against the supporting passages; return a safe fallback when evidence or answer support is inadequate.
+
+The retrieval and faithfulness checks reduce unsupported responses but do not
+establish clinical correctness. The existing local stack contained 8,123
+ChromaDB records when inspected during MS4; this is an observed working-collection
+count, not a verified count for every DVC snapshot or cloud deployment.
+
+### Automated testing and CI
+
+| Component | Local tests passed | Local coverage |
+| --- | ---: | ---: |
+| Backend | 126 | 94.66% |
+| RAG API | 51 | 100% |
+| Vision | 78 | 54.59% |
+| Frontend | 29 | 81.12% |
+| Total component tests | 284 | Not aggregated |
+
+All four components exceed the 50% coverage gate. Vision serving-only coverage
+is 100%, distinct from overall Vision coverage. The local system integration
+suite recorded 11 passed and 1 skipped by default, and 12 passed with live Gemini
+enabled. Together with the component runs, this gives 296 passing tests across
+separate recorded local runs.
+
+Five GitHub Actions workflows have successful runs on `milestone4`: Backend,
+RAG API, Vision, Frontend and System Integration. Component workflows perform
+linting, tests, coverage checks, report uploads and Docker builds. The system
+workflow uses an isolated Compose stack and test fixtures without private GCP
+credentials; live Gemini is opt-in outside CI. Synthetic fixtures validate
+integration contracts, not production model accuracy. Frontend tests use
+Streamlit AppTest rather than full browser automation. CI does not automatically
+deploy to production.
+
+See [TESTING.md](docs/TESTING.md) for reproduction commands, test boundaries and
+coverage details, and [CI evidence](evidence/MS4_CI_all_workflows_success.png).
+
+### Structured logging and monitoring
+
+The backend emits a terminal `rag_quality` structured event for each `/ask`
+execution, recording evidence sufficiency, retry status, faithfulness, fallback,
+outcome, HTTP status and latency. The event excludes raw questions and answers.
+RAG retrieval and Vision prediction events provide service-level diagnostics.
+Cloud Run collects service stdout and request logs automatically.
+
+The MS4 backend revision `pawguide-backend-00009-ccm` was deployed and verified
+with health and live question-answering requests. Thirteen log-based counters
+and a Cloud Monitoring dashboard track evidence insufficiency, retry recovery,
+faithfulness failures, fallbacks and service outcomes. Six deliberately selected
+monitoring queries exercised normal and out-of-domain cases; these are smoke-test
+observations, not representative production quality estimates.
+
+- [Dashboard configuration](monitoring/dashboard.json)
+- [Dashboard evidence, part 1](evidence/MS4_rag_monitoring_dashboard1.png)
+- [Dashboard evidence, part 2](evidence/MS4_rag_monitoring_dashboard2.png)
+- [Log-based metrics](evidence/MS4_rag_quality_metrics.png)
+- [Structured Cloud Logging evidence](evidence/MS4_rag_quality_cloud_logging.png)
+
+### Operational runbook
+
+Run commands from the repository root.
+
+```bash
+# Inspect local service status and logs
+docker compose ps
+docker compose logs --tail=100 backend rag-api vision-api chromadb
+
+# Inspect deployed service status
+gcloud run services list --project=new-acp-workspace --region=us-east1
+
+# Inspect recent backend quality events
+gcloud logging read \
+  'resource.type="cloud_run_revision" AND resource.labels.service_name="pawguide-backend" AND jsonPayload.event="rag_quality"' \
+  --project=new-acp-workspace --limit=20 --format=json
+```
+
+For local startup failures, verify the DVC artifacts, credential mount, `.env`,
+container health and available disk space. For retrieval failures, inspect the
+RAG API and ChromaDB logs and confirm the expected collection exists. For Gemini
+errors, verify Vertex AI permissions and model configuration. For Vision startup
+failures, verify the selected checkpoint and its checksum. Preserve local
+volumes and the working ChromaDB database when troubleshooting.
+
+Authorized project operators can reproduce the monitoring configuration using:
+
+```bash
+bash scripts/setup-monitoring.sh
+bash scripts/setup-dashboard.sh
+```
+
+These commands modify cloud monitoring resources; they are not required for local
+startup or CI. The dashboard creation was verified; its update path has not been
+independently exercised. Deployment procedures are documented in the MS3 section.
+
+### Remaining limitations
+
+- Cloud Run backend storage remains ephemeral; migration to durable managed storage is deferred. Local Compose uses a persistent named volume.
+- The prototype has no user authentication layer or clinical validation.
+- Live Gemini requires authorized credentials and may incur usage charges; it is not part of the credential-free CI run.
+- Monitoring is dashboard-based; automated alert policies are not configured.
+- Independent fresh-clone startup and full infrastructure recreation remain unverified.
+
+See [DESIGN.md](docs/DESIGN.md) for architecture, data flows, API contracts and design limitations.
