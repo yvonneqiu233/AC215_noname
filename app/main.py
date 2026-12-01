@@ -2,10 +2,12 @@
 
 All persistent reads and writes go through the backend API. Streamlit reruns
 this script on interaction; forms and submit buttons gate the write requests.
-The MS2 interface uses one fixed puppy profile rather than user accounts.
+The interface selects a puppy by ID; display names are session-only.
+This is a prototype without user accounts or record-level access control.
 """
-from datetime import date
 import os
+import re
+from datetime import date
 
 import pandas as pd
 import requests
@@ -17,7 +19,7 @@ API_URL = os.getenv(
     "http://localhost:8000"
 )
 
-# Temporary single-puppy profile for MS2 demonstration
+# Default profile preserves access to the original demo history.
 DEMO_PUPPY_ID = "puppy_001"
 DEMO_PUPPY_NAME = "Mochi"
 
@@ -29,11 +31,11 @@ st.set_page_config(
 
 
 # Keep HTTP details in helpers so the tabs work with records and DataFrames.
-def save_checkin(record):
+def save_checkin(record, puppy_id):
     """Save a daily observation through the FastAPI backend."""
 
     payload = {
-        "puppy_id": DEMO_PUPPY_ID,
+        "puppy_id": puppy_id,
         "observation_date": record["observation_date"],
         "age_weeks": record["age_weeks"],
         "weight_kg": record["weight_kg"],
@@ -53,11 +55,11 @@ def save_checkin(record):
     return response.json()
 
 
-def load_checkins():
-    """Retrieve all check-ins for the demo puppy."""
+def load_checkins(puppy_id):
+    """Retrieve all check-ins for the selected puppy."""
 
     response = requests.get(
-        f"{API_URL}/records/{DEMO_PUPPY_ID}",
+        f"{API_URL}/records/{puppy_id}",
         timeout=10
     )
 
@@ -67,11 +69,11 @@ def load_checkins():
     return pd.DataFrame(records)
 
 
-def get_health_records():
+def get_health_records(puppy_id):
     """Show an API error and return an empty frame so other tabs still render."""
 
     try:
-        return load_checkins()
+        return load_checkins(puppy_id)
 
     except (requests.RequestException, ValueError, KeyError) as exc:
         st.error(f"Unable to load health records: {exc}")
@@ -87,10 +89,16 @@ with st.sidebar:
     st.divider()
 
     st.subheader("Puppy Profile")
-    st.write(f"**Name:** {DEMO_PUPPY_NAME}")
-    st.write(f"**ID:** {DEMO_PUPPY_ID}")
+    puppy_id = st.text_input(
+        "Puppy ID", value=DEMO_PUPPY_ID, key="profile_puppy_id",
+        help="Keep the same ID to retrieve the same history. Use a different ID for another puppy."
+    ).strip()
+    puppy_name = st.text_input(
+        "Display name", value=DEMO_PUPPY_NAME, key="profile_puppy_name",
+        help="Display only; not saved to the backend."
+    ).strip()
 
-    st.caption("Single-puppy demonstration for MS2")
+    st.caption("Use a unique puppy ID. This prototype has no user accounts.")
 
     st.divider()
 
@@ -114,6 +122,13 @@ with st.sidebar:
         "prototype and does not replace veterinary care."
     )
 
+
+# IDs are used in URL paths, so accept only safe, unambiguous characters.
+if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", puppy_id):
+    st.error("Puppy ID must contain 1–64 letters, numbers, underscores or hyphens.")
+    st.stop()
+
+puppy_name = puppy_name or puppy_id
 
 # main page
 st.title("🐾 PawGuide")
@@ -148,7 +163,7 @@ with tab1:
         with col1:
             st.text_input(
                 "Puppy name",
-                value=DEMO_PUPPY_NAME,
+                value=puppy_name,
                 disabled=True
             )
 
@@ -202,8 +217,8 @@ with tab1:
 
         st.caption(
             "The photograph will be linked to this check-in. "
-            "The vision model currently runs in placeholder mode "
-            "and will not generate a classification."
+            "Classification results will be shown when the configured "
+            "vision model analyzes the photograph."
         )
 
         submitted = st.form_submit_button(
@@ -238,7 +253,7 @@ with tab1:
             # The backend-generated ID is needed for the separate image request.
             # A later upload failure must not discard the saved observation.
             try:
-                saved = save_checkin(record) #backend returned json response
+                saved = save_checkin(record, puppy_id) #backend returned json response
                 record_id = saved["record_id"]
 
                 st.success(
@@ -330,10 +345,10 @@ with tab2:
 
     st.caption(
         f"Displaying health observations for "
-        f"{DEMO_PUPPY_NAME} ({DEMO_PUPPY_ID})"
+        f"{puppy_name} ({puppy_id})"
     )
 
-    df = get_health_records()
+    df = get_health_records(puppy_id)
 
     if df.empty:
 
@@ -432,10 +447,10 @@ with tab3:
     st.header("Health History")
 
     st.caption(
-        f"Past check-ins for {DEMO_PUPPY_NAME}"
+        f"Past check-ins for {puppy_name}"
     )
 
-    df = get_health_records()
+    df = get_health_records(puppy_id)
 
     if df.empty:
 
