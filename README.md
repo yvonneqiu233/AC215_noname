@@ -125,7 +125,7 @@ RAG and Vision APIs. The current endpoints are:
 | `POST` | `/vision/predict` | Forward an image to the Vision API without saving a check-in |
 | `POST` | `/ask` | Retrieve evidence, evaluate sufficiency, generate and validate an answer or return a safe fallback |
 
-The backend uses Python's built-in **SQLite** database at
+The backend selects storage through `database.py` and `storage.py`. It uses Python's built-in **SQLite** database at
 `backend/runtime/pawguide.db` when run locally, or `/app/runtime/pawguide.db`
 inside its container. Two tables are created on startup:
 
@@ -138,8 +138,8 @@ inside its container. Two tables are created on startup:
 Uploaded image files are stored under `runtime/images/` alongside the SQLite
 file. In Docker, the named volume `backend_data:/app/runtime` preserves both
 records and images across normal container restarts and `docker compose down`
-(without `-v`). The raw image itself is **not** stored in a SQLite BLOB: the
-database stores the filename and analysis metadata.
+(without `-v`). The raw image itself is **not** stored in a database BLOB: the
+database stores the filename and analysis metadata. Cloud Run instead uses Cloud SQL PostgreSQL and GCS, as described in the MS4 persistent storage section below.
 
 The backend talks to other services using Compose DNS names and environment
 variables: `RAG_API_URL=http://rag-api:8001` and
@@ -806,7 +806,7 @@ curl -sS -X POST "$BACKEND_URL/ask" \
 
 The response includes retrieved evidence, an answer or safe fallback, and retrieval evaluation information. Faithfulness evaluation is included when an answer is generated.
 
-The backend also supports creating puppy health records, attaching classified images, and retrieving health history. These workflows were tested on Cloud Run, but local container storage is not durable across instance replacement.
+The backend also supports creating puppy health records, attaching classified images, and retrieving health history. These workflows were tested on Cloud Run in MS3, when instance-local storage was not durable. MS4 replaces that storage with Cloud SQL and GCS.
 
 ### Cloud Run Vision monitoring
 
@@ -830,12 +830,46 @@ MS4 extends RAG quality logging and Cloud Monitoring as described below.
 
 ### Known limitations
 
-The deployed backend currently stores SQLite health records and uploaded photographs on Cloud Run's ephemeral filesystem. These files are not guaranteed to persist across instance restarts or revisions.
-
-Durable cloud storage is a future improvement. The current deployment demonstrates API integration and model serving, not production-grade longitudinal data persistence.
+In MS3, the backend stored SQLite records and photographs on Cloud Run's ephemeral filesystem. MS4 addresses this limitation with managed relational and object storage (see below).
 
 
 ## Milestone 4: Application Integration, Testing and Monitoring
+
+### Persistent storage (MS4)
+
+The same backend code supports local and cloud environments without changing API contracts.
+
+| Resource | Local Docker Compose | Cloud Run |
+| --- | --- | --- |
+| Structured records and image metadata | SQLite (`/app/runtime/pawguide.db`) | Cloud SQL PostgreSQL (`pawguide-db`, database `pawguide`) |
+| Original uploaded images | `/app/runtime/images/` | Private GCS bucket `new-acp-workspace-pawguide-uploads`, prefix `images/` |
+| Persistence boundary | Named `backend_data` volume | External managed database and object storage |
+| Configuration | `DATABASE_BACKEND=sqlite`, `IMAGE_STORAGE_BACKEND=local` (defaults) | `DATABASE_BACKEND=postgresql`, `IMAGE_STORAGE_BACKEND=gcs` |
+
+`backend/database.py` manages schema initialization, transactions and parameterized SQL across SQLite and PostgreSQL. The cloud implementation uses SQLAlchemy, pg8000 and the Cloud SQL Python Connector with connection pooling. `backend/storage.py` manages image writes, reads and deletion in the local filesystem or GCS. The backend stores one image per check-in, with a generated filename and SHA-256 digest; Vision performs inference but does not own persistent records. GCS for user uploads is separate from the DVC artifact remote.
+
+#### Cloud deployment prerequisites
+
+The updated `scripts/deploy-backend.sh` assumes the following existing resources in `new-acp-workspace` (`us-east1`):
+
+- PostgreSQL 16 instance `pawguide-db`, connection name `new-acp-workspace:us-east1:pawguide-db`, database `pawguide`, user `pawguide_app`.
+- Private upload bucket `new-acp-workspace-pawguide-uploads` with uniform bucket-level access and public access prevention.
+- Secret Manager secret `pawguide-db-password` (enabled version 1), injected as `DB_PASSWORD`; never commit the password.
+- Runtime service account `214105608631-compute@developer.gserviceaccount.com` with Cloud SQL Client, Storage Object User on the upload bucket, and Secret Manager Secret Accessor on the password secret, in addition to existing service invocation and Vertex AI permissions.
+
+The Cloud SQL Python Connector uses the instance's public-IP connection path with authenticated connectivity. The script sets `INSTANCE_CONNECTION_NAME`, `DB_NAME`, `DB_USER`, `UPLOAD_BUCKET` and storage backend selectors. It does not provision these resources. `backend/.gcloudignore` excludes local environments, runtime data, coverage output and credentials from source uploads.
+
+```bash
+bash scripts/deploy-backend.sh
+```
+
+Coordinate deployments with the team because the service is shared. Do not expose the upload bucket publicly. The prototype lacks application-level authentication; use synthetic records and non-sensitive images only.
+
+#### Verified persistence
+
+On November 30, 2026 (ET), a synthetic check-in and a WebP image were saved using cloud revision `pawguide-backend-00010-w9x`. An independent PostgreSQL query confirmed the record; the GCS object listing confirmed the 186,696-byte image. After creating revision `pawguide-backend-00011-jzh` and routing 100% of traffic to it, the original history JSON was unchanged and the image bytes and SHA-256 were identical. The same experiment passed locally using SQLite and the `backend_data` volume after `docker compose up -d --no-deps --force-recreate backend`. Both environments used the same ResNet18 checkpoint and predicted `SoftPoop` for the test image. This validates storage and inference integration, not clinical accuracy or production load capacity.
+
+See [DESIGN.md](docs/DESIGN.md) for updated architecture diagrams and [TESTING.md](docs/TESTING.md) for validation details. The storage implementation was pushed in commit `fdce60b` on `milestone4`.
 
 ### Current RAG workflow
 
@@ -856,19 +890,18 @@ count, not a verified count for every DVC snapshot or cloud deployment.
 
 | Component | Local tests passed | Local coverage |
 | --- | ---: | ---: |
-| Backend | 126 | 94.66% |
+| Backend | 157 | 90.57% |
 | RAG API | 51 | 100% |
 | Vision | 78 | 54.59% |
 | Frontend | 29 | 81.12% |
-| Total component tests | 284 | Not aggregated |
+| Total component tests | 315 | Not aggregated |
 
 All four components exceed the 50% coverage gate. Vision serving-only coverage
 is 100%, distinct from overall Vision coverage. The local system integration
 suite recorded 11 passed and 1 skipped by default, and 12 passed with live Gemini
-enabled. Together with the component runs, this gives 296 passing tests across
-separate recorded local runs.
+enabled. The updated backend result and unchanged historical results for the other components sum to 315 component tests; adding the earlier 12-case live integration run gives 327 passes across separate recorded runs, not a single post-storage integration run. The earlier backend report recorded 126 tests and 94.66% coverage before the storage changes; the expanded code and 31 new tests were measured separately.
 
-Five GitHub Actions workflows have successful runs on `milestone4`: Backend,
+Five GitHub Actions workflows have previously recorded successful runs on `milestone4` (before storage commit `fdce60b`; its CI status has not been verified here): Backend,
 RAG API, Vision, Frontend and System Integration. Component workflows perform
 linting, tests, coverage checks, report uploads and Docker builds. The system
 workflow uses an isolated Compose stack and test fixtures without private GCP
@@ -888,7 +921,7 @@ outcome, HTTP status and latency. The event excludes raw questions and answers.
 RAG retrieval and Vision prediction events provide service-level diagnostics.
 Cloud Run collects service stdout and request logs automatically.
 
-The MS4 backend revision `pawguide-backend-00009-ccm` was deployed and verified
+The earlier MS4 backend revision `pawguide-backend-00009-ccm` was deployed and verified
 with health and live question-answering requests. Thirteen log-based counters
 and a Cloud Monitoring dashboard track evidence insufficiency, retry recovery,
 faithfulness failures, fallbacks and service outcomes. Six deliberately selected
@@ -939,7 +972,7 @@ independently exercised. Deployment procedures are documented in the MS3 section
 
 ### Remaining limitations
 
-- Cloud Run backend storage remains ephemeral; migration to durable managed storage is deferred. Local Compose uses a persistent named volume.
+- Cloud SQL and GCS persistence is verified across revision replacement; historical instance-local SQLite data is not migrated automatically. Database and object storage writes are not a single atomic transaction. Cloud SQL incurs ongoing provisioned-resource charges.
 - The prototype has no user authentication layer or clinical validation.
 - Live Gemini requires authorized credentials and may incur usage charges; it is not part of the credential-free CI run.
 - Monitoring is dashboard-based; automated alert policies are not configured.

@@ -44,8 +44,12 @@ flowchart TD
 flowchart TD
     U[Pet owner] --> UI[Streamlit frontend]
     UI --> B[FastAPI backend]
-    B --> DB[(SQLite observations and image metadata)]
-    B --> FS[(Uploaded image files)]
+    B --> DB[database.py]
+    B --> FS[storage.py]
+    DB --> DL[(Local SQLite)]
+    DB --> DC[(Cloud SQL PostgreSQL)]
+    FS --> FL[(Local image files)]
+    FS --> FC[(Cloud Storage images)]
     B --> R[RAG API]
     B --> V[Vision API]
     B --> G[Gemini on Vertex AI]
@@ -94,13 +98,15 @@ After restoring required DVC artifacts and configuring the GCP project and crede
 
 ```mermaid
 flowchart TD
-    F[Authorized client] --> B[Cloud Run: pawguide-backend]
+    F[Client] --> B[Cloud Run: pawguide-backend]
     subgraph GCP[Google Cloud: new-acp-workspace]
         B -->|Identity token| R[Cloud Run: pawguide-rag-api]
         B -->|Identity token| V[Cloud Run: pawguide-vision-api]
         B -->|Runtime service account| G[Vertex AI Gemini]
         R --> C[(ChromaDB service)]
-        B --> E[(Instance-local runtime storage)]
+        B -->|Cloud SQL Python Connector| DB[(Cloud SQL PostgreSQL)]
+        B -->|Runtime service account| S[(Private GCS upload bucket)]
+        SM[Secret Manager] -->|DB_PASSWORD| B
         B --> L[Cloud Logging]
         R --> L
         V --> L
@@ -111,7 +117,7 @@ flowchart TD
 
 The three API services are deployed in `us-east1`. The backend deployment script configures the runtime service account, private service URLs, `RAG_AUTH_ENABLED=true`, `VISION_AUTH_ENABLED=true`, `GCP_LOCATION=global` and `GEMINI_MODEL=gemini-3.5-flash-lite`. The backend obtains audience-specific identity tokens for calls to the private model APIs and uses Google credentials for Vertex AI. Local Compose instead mounts a credential file outside the repository. Credentials must not be committed.
 
-The diagram represents the deployed API architecture, not a claim that the Streamlit frontend is deployed on Cloud Run. The exact cloud ChromaDB host and networking configuration are not specified in the supplied deployment script. Backend instance-local SQLite and image storage are not durable across Cloud Run instance replacement and are not shared across replicas.
+The diagram represents the deployed API architecture, not a claim that the Streamlit frontend is deployed on Cloud Run. The exact cloud ChromaDB host and networking configuration are not specified in the supplied deployment script. The MS4 backend uses Cloud SQL PostgreSQL for records and metadata and a private GCS bucket for original images. These stores are independent of Cloud Run revisions and shared by backend instances. `database.py` and `storage.py` select the implementation using environment variables. Cloud SQL uses the Python Connector, SQLAlchemy and pg8000; the runtime identity accesses GCS and Secret Manager. The local defaults remain SQLite and filesystem storage. The cloud instance, bucket and password secret are provisioned separately from deployment.
 
 ### 4.3 Observability
 
@@ -159,7 +165,7 @@ flowchart TD
     F -->|Image and record ID| B
     B -->|Image bytes| V[Vision API]
     V -->|Prediction metadata| B
-    B --> IMG[(Image files)]
+    B --> IMG[(Local files or GCS)]
     B --> META[(checkin_images)]
     DB --> H[History response]
     META --> H
@@ -167,7 +173,7 @@ flowchart TD
     IMG -->|Image retrieval through backend| F
 ```
 
-`checkins` contains puppy ID, observation date, optional age and weight, appetite, activity, stool consistency and notes. `checkin_images` links at most one photograph to a check-in through a unique foreign key and stores its filename, SHA-256 hash, analysis status, predicted label, probabilities, model mode/version and notice. The image bytes remain on disk. History uses a left join so observations without images remain visible.
+`checkins` contains puppy ID, observation date, optional age and weight, appetite, activity, stool consistency and notes. `checkin_images` links at most one photograph to a check-in through a unique foreign key and stores its filename, SHA-256 hash, analysis status, predicted label, probabilities, model mode/version and notice. The image bytes remain in local filesystem storage or GCS, separate from the relational database. History uses a left join so observations without images remain visible.
 
 ### 5.4 Online question answering
 
@@ -255,9 +261,9 @@ sequenceDiagram
     actor U as Owner
     participant F as Frontend
     participant B as Backend
-    participant D as SQLite
+    participant D as SQLite or PostgreSQL
     participant V as Vision API
-    participant S as Image filesystem
+    participant S as Filesystem or GCS
     U->>F: Submit daily observation
     F->>B: POST /records
     B->>D: Insert check-in
@@ -279,7 +285,7 @@ sequenceDiagram
                 B->>S: Save validated image under generated filename
                 B->>D: Insert linked image metadata
                 alt Database insert fails
-                    B->>S: Remove newly written image
+                    B->>S: Attempt to remove newly written image
                     B-->>F: Error
                 else Saved
                     B-->>F: record_id, image_saved, analysis
@@ -296,8 +302,8 @@ sequenceDiagram
     actor U as Owner
     participant F as Frontend
     participant B as Backend
-    participant D as SQLite
-    participant S as Image filesystem
+    participant D as SQLite or PostgreSQL
+    participant S as Filesystem or GCS
     U->>F: Open Health History
     F->>B: GET /records/{puppy_id}
     B->>D: Query check-ins and optional image metadata
@@ -383,14 +389,16 @@ The configured ResNet18 model predicts one of four stool categories: `Diarrhoea`
 | 503 | Model-service communication/authentication failure or unavailable Gemini stage |
 | 500 | Unexpected internal error |
 
-A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image uploads are validated before permanent storage; generated filenames avoid user-controlled storage paths. Database transactions and cleanup reduce orphan-file risk, but filesystem and database writes are not a single atomic transaction.
+A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image uploads are validated before permanent storage; generated filenames avoid user-controlled storage paths. Database transactions and cleanup reduce orphan-file risk, but image storage and database writes are not a single atomic transaction; cleanup is best-effort.
 
 ## 8. Code organization
 
 | Path | Responsibility |
 |---|---|
 | `app/main.py` | Streamlit interface and backend HTTP calls |
-| `backend/main.py` | API routes, SQLite schema, image persistence, orchestration and quality logging |
+| `backend/main.py` | API routes, validation, service orchestration and quality logging |
+| `backend/database.py` | SQLite/PostgreSQL schema, connections, transactions and SQL helpers |
+| `backend/storage.py` | Local filesystem/GCS image operations |
 | `backend/llm.py` | Evidence-grounded Gemini generation |
 | `backend/retrieval_guard.py` | Passage relevance and evidence sufficiency assessment |
 | `backend/faithfulness_guard.py` | Generated-answer and citation assessment |
@@ -412,7 +420,7 @@ A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image
 - Offline indexing and training are excluded from normal startup to avoid unnecessary recomputation. The local ChromaDB image currently uses a floating `latest` tag, which limits exact environment reproducibility.
 - Evidence and faithfulness gates reduce unsupported answers but use LLM judgments rather than independent veterinary expert verification. The same configured model family is used for generation and evaluation. Citation support is not a guarantee of clinical accuracy or safety.
 - The assistant is question-based: `/ask` does not automatically incorporate saved puppy records, image predictions or conversation history. Record tracking and question answering are separate application flows.
-- Local SQLite and image files persist through ordinary container restarts using the named volume. Cloud Run instance-local storage is not durable or shared. Managed relational storage and object storage are future improvements, not implemented features.
+- Local SQLite and image files persist using the named volume. Cloud SQL and GCS preserve records and images across Cloud Run revision replacement. Both modes were verified experimentally. Historical SQLite records are not automatically migrated, and database/object writes are not atomic across services. The cloud database incurs ongoing costs.
 - The prototype uses puppy IDs without application-level authentication or authorization. Cloud service identity protects service-to-service calls but does not provide user-level record access control.
 - CI uses isolated retrieval data and synthetic vision weights to test service contracts. Live Gemini integration is opt-in and is not executed by the default CI workflow. Component UI tests and API-level system tests do not constitute full browser-level end-to-end automation.
 - Fresh-clone startup requires access to DVC artifacts and appropriate GCP credentials. The local stack has been exercised, but independent fresh-clone verification remains outstanding.
