@@ -44,3 +44,4 @@ integration-results.xml
 integration-logs.txt
 .pytest_cache/
 .ruff_cache/
+.Rhistory
