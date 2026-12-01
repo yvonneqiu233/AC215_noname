@@ -13,6 +13,28 @@ and Gemini on Vertex AI. It is an educational prototype, not a veterinary diagno
 - [Milestone 4 implementation and operational runbook](#milestone-4-application-integration-testing-and-monitoring)
 - [Vision evaluation pipeline](vision/pipelines/README.md)
 
+## Personalized assistant
+
+The Assistant includes the selected puppy's recent check-ins: owner-entered text,
+measurements, and saved Vision classification labels/probabilities. It uses up to
+14 check-ins in the last 30 calendar days. Original photographs are not sent to
+the LLM. Answers can cite owner records as `[Record ID]` and veterinary passages
+as `[1]`, `[2]`; expand **Health records used** to inspect the supplied context.
+Switch the sidebar puppy ID to use that puppy's records. Display names remain
+session-only; IDs do not provide access control.
+
+After updating the code, rebuild the changed services:
+
+```bash
+docker compose up -d --build backend frontend
+```
+
+Save a check-in (optionally with an image), then ask: "Summarize my recent
+check-ins and report the image model classifications, without medical advice."
+A missing history falls back to general reference-based answering. See
+[design](docs/DESIGN.md#personalized-answers-from-saved-check-ins) and
+[tests](docs/TESTING.md#personalized-check-in-context-tests) for details.
+
 ## Run PawGuide
 
 Run commands from the repository root. Install Docker with Compose, Python 3,

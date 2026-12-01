@@ -3,6 +3,8 @@
 
 import os
 
+from health_context import HEALTH_CONTEXT_RULES, context_text
+
 from google import genai
 from google.genai import types
 
@@ -110,9 +112,54 @@ Rules:
 """
 
 
+PERSONAL_ANSWER_INSTRUCTION = """
+When answering about changes or summarizing health history:
+- Start from the code-computed observed_changes, select the comparisons relevant
+  to the question, and cite their record IDs. Translate these facts into plain
+  language rather than repeating the JSON or listing each check-in. For example,
+  unchanged Reduced appetite/activity means both categories stayed Reduced at the
+  recorded check-ins, not that they kept decreasing. Report weight delta exactly
+  without calling it slight. A sequence of different stool labels alone does not
+  establish worsening or fluctuation. Preserve gaps and unavailable observations.
+- Lead with a concise synthesis of the observed pattern, not a daily roll call.
+  Describe unchanged observations, directional changes, reversals or fluctuations
+  only where the supplied records support them. An unchanged pattern is a valid
+  finding; do not invent a trend to make the answer sound analytical.
+- Compare the earliest and latest available observations for the relevant fields,
+  and check intermediate entries before describing a steady trend. Matching
+  endpoints can conceal a reversal. Cite the supporting [Record ID] references.
+- Connect relevant indicators when their recorded patterns coincide or differ,
+  without implying causation. Do not treat Increased appetite/activity as inherently
+  better, or order stool-model categories as a clinical severity scale.
+- Prefer one or two synthesis paragraphs with selected supporting comparisons.
+  List each day's values only if the user explicitly requests a daily breakdown.
+- Distinguish recorded changes from clinical improvement or deterioration. Say
+  "returned to the recorded Normal category" rather than claiming recovery.
+  Repeated Reduced entries mean Reduced at those check-ins, not proof of continuous
+  symptoms or unchanged severity between them.
+- Mention material missing dates/values, same-day duplicates or limited observations.
+  One observation cannot establish a trend. Do not interpolate missing days or claim
+  a trend across the entire 30-day window if only a few dates were recorded.
+- For notes and model predictions, preserve their source and uncertainty. If the
+  question also asks for medical advice, separate the descriptive pattern from
+  the reference-supported interpretation and say what cannot be determined.
+- For monitoring questions, organize the answer around the observed pattern,
+  a short set of directly relevant reference-supported monitoring points, and
+  material limits. Explain which existing observations each point relates to.
+  Distinguish already recorded findings from additional signs to watch for.
+  Do not reproduce an entire general checklist simply because it was retrieved.
+- For purely descriptive questions, answer the question without adding an unrelated
+  medical-advice disclaimer or discussing the retrieval system. No supplied passages
+  means no references were supplied to this generation step, not proof that the
+  retrieval service returned nothing or the knowledge base contains no information.
+- Never cite health records with bare [4] or [4, 5, 6]. Use separate [Record 4],
+  [Record 5], [Record 6] citations. Bare numeric citations are veterinary sources.
+"""
 
 
-def generate_answer(question: str, passages: list[dict]) -> str:
+
+def generate_answer(question: str, passages: list[dict], health_context: dict | None = None,
+                    citation_feedback: list[str] | None = None) -> str:
     """Generate an answer from passages returned by the RAG API."""
 
     project = os.environ["GCP_PROJECT"]
@@ -135,6 +182,8 @@ def generate_answer(question: str, passages: list[dict]) -> str:
 Veterinary reference passages:
 {context or "No passages retrieved."}
 
+{context_text(health_context)}
+
 User question:
 {question}
 
@@ -142,11 +191,24 @@ Provide a helpful, evidence-grounded answer.
 Cite the relevant passages by their source numbers.
 """
 
+    if health_context is not None:
+        prompt += (
+            "\nAllowed health record citations: "
+            + ", ".join(f"[Record {r['id']}]" for r in health_context["records"])
+            + "\nAllowed veterinary citations: "
+            + (", ".join(f"[{i}]" for i in range(1, len(passages) + 1)) or "None")
+        )
+    if citation_feedback:
+        prompt += "\nRegenerate the answer correcting these citation errors:\n" + "\n".join(citation_feedback)
+
     response = client.models.generate_content(
         model=MODEL_NAME,
         contents=prompt,
         config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
+            system_instruction=SYSTEM_INSTRUCTION + (
+                HEALTH_CONTEXT_RULES + PERSONAL_ANSWER_INSTRUCTION
+                if health_context is not None else ""
+            ),
             temperature=0.2,
             max_output_tokens=1000,
         ),

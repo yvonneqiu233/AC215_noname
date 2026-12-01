@@ -203,7 +203,18 @@ with tab1:
 
             stool_consistency = st.selectbox(
                 "Stool consistency (owner observation)",
-                ["Unknown", "Formed", "Soft", "Loose", "Watery"]
+                ["Unknown", "Normal", "SoftPoop", "Diarrhoea", "LackOfWater"],
+                format_func=lambda value: {
+                    "Unknown": "Unknown / Not sure",
+                    "Normal": "Normal (formed)",
+                    "SoftPoop": "SoftPoop (soft)",
+                    "Diarrhoea": "Diarrhoea (loose / watery)",
+                    "LackOfWater": "LackOfWater (hard / dry)",
+                }[value],
+                help=(
+                    "Choose the closest appearance. These categories match the image model. "
+                    "LackOfWater is a category label, not confirmation of dehydration."
+                ),
             )
 
         notes = st.text_area("Additional observations")
@@ -611,7 +622,8 @@ with tab4:
 
     st.write(
         "Ask a question about your puppy's health and get "
-        "an AI-generated answer grounded in veterinary documents."
+        "an answer informed by this puppy’s recent check-ins, image classification "
+        "results, and veterinary documents. Original photos are not sent to the assistant."
     )
 
     question = st.text_area(
@@ -633,7 +645,8 @@ with tab4:
                         f"{API_URL}/ask",
                         json={
                             "question": question.strip(),
-                            "top_k": 3
+                            "top_k": 3,
+                            "puppy_id": puppy_id,
                         },
                         timeout=120
                     )
@@ -646,7 +659,27 @@ with tab4:
 
                     # Display Gemini-generated answer
                     st.subheader("PawGuide's Answer")
+                    if result.get("answer_mode") == "record_summary_fallback":
+                        st.caption("Saved-record summary only; a medical interpretation could not be verified.")
                     st.markdown(answer)
+
+                    health_context = result.get("health_context")
+                    if health_context is not None:
+                        st.caption(
+                            f"Puppy: {health_context['puppy_id']} · "
+                            f"{health_context['window_start']} to {health_context['window_end']} · "
+                            f"{health_context['record_count']} check-ins supplied"
+                        )
+                        if not health_context["records"]:
+                            st.info("No recent check-ins found for this puppy. This answer uses veterinary references only.")
+                        else:
+                            with st.expander("Health records used"):
+                                st.caption("Owner observations and Vision model predictions; not diagnoses. [Record ID] refers to the records below.")
+                                if health_context["has_more_records"]:
+                                    st.info("Only the latest 14 check-ins in this 30-day window were supplied.")
+                                for record in health_context["records"]:
+                                    st.write(f"Record {record['id']} — {record['observation_date']}")
+                                    st.json(record)
 
                     # Display retrieved passages as supporting sources
                     st.subheader("Sources")
@@ -656,7 +689,7 @@ with tab4:
 
                     else:
                         st.caption(
-                            "References [1], [2], [3] correspond to "
+                            "Numbered citations in the answer correspond to "
                             "the retrieved veterinary passages below."
                         )
 

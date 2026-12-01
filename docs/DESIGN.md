@@ -332,7 +332,7 @@ FastAPI exposes interactive OpenAPI documentation at `/docs` for each API. The f
 | POST `/vision/predict` | Multipart `file` | 200: Vision result; no record persistence |
 | POST `/records/{record_id}/image` | Record ID and multipart `file` | 200: `record_id`, `image_saved`, `analysis` |
 | GET `/records/{record_id}/image` | Record ID | 200: Original image bytes |
-| POST `/ask` | `question`, optional `top_k` | 200: `question`, `answer`, `passages`, `retrieval_evaluation`; `faithfulness_evaluation` when evaluated |
+| POST `/ask` | `question`, optional `top_k` and `puppy_id` | 200: `question`, `answer`, `passages`, `retrieval_evaluation`; `faithfulness_evaluation` when evaluated |
 
 Example check-in request:
 
@@ -443,3 +443,114 @@ A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image
 
 Additional testing results, coverage reports, and CI configurations
 are documented in [TESTING.md](TESTING.md).
+
+
+## Personalized answers from saved check-ins
+
+`POST /ask` accepts optional `puppy_id` (1–64 letters, numbers, underscores or
+hyphens). Omitting it preserves the original general RAG behavior. The UI sends
+the currently selected ID. This selector is not authentication or authorization;
+the prototype still has no user accounts or record-level access control.
+
+`health_context.py` queries existing check-ins and their linked image metadata
+using the selected ID. It selects the latest 14 records within the inclusive
+30-calendar-day window ending on the backend's current date, excludes future
+dates, and presents those records in chronological order. Notes are capped at
+1,000 characters per record with a truncation flag. The response includes
+`health_context` with the window, count, limit, additional-record flag, and the
+actual bounded records supplied to Gemini. No history produces an empty context;
+a database failure produces HTTP 503 rather than silently discarding history.
+
+Text observations and successful Vision labels/class probabilities are supplied
+to evidence evaluation, generation and faithfulness evaluation. Failed or absent
+image analysis is explicitly marked. Original photos are **not** read or sent to
+Gemini. The final three selected records provide a short contextual addition to
+the retrieval query, including at most 200 note characters per record. Personal
+records remain in the existing database, not in the shared veterinary index.
+
+Medical claims still require veterinary references. The evidence judge must
+explicitly return `requires_medical_evidence: false` to allow a purely descriptive
+record summary without relevant passages. Generation and faithfulness evaluation
+still run for that summary. Questions about clinical improvement or treatment
+require medical evidence. An unavailable retrieval service still returns an error,
+even for a summary. Guard judgments are model-based and can make mistakes.
+
+Owner observations use dates and `[Record ID]` references; veterinary references
+retain numeric `[1]`, `[2]` citations. Model classifications are predictions, not
+diagnoses; the assistant must not claim to have viewed images. Missing days do not
+imply health or establish continuous symptom duration. Record text is treated as
+untrusted data, not instructions. The UI shows the selected context separately
+from veterinary sources, including empty-history and truncation information.
+
+Personalized requests skip detailed local evaluation JSONL logging, even when
+`ENABLE_RAG_EVAL_LOGGING=true`, to avoid saving generated personal summaries there.
+Aggregate quality events remain enabled. User observations are sent to the
+configured Gemini service and a bounded excerpt to the local RAG encoder.
+
+
+Owner stool observations now use the model's canonical category names: `Normal`,
+`SoftPoop`, `Diarrhoea`, `LackOfWater`, plus `Unknown`. The UI adds appearance
+hints (formed, soft, loose/watery, hard/dry). `LackOfWater` is a category label,
+not confirmation of dehydration. Stored values use the canonical names; existing
+`Formed`, `Soft`, `Loose` and `Watery` records remain unchanged and readable.
+Matching category vocabularies does not make owner observations ground truth or
+resolve conflicts with predictions automatically.
+
+
+### Partial answers when a medical evidence gate fails
+
+When a personalized request has saved records but the workflow returns a fallback
+(insufficient evidence, no relevant passages, or failed faithfulness), the API
+returns a deterministic summary of the last three supplied check-ins instead of
+a blanket refusal. It reports exact dates, owner observations, saved Vision labels
+and bounded note excerpts, then explains that medical interpretation could not be
+verified. No extra LLM generation or new medical claims are introduced. The response
+sets `answer_mode: record_summary_fallback`; failed gate metadata remains unchanged
+and quality logs retain the failure outcome. The UI labels this as a saved-record
+summary. Empty history and service errors retain their existing behavior.
+
+
+### Trend-first generated answers
+
+Personalized generation now leads with observed patterns rather than a daily list.
+It compares earliest/latest observations and intermediate reversals, relates
+indicators without inferring causation, cites record IDs and acknowledges missing
+dates. Unchanged categories are a valid descriptive finding; they do not establish
+continuous symptoms, stable severity or clinical recovery. Both judges receive the
+same distinction between record-supported comparisons and medical interpretations.
+This is a prompt-level change, not a numeric trend estimator. The deterministic
+record-summary fallback remains a factual listing when the evidence gates fail.
+Live generation style still needs confirmation after rebuilding the backend.
+
+
+### Citation ID validation
+
+Before accepting a generated answer, the backend checks numeric veterinary
+citations against the supplied passage count and `[Record ID]` citations against
+the selected records. Invalid IDs or record citation syntax trigger at most one
+regeneration with correction feedback. If still invalid, the answer fails the
+faithfulness gate even if the LLM judge approves it. The existing record-summary
+fallback remains available. This validates IDs and syntax, not the semantic
+claim-to-source relationship (especially when record IDs overlap passage numbers);
+the faithfulness judge still evaluates that relationship.
+### Deterministic comparisons for personalized answers
+
+`backend/health_context.py::compute_record_changes` adds `observed_changes` to
+the selected health context before evidence evaluation, answer generation and
+faithfulness evaluation. All three stages receive the same comparisons alongside
+the original records. Each comparison retains supporting record IDs and dates.
+
+The calculation distinguishes unchanged categories from different recorded
+categories, detects matching endpoints with intermediate differences, computes
+the exact first-to-last weight difference using decimal arithmetic, and identifies
+gaps between supplied dates and multiple check-ins on one date. Missing, invalid
+or unknown observations are excluded explicitly. Comparisons cover only the
+selected records, not the entire requested window or omitted records.
+
+Owner/model comparisons recognize Formed/Normal and Soft/SoftPoop as equivalent
+appearance categories. Unknown, ambiguous legacy categories and unsuccessful
+image analyses are not comparable. The latest comparison always refers to the
+latest supplied record, even if its image analysis is unavailable. No category
+ordering, diagnosis, symptom continuity or clinical significance is computed.
+Free-text notes remain original observations rather than algorithmically inferred
+trends. The existing deterministic fallback remains a factual record listing.

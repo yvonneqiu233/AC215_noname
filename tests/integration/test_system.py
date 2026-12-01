@@ -405,3 +405,37 @@ def test_record_image_round_trip(record, image_bytes):
     )
 
     assert duplicate.status_code == 409
+
+
+@pytest.mark.skipif(
+    os.getenv("RUN_LIVE_LLM_TESTS") != "1",
+    reason="Live Gemini calls require explicit opt-in",
+)
+def test_live_personalized_summary(record, image_bytes):
+    """Use saved text and real Vision output in a Gemini record summary."""
+    record_id = record["record_id"]
+    uploaded = requests.post(
+        f"{BACKEND_URL}/records/{record_id}/image",
+        files={"file": ("context.png", image_bytes, "image/png")},
+        timeout=90,
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    response = requests.post(
+        f"{BACKEND_URL}/ask",
+        json={"question": "Summarize my saved check-in and report its image model label, without medical advice.",
+              "puppy_id": record["puppy_id"]},
+        timeout=180,
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    context = result["health_context"]
+    assert context["puppy_id"] == record["puppy_id"]
+    assert context["record_count"] == 1
+    saved = context["records"][0]
+    assert saved["id"] == record_id
+    assert saved["notes"] == record["payload"]["notes"]
+    label = saved["image_analysis"]["predicted_label"]
+    assert label == uploaded.json()["analysis"]["predicted_label"]
+    assert result["faithfulness_evaluation"]["faithful"] is True
+    assert label.lower() in result["answer"].lower()
+    assert f"[Record {record_id}]" in result["answer"]

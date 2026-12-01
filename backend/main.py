@@ -31,6 +31,7 @@ from database import (
     initialize_database,
 )
 from faithfulness_guard import evaluate_faithfulness
+from health_context import citation_errors, load_health_context, record_summary_fallback, retrieval_query
 from llm import generate_answer
 from retrieval_guard import evaluate_evidence
 from storage import (
@@ -226,6 +227,7 @@ class AskRequest(BaseModel):
     """Bound the number of source passages requested from the retrieval API."""
     question: str = Field(min_length=1)
     top_k: int = Field(default=3, ge=1, le=20)
+    puppy_id: str | None = Field(default=None, min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
 
 # POST /ask forwards the question to RAG API POST /retrieve.
 # The returned passages include source/page/text/distance supplied by RAG.
@@ -277,7 +279,22 @@ def ask_pawguide(request: AskRequest):
 
     try:
         # Execute the existing RAG workflow.
-        result = run_rag_workflow(request, quality)
+        health_context = None
+        if request.puppy_id is not None:
+            try:
+                health_context = load_health_context(request.puppy_id)
+            except Exception as exc:
+                raise HTTPException(status_code=503, detail="Health records unavailable") from exc
+        if health_context is None:
+            result = run_rag_workflow(request, quality)
+        else:
+            result = run_rag_workflow(request, quality, health_context)
+            result["health_context"] = health_context
+            if quality["fallback_used"] and health_context["records"]:
+                result["answer"] = record_summary_fallback(health_context)
+                result["answer_mode"] = "record_summary_fallback"
+                # Keep the failed gate outcome; a partial summary is not a medical success.
+                quality["record_summary_returned"] = True
 
         quality["http_status"] = 200
 
@@ -304,19 +321,22 @@ def ask_pawguide(request: AskRequest):
         log_rag_quality(quality, started_at)
 
 
-def run_rag_workflow(request: AskRequest, quality: dict):
+def run_rag_workflow(request: AskRequest, quality: dict, health_context: dict | None = None):
     """Retrieve, judge, optionally retry, then generate an answer.
 
     The quality dictionary is shared with the endpoint wrapper
     so that monitoring signals can be updated during execution.
     """
 
+    context_args = {"health_context": health_context} if health_context is not None else {}
+    has_records = bool(health_context and health_context["records"])
+
     def retrieve(top_k: int) -> list[dict]:
         try:
             response = requests.post(
                 f"{RAG_API_URL.rstrip('/')}/retrieve",
                 json={
-                    "query": request.question,
+                    "query": retrieval_query(request.question, health_context),
                     "top_k": top_k,
                 },
                 headers=get_rag_auth_headers(),
@@ -358,7 +378,7 @@ def run_rag_workflow(request: AskRequest, quality: dict):
     retry_performed = False
     evaluations = []
 
-    if not passages:
+    if not passages and not has_records:
         # No retrieved evidence means the evidence gate has failed.
         quality["initial_evidence_sufficient"] = False
         quality["final_evidence_sufficient"] = False
@@ -377,7 +397,7 @@ def run_rag_workflow(request: AskRequest, quality: dict):
 
     # 2. Evaluate initial evidence
     try:
-        judgment = evaluate_evidence(request.question, passages)
+        judgment = evaluate_evidence(request.question, passages, **context_args)
 
     except Exception as exc:
         logger.exception("Evidence evaluation failed")
@@ -421,7 +441,7 @@ def run_rag_workflow(request: AskRequest, quality: dict):
 
             try:
                 judgment = evaluate_evidence(
-                    request.question, passages
+                    request.question, passages, **context_args
                 )
 
             except Exception as exc:
@@ -478,8 +498,9 @@ def run_rag_workflow(request: AskRequest, quality: dict):
         if score >= 1
     ]
 
-    if not relevant_passages:
-    # No usable passages remain after relevance filtering.
+    record_only_answer = (has_records and judgment.get("requires_medical_evidence") is False)
+    if not relevant_passages and not record_only_answer:
+        # No usable passages remain after relevance filtering.
         quality["fallback_used"] = True
         quality["outcome"] = "no_relevant_passages"
 
@@ -495,8 +516,16 @@ def run_rag_workflow(request: AskRequest, quality: dict):
 
     try:
         answer = generate_answer(
-            request.question, relevant_passages
+            request.question, relevant_passages, **context_args
         )
+        invalid_citations = citation_errors(answer, len(relevant_passages), health_context)
+        if invalid_citations:
+            # One bounded regeneration; never guess what a malformed citation meant.
+            answer = generate_answer(
+                request.question, relevant_passages,
+                citation_feedback=invalid_citations, **context_args,
+            )
+            invalid_citations = citation_errors(answer, len(relevant_passages), health_context)
 
     except Exception as exc:
         raise HTTPException(
@@ -510,7 +539,15 @@ def run_rag_workflow(request: AskRequest, quality: dict):
             request.question,
             answer,
             relevant_passages,
+            **context_args,
         )
+        if invalid_citations:
+            faithfulness = {
+                **faithfulness,
+                "faithful": False,
+                "unsupported_claims": faithfulness.get("unsupported_claims", []) + invalid_citations,
+                "reason": "Citation ID validation failed after regeneration.",
+            }
 
     except Exception as exc:
         raise HTTPException(
@@ -524,8 +561,8 @@ def run_rag_workflow(request: AskRequest, quality: dict):
     # Keep the raw answer for offline evaluation.
     raw_answer = answer
 
-    # Log evaluation details locally, not in the public API.
-    if os.getenv("ENABLE_RAG_EVAL_LOGGING", "false").lower() == "true":
+    # Avoid persisting personal summaries in optional detailed evaluation logs.
+    if health_context is None and os.getenv("ENABLE_RAG_EVAL_LOGGING", "false").lower() == "true":
         try:
             EVAL_LOG_PATH.parent.mkdir(
                 parents=True, exist_ok=True

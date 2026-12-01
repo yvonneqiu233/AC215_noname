@@ -4,6 +4,8 @@
 import json
 import os
 
+from health_context import HEALTH_CONTEXT_RULES, context_text
+
 from google import genai
 from google.genai import types
 
@@ -52,10 +54,11 @@ Return valid JSON containing:
 """
 
 
-def evaluate_evidence(question: str, passages: list[dict]) -> dict:
+def evaluate_evidence(question: str, passages: list[dict], health_context: dict | None = None) -> dict:
     """Judge passage relevance and collective evidence sufficiency."""
 
-    if not passages:
+    has_records = bool(health_context and health_context.get("records"))
+    if not passages and not has_records:
         return {
             "relevance_scores": [],
             "evidence_sufficient": False,
@@ -73,9 +76,21 @@ def evaluate_evidence(question: str, passages: list[dict]) -> dict:
         for i, passage in enumerate(passages, start=1)
     )
 
+    personal_rules = ""
+    if has_records:
+        personal_rules = HEALTH_CONTEXT_RULES + """
+Return an additional requires_medical_evidence boolean. Set it false ONLY for
+purely descriptive record summaries/comparisons with no medical interpretation
+or advice. For those questions, evidence_sufficient may be true based on health
+records alone. For medical questions (including whether the puppy is clinically
+improving), set requires_medical_evidence true; owner records cannot replace
+veterinary evidence. Both fields must be booleans.
+"""
     prompt = f"""
 Dog owner's question:
 {question}
+
+{context_text(health_context)}
 
 Retrieved passages:
 {context}
@@ -91,7 +106,7 @@ in the same order as the passages.
         model=MODEL_NAME,
         contents=prompt,
         config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
+            system_instruction=SYSTEM_INSTRUCTION + personal_rules,
             temperature=0,
             max_output_tokens=1000,
             response_mime_type="application/json",
@@ -118,7 +133,14 @@ in the same order as the passages.
     if not isinstance(judgment.get("reason"), str):
         raise ValueError("Invalid judgment reason.")
 
+    extra = {}
+    if has_records:
+        if type(judgment.get("requires_medical_evidence")) is not bool:
+            raise ValueError("Invalid medical evidence requirement.")
+        extra["requires_medical_evidence"] = judgment["requires_medical_evidence"]
+
     return {
+        **extra,
         "relevance_scores": scores,
         "evidence_sufficient": judgment["evidence_sufficient"],
         "reason": judgment["reason"],

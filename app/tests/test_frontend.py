@@ -58,7 +58,7 @@ def api(monkeypatch):
 
             return make_response({"status": "ok"})
 
-        if url == f"{API_URL}/records/puppy_001":
+        if url.startswith(f"{API_URL}/records/"):
             if state["records_error"]:
                 raise state["records_error"]
 
@@ -303,12 +303,12 @@ def test_custom_checkin_payload(api):
     widget(
         at.selectbox,
         "Stool consistency (owner observation)",
-    ).select("Loose")
+    ).select("LackOfWater")
 
     widget(
         at.text_area,
         "Additional observations",
-    ).set_value("  Loose stool this morning.  ")
+    ).set_value("  Hard stool this morning.  ")
 
     save_checkin(at)
 
@@ -321,8 +321,8 @@ def test_custom_checkin_payload(api):
             "weight_kg": 5.2,
             "appetite": "Reduced",
             "activity": "Normal",
-            "stool_consistency": "Loose",
-            "notes": "Loose stool this morning.",
+            "stool_consistency": "LackOfWater",
+            "notes": "Hard stool this morning.",
         },
         timeout=10,
     )
@@ -472,6 +472,7 @@ def test_assistant_request_contract(api):
         json={
             "question": "What causes puppy diarrhea?",
             "top_k": 3,
+            "puppy_id": "puppy_001",
         },
         timeout=120,
     )
@@ -578,3 +579,36 @@ def test_assistant_invalid_response(api, payload):
         at.error,
         "Unexpected backend response",
     )
+
+
+def test_assistant_uses_selected_puppy(api):
+    at = run_app()
+    widget(at.text_input, "Puppy ID").set_value("puppy_two").run()
+    ask_question(at, "How has appetite changed?")
+    assert api["post"].call_args.kwargs["json"]["puppy_id"] == "puppy_two"
+
+
+def test_record_fallback_is_identified_as_partial_answer(api):
+    api["answer"]["answer_mode"] = "record_summary_fallback"
+    at = ask_question(run_app(), "What changed and what should I do?")
+    assert contains(at.caption, "Saved-record summary only")
+
+
+@pytest.mark.parametrize("has_records", [True, False])
+def test_assistant_displays_health_context(api, has_records):
+    api["answer"]["health_context"] = {
+        "puppy_id": "puppy_001", "window_start": "2026-11-01",
+        "window_end": "2026-11-30", "record_count": int(has_records),
+        "has_more_records": has_records,
+        "records": [{"id": 17, "observation_date": "2026-11-30",
+                     "notes": "Three stools", "image_analysis": {"predicted_label": "SoftPoop"}}]
+        if has_records else [],
+    }
+    at = ask_question(run_app(), "What should I monitor?")
+    assert contains(at.caption, "2026-11-01 to 2026-11-30")
+    if has_records:
+        assert any(e.label == "Health records used" for e in at.expander)
+        assert contains(at.markdown, "Record 17")
+        assert contains(at.info, "latest 14")
+    else:
+        assert contains(at.info, "No recent check-ins")

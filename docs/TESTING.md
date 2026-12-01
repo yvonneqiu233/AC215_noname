@@ -231,3 +231,111 @@ The results above are based on recorded terminal output, separate from automated
 - [Successful CI workflows overview](../evidence/MS4_CI_all_workflows_success.png)
 
 Detailed workflow configurations and automated test source files are available in the repository. Runtime logging and monitoring evidence are linked in [DESIGN.md](DESIGN.md).
+
+
+## Personalized check-in context tests
+
+The personalized-answer change adds `backend/tests/test_health_context.py` for
+SQLite selection, puppy isolation, date/record limits, text truncation, missing
+and invalid image metadata, context propagation through all RAG stages, medical
+evidence requirements, prompt construction, explicit database errors and ID
+validation. Existing non-personalized tests continue to exercise backward
+compatibility. Frontend tests now check the selected puppy ID and context display.
+These tests run in the existing backend/frontend CI jobs; no separate workflow
+is required.
+
+`test_live_personalized_summary` in the integration suite is opt-in with
+`RUN_LIVE_LLM_TESTS=1`. It creates a synthetic record, attaches an image through
+Vision, and checks that a real Gemini summary cites the record and reports its
+saved model label. It requires a compatible configured Gemini model and valid
+credentials. Default integration CI skips both live Gemini cases. Historical
+counts and coverage above predate this change.
+
+Run from the repository root after rebuilding the backend and frontend:
+
+```bash
+(cd backend && uv sync --locked --python 3.11 && uv run --no-sync pytest -q --cov=. --cov-report=term-missing)
+(cd app && uv sync --locked --python 3.13 && uv run --no-sync pytest -q --cov=. --cov-report=term-missing)
+RUN_LIVE_LLM_TESTS=1 uv run --project backend pytest tests/integration/test_system.py -k personalized -v
+```
+
+The live test writes synthetic records/images to the running application's store.
+It tests real service integration, not clinical correctness or browser automation.
+The new code has not yet been verified with a live personalized Gemini request.
+
+
+Local verification for this change: all 32 frontend component tests passed.
+A separate in-memory SQLite smoke check exercised the production context query
+with a minimal SQLite adapter (not the Cloud SQL connector), including isolation,
+ordering, date/record bounds, note truncation and saved labels. Modified Python
+files passed syntax checks and `git diff --check` passed. Full backend pytest and
+new coverage measurement remain unverified: the available environment lacked
+required packages and network DNS prevented locked dependency installation.
+The new tests are included in the source tree for execution in the existing CI
+configuration; no successful CI run is claimed here.
+
+
+Partial-answer regression tests: `tests/test_record_summary.py` covers exact saved
+labels, conflicting observations, unavailable predictions, bounded scope and note
+escaping. All seven standalone tests passed locally. Endpoint regression tests in
+`test_health_context.py` additionally check evidence and faithfulness failures keep
+the record summary without exposing a rejected generated answer; these remain
+pending the full backend dependency environment. Frontend tests cover the partial
+answer caption. No live personalized Gemini success is claimed by these tests.
+
+
+### Browser observations, December 1, 2026 (ET)
+
+Three questions were manually submitted through the running Streamlit UI: appetite
+and activity trends, owner/model stool comparisons, and reference-based monitoring
+for stool changes. All returned answers. Trend synthesis was present but added
+unrequested reference-availability commentary. Comparison reproduced a misleading
+contrast between legacy Formed and Normal. The monitoring answer repeated general
+checklists and used record IDs as numeric veterinary citations despite only two
+sources. These observations motivated updated prompt instructions and deterministic
+citation ID validation with one regeneration attempt.
+
+The ten standalone citation tests and seven record-summary tests passed locally.
+Endpoint retry/fallback tests were added to `test_health_context.py` but the full
+backend suite remains unverified in this environment. Post-change live behavior
+requires a backend rebuild; Docker socket access was denied to the assistant, so
+these browser observations describe the running version before the latest fixes.
+
+
+### Post-rebuild browser retest, December 1, 2026 (ET)
+
+After the user rebuilt the backend, the same three questions were submitted again
+through Streamlit. All returned generated answers. In this run, personal-record
+citations consistently used `[Record 4]`, `[Record 5]`, `[Record 6] and the medical
+answer used veterinary citations `[1]` and `[2]`. The comparison correctly identified
+Unknown as a missing owner assessment and no longer called Formed/Normal a contrast,
+but did not explicitly explain their equivalence. Purely descriptive answers no
+longer added the previous unrequested medical disclaimer.
+
+Remaining qualitative issues: daily detail repeated the trend conclusion; the
+monitoring answer still repeated a broad reference checklist. Its phrases
+"consistent reductions" and "fluctuated" overstated what unchanged categorical
+levels and the supplied label sequence establish. It also characterized a recorded
+weight difference as "slight" without a defined clinical threshold. These are
+observed limitations, not a claim that response quality is fully resolved. Each
+question was tested once after the rebuild; this is not a robustness evaluation.
+### Code-computed record comparisons (December 1, 2026)
+
+Run the isolated, cloud-independent checks from `backend/`:
+
+```bash
+python -m pytest -q tests/test_record_changes.py tests/test_citations.py tests/test_record_summary.py
+```
+
+Result in the development environment: **29 passed**, including 12 new comparison
+cases. They cover the three-record example (unchanged Reduced categories, exact
+weight difference of -0.13 kg, missing date and latest owner/model disagreement),
+intermediate changes hidden by matching endpoints, same-day records, invalid or
+missing weights, legacy aliases, missing/unknown categories, failed image analysis
+and empty history. The existing API propagation test now also checks that computed
+comparisons reach generation and both evaluation stages; that API test remains
+unrun locally because the full backend dependencies are unavailable.
+
+These checks validate computed facts, not generated answer quality. A backend
+rebuild and live UI retest are still required for this change. The previously
+recorded browser results above predate the computed comparisons.
