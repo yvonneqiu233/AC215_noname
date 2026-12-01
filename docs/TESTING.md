@@ -235,6 +235,33 @@ Detailed workflow configurations and automated test source files are available i
 
 ## Personalized check-in context tests
 
+**CI verification update — December 1, 2026 (ET):** The GitHub Actions run for
+commit `5b4735dc5035b5879546e178edeeecd5c750bd32` completed with **207 backend tests
+passed** and **93.16% backend coverage**. All **21 cases** in
+`test_health_context.py` passed; `health_context.py` had **100% line coverage**.
+This supersedes the earlier local-only verification limitations recorded below.
+The 207 cases include the team's existing tests and the 50 newly added backend
+cases; they are not all new tests. Frontend and System Integration CI also
+succeeded for this commit. These statuses do not establish that the opt-in live
+personalized Gemini test ran.
+
+Screenshots were captured directly from GitHub Actions in Chrome on December 1,
+2026 (ET), without altering the displayed results:
+
+| Evidence | What it shows |
+|---|---|
+| [Commit CI status](../evidence/MS4_personalized_commit_ci_success.png) | Commit `5b4735d` and all three successful checks |
+| [Health context tests](../evidence/MS4_personalized_health_context_tests.png) | All 21 health-context cases marked PASSED |
+| [Record comparison and summary tests](../evidence/MS4_personalized_record_comparison_tests.png) | 12 comparison cases and 7 fallback-summary cases marked PASSED |
+| [Backend coverage and test summary](../evidence/MS4_personalized_backend_ci_coverage.png) | 207 passed, 93.16% overall coverage, 100% for `health_context.py` |
+
+Sources: [backend job and logs](https://github.com/yvonneqiu233/AC215_noname/actions/runs/46701933089/job/142837539361),
+[frontend job](https://github.com/yvonneqiu233/AC215_noname/actions/runs/46701933289/job/142837541934),
+and [system integration job](https://github.com/yvonneqiu233/AC215_noname/actions/runs/46701932854/job/142837538346).
+The backend tests combine unit checks and API/component integration checks with
+temporary SQLite and mocked external services. Coverage describes executed code,
+not real Gemini answer quality or clinical accuracy.
+
 The personalized-answer change adds `backend/tests/test_health_context.py` for
 SQLite selection, puppy isolation, date/record limits, text truncation, missing
 and invalid image metadata, context propagation through all RAG stages, medical
@@ -269,18 +296,18 @@ A separate in-memory SQLite smoke check exercised the production context query
 with a minimal SQLite adapter (not the Cloud SQL connector), including isolation,
 ordering, date/record bounds, note truncation and saved labels. Modified Python
 files passed syntax checks and `git diff --check` passed. Full backend pytest and
-new coverage measurement remain unverified: the available environment lacked
+new coverage measurement were unverified locally at that time: the available environment lacked
 required packages and network DNS prevented locked dependency installation.
 The new tests are included in the source tree for execution in the existing CI
-configuration; no successful CI run is claimed here.
+configuration; the subsequent successful CI run is documented at the start of this section.
 
 
 Partial-answer regression tests: `tests/test_record_summary.py` covers exact saved
 labels, conflicting observations, unavailable predictions, bounded scope and note
 escaping. All seven standalone tests passed locally. Endpoint regression tests in
 `test_health_context.py` additionally check evidence and faithfulness failures keep
-the record summary without exposing a rejected generated answer; these remain
-pending the full backend dependency environment. Frontend tests cover the partial
+the record summary without exposing a rejected generated answer; these subsequently
+passed in CI as documented above. Frontend tests cover the partial
 answer caption. No live personalized Gemini success is claimed by these tests.
 
 
