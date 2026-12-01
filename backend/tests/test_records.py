@@ -2,15 +2,21 @@
 import pytest
 from fastapi.testclient import TestClient
 
+import database
 import main
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    # Force SQLite for isolated testing.
+    monkeypatch.setattr(
+        database, "DATABASE_BACKEND", "sqlite"
+    )
+
     # Keep all test records in a temporary SQLite database.
     test_db = tmp_path / "test_pawguide.db"
 
-    monkeypatch.setattr(main, "DB_PATH", test_db)
+    monkeypatch.setattr(database, "DB_PATH", test_db)
 
     # Create tables in the temporary database.
     main.initialize_database()
@@ -340,23 +346,22 @@ def test_database_transaction_rollback(client):
     with pytest.raises(
         RuntimeError,
         match="Simulated transaction failure",
-    ):
-        with main.db_connection() as conn:
+    ), main.db_connection() as conn:
 
-            # Insert a row inside an uncommitted transaction.
-            conn.execute(
-                """
+        # Insert a row inside an uncommitted transaction.
+        conn.execute(
+            """
                 INSERT INTO checkins (
                     puppy_id,
                     observation_date
                 )
                 VALUES (?, ?)
                 """,
-                ("rollback-puppy", "2026-11-10"),
-            )
+            ("rollback-puppy", "2026-11-10"),
+        )
 
-            # Simulate a failure before the transaction is committed.
-            raise RuntimeError("Simulated transaction failure")
+        # Simulate a failure before the transaction is committed.
+        raise RuntimeError("Simulated transaction failure")
 
     # Open a new connection and verify that the row was rolled back.
     with main.db_connection() as conn:

@@ -1,24 +1,49 @@
-
 import json
 
 import pytest
 import requests
 from fastapi.testclient import TestClient
 
+import database
 import main
+import storage
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    # Create an isolated database and image directory for each test.
-    monkeypatch.setattr(main, "DB_PATH", tmp_path / "test_pawguide.db")
-    monkeypatch.setattr(main, "IMAGE_DIR", tmp_path / "images")
+    # Force local storage for isolated testing.
+    monkeypatch.setattr(
+        database, "DATABASE_BACKEND", "sqlite"
+    )
 
-    main.IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(
+        storage, "IMAGE_STORAGE_BACKEND", "local"
+    )
+
+    # Create an isolated database and image directory.
+    monkeypatch.setattr(
+        database,
+        "DB_PATH",
+        tmp_path / "test_pawguide.db",
+    )
+
+    monkeypatch.setattr(
+        storage,
+        "IMAGE_DIR",
+        tmp_path / "images",
+    )
+
+    storage.IMAGE_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
     main.initialize_database()
 
     # Tests should not request Google Cloud identity tokens.
-    monkeypatch.setattr(main, "VISION_AUTH_ENABLED", False)
+    monkeypatch.setattr(
+        main, "VISION_AUTH_ENABLED", False
+    )
 
     with TestClient(main.app) as test_client:
         yield test_client
@@ -155,7 +180,7 @@ def assert_no_saved_image(client):
     assert count == 0
 
     # Failed uploads must not leave orphan image files.
-    assert list(main.IMAGE_DIR.iterdir()) == []
+    assert list(storage.IMAGE_DIR.iterdir()) == []
 
 
 @pytest.mark.parametrize(
@@ -473,7 +498,7 @@ def test_get_missing_image_file(client, mock_vision):
     assert upload.status_code == 200
 
     # Simulate a missing storage object while preserving its metadata.
-    for image_path in main.IMAGE_DIR.iterdir():
+    for image_path in storage.IMAGE_DIR.iterdir():
         image_path.unlink()
 
     response = client.get(f"/records/{record_id}/image")

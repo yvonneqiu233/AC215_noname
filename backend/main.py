@@ -1,38 +1,49 @@
-"""Persist puppy observations and coordinate the RAG and Vision services.
+"""Persist puppy observations and coordinate RAG and Vision services.
 
-SQLite rows and uploaded photographs live under runtime/, which Compose mounts
-as a named volume. The backend owns these records; model services only compute
-results. The prototype identifies puppies by ID and has no authentication layer.
+Local development uses SQLite and local image storage.
+Cloud Run uses Cloud SQL PostgreSQL and Google Cloud Storage.
+The backend owns these records; model services only compute results.
+The prototype identifies puppies by ID and has no authentication layer.
 """
-from contextlib import contextmanager
-from datetime import date, datetime, timezone
-from pathlib import Path
-import sqlite3
-import os
-import requests
-from pydantic import BaseModel, Field
-from fastapi import FastAPI, HTTPException, File, UploadFile
 import hashlib
 import json
+import os
+import sqlite3
+import time
 import uuid
-from fastapi.responses import FileResponse
-from llm import generate_answer
-from retrieval_guard import evaluate_evidence
-from faithfulness_guard import evaluate_faithfulness
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Annotated
+
 import google.auth.transport.requests
 import google.oauth2.id_token
-import time
+import requests
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
+
+from database import (
+    db_connection,
+    execute_sql,
+    fetch_all,
+    fetch_one,
+    initialize_database,
+)
+from faithfulness_guard import evaluate_faithfulness
+from llm import generate_answer
+from retrieval_guard import evaluate_evidence
+from storage import (
+    delete_image,
+    get_image,
+    save_image,
+)
 
 # 1. LOCAL PERSISTENT STORAGE
 # __file__ is this Python file; runtime/ sits next to it.
 # Locally: backend/runtime/pawguide.db. In Docker: /app/runtime/pawguide.db.
 # Docker Compose mounts a named volume at /app/runtime so restarting/removing
 # the container (without removing volumes) preserves records and image files.
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "runtime"
-DB_PATH = DATA_DIR / "pawguide.db"
-
-DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # Construct the backend web server.
 app = FastAPI(
@@ -43,67 +54,13 @@ app = FastAPI(
 
 # A context manager ensures that each SQLite connection is committed on success,
 # rolled back when an exception occurs, and always closed.
-@contextmanager
-def db_connection():
-    """Give each operation a connection and commit or roll back its transaction."""
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-
-    try:
-        # SQLite requires foreign-key enforcement to be enabled per connection.
-        conn.execute("PRAGMA foreign_keys = ON")
-        yield conn
-        conn.commit()
-
-    except Exception:
-        conn.rollback()
-        raise
-
-    finally:
-        conn.close()
 
 
 # 2. DATABASE SCHEMA
 # "IF NOT EXISTS" makes it safe to run again when the service restarts.
 # checkins stores longitudinal health observations for a puppy.
 # checkin_images stores at most one uploaded image per record, plus model output.
-# The image itself is kept on disk, not inside a database BLOB.
-def initialize_database():
-    """Create missing tables on startup; this is not a schema migration system."""
-    with db_connection() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS checkins (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                puppy_id TEXT NOT NULL,
-                observation_date TEXT NOT NULL,
-                age_weeks INTEGER,
-                weight_kg REAL,
-                appetite TEXT,
-                activity TEXT,
-                stool_consistency TEXT,
-                notes TEXT
-            )
-        """)
-        # UNIQUE(record_id) enforces at most one image per check-in, including
-        # concurrent uploads that both pass the initial existence check.
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS checkin_images (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                record_id INTEGER NOT NULL UNIQUE,
-                image_filename TEXT NOT NULL,
-                image_sha256 TEXT,
-                analysis_status TEXT NOT NULL,
-                predicted_label TEXT,
-                class_probabilities TEXT,
-                model_mode TEXT,
-                model_version TEXT,
-                notice TEXT,
-                FOREIGN KEY (record_id)
-                    REFERENCES checkins(id)
-            )
-        """)
-
-
+# The image itself is kept on disk, not inside a database BLOB
 
 initialize_database()
 
@@ -134,11 +91,15 @@ def health():
 # save puppy's daily health record
 # POST /records accepts one CheckIn JSON object and inserts it into SQLite.
 # HTTP 201 indicates a new resource was created.
+
 @app.post("/records", status_code=201)
 def create_record(record: CheckIn):
-    """Save an observation and return its ID for a subsequent image upload."""
+    """Save an observation and return its record ID."""
+
     with db_connection() as conn:
-        cursor = conn.execute("""
+        row = fetch_one(
+            conn,
+            """
             INSERT INTO checkins (
                 puppy_id,
                 observation_date,
@@ -149,35 +110,51 @@ def create_record(record: CheckIn):
                 stool_consistency,
                 notes
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            record.puppy_id,
-            record.observation_date.isoformat(),
-            record.age_weeks,
-            record.weight_kg,
-            record.appetite,
-            record.activity,
-            record.stool_consistency,
-            record.notes
-        ))
+            VALUES (
+                :puppy_id,
+                :observation_date,
+                :age_weeks,
+                :weight_kg,
+                :appetite,
+                :activity,
+                :stool_consistency,
+                :notes
+            )
+            RETURNING id
+            """,
+            {
+                "puppy_id": record.puppy_id,
+                "observation_date": record.observation_date.isoformat(),
+                "age_weeks": record.age_weeks,
+                "weight_kg": record.weight_kg,
+                "appetite": record.appetite,
+                "activity": record.activity,
+                "stool_consistency": record.stool_consistency,
+                "notes": record.notes,
+            },
+        )
 
-        record_id = cursor.lastrowid
+        record_id = row["id"]
 
     return {
         "status": "saved",
         "record_id": record_id,
-        "puppy_id": record.puppy_id
+        "puppy_id": record.puppy_id,
     }
+
 
 # retrieve puppy's health history
 # GET /records/{puppy_id} returns the puppy's time-ordered records.
 # A LEFT JOIN keeps check-ins even if they have no uploaded photograph.
+
 @app.get("/records/{puppy_id}")
 def get_records(puppy_id: str):
-    """Return newest-first observations with optional saved image analysis."""
-    # LEFT JOIN preserves check-ins without an attached photograph.
+    """Return newest-first observations with optional image analysis."""
+
     with db_connection() as conn:
-        rows = conn.execute("""
+        records = fetch_all(
+            conn,
+            """
             SELECT
                 c.*,
                 i.analysis_status,
@@ -193,13 +170,13 @@ def get_records(puppy_id: str):
             FROM checkins c
             LEFT JOIN checkin_images i
                 ON c.id = i.record_id
-            WHERE c.puppy_id = ?
+            WHERE c.puppy_id = :puppy_id
             ORDER BY c.observation_date DESC, c.id DESC
-        """, (puppy_id,)).fetchall()
+            """,
+            {"puppy_id": puppy_id},
+        )
 
-    records = [dict(row) for row in rows]
-
-    # Probabilities are stored as JSON text in SQLite but exposed as JSON objects.
+    # Convert stored JSON text into JSON objects.
     for record in records:
         if record["class_probabilities"]:
             record["class_probabilities"] = json.loads(
@@ -208,8 +185,9 @@ def get_records(puppy_id: str):
 
     return {
         "puppy_id": puppy_id,
-        "records": records
+        "records": records,
     }
+
 
 # 4. RAG INTEGRATION
 # The backend is an API gateway. It does NOT perform embedding or vector search.
@@ -252,6 +230,7 @@ class AskRequest(BaseModel):
 # POST /ask forwards the question to RAG API POST /retrieve.
 # The returned passages include source/page/text/distance supplied by RAG.
 import logging
+
 logger = logging.getLogger(__name__)
 
 EVAL_LOG_PATH = Path(
@@ -356,11 +335,11 @@ def run_rag_workflow(request: AskRequest, quality: dict):
             passages = response.json()["results"]
 
             if not isinstance(passages, list):
-                raise ValueError("Results must be a list.")
+                raise ValueError("Results must be a list.")  # noqa: TRY004
 
             for passage in passages:
                 if not isinstance(passage, dict):
-                    raise ValueError("Invalid passage.")
+                    raise ValueError("Invalid passage.")  # noqa: TRY004
 
                 for field in ("source", "page", "text"):
                     if field not in passage:
@@ -401,7 +380,7 @@ def run_rag_workflow(request: AskRequest, quality: dict):
         judgment = evaluate_evidence(request.question, passages)
 
     except Exception as exc:
-        logging.exception("Evidence evaluation failed")
+        logger.exception("Evidence evaluation failed")
 
         raise HTTPException(
             status_code=503,
@@ -553,7 +532,7 @@ def run_rag_workflow(request: AskRequest, quality: dict):
             )
 
             record = {
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "question": request.question,
                 "raw_answer": raw_answer,
                 "retrieval_evaluation": evaluation_result,
@@ -639,8 +618,8 @@ MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 @app.post("/vision/predict")
 def predict_stool_image(
-    file: UploadFile = File(...)
-):
+    file: Annotated[UploadFile, File()]
+    ):
     """Predict an uploaded image without saving a check-in or image file.
 
     Use a synchronous route because the upstream Vision request is blocking.
@@ -715,34 +694,35 @@ def predict_stool_image(
         # Close the underlying file using its synchronous interface.
         file.file.close()
 
-IMAGE_DIR = DATA_DIR / "images"
-IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 # 6. LINKED PHOTO + MODEL PREDICTION (PERSISTED)
 # POST /records/{record_id}/image is the endpoint used to attach an image to
 # an existing check-in, classify it, and persist BOTH the image and result.
+
 @app.post("/records/{record_id}/image")
 def upload_record_image(
     record_id: int,
-    file: UploadFile = File(...)
+    file: Annotated[UploadFile, File()]
 ):
-    """Validate, classify, and attach one photograph to an existing check-in.
+    """Validate, classify, and attach one image to a check-in."""
 
-    The Vision service validates image contents before any permanent write. File
-    storage and SQLite are separate resources, so a failed database insert removes
-    the new file to avoid leaving an orphan photograph.
-    """
-    # 1. Verify the check-in exists
+    # 1. Verify that the check-in exists.
     with db_connection() as conn:
-        checkin = conn.execute(
-            "SELECT id FROM checkins WHERE id = ?",
-            (record_id,)
-        ).fetchone()
+        checkin = fetch_one(
+            conn,
+            "SELECT id FROM checkins WHERE id = :record_id",
+            {"record_id": record_id},
+        )
 
-        existing = conn.execute(
-            "SELECT id FROM checkin_images WHERE record_id = ?",
-            (record_id,)
-        ).fetchone()
+        existing = fetch_one(
+            conn,
+            """
+            SELECT id
+            FROM checkin_images
+            WHERE record_id = :record_id
+            """,
+            {"record_id": record_id},
+        )
 
     if checkin is None:
         raise HTTPException(404, "Check-in not found")
@@ -753,7 +733,7 @@ def upload_record_image(
             "This check-in already has an image"
         )
 
-    # 2. Read the uploaded file
+    # 2. Read the uploaded file.
     try:
         raw = file.file.read(MAX_IMAGE_BYTES + 1)
     finally:
@@ -765,7 +745,7 @@ def upload_record_image(
     if not raw:
         raise HTTPException(422, "Empty image")
 
-    # 3. Send image to vision API for validation and analysis
+    # 3. Send image to Vision API for validation and analysis.
     try:
         response = requests.post(
             f"{VISION_API_URL.rstrip('/')}/predict",
@@ -779,6 +759,7 @@ def upload_record_image(
             headers=get_vision_auth_headers(),
             timeout=60,
         )
+
     except requests.RequestException as exc:
         raise HTTPException(
             503,
@@ -794,6 +775,7 @@ def upload_record_image(
     try:
         response.raise_for_status()
         result = response.json()
+
     except (requests.RequestException, ValueError) as exc:
         raise HTTPException(
             502,
@@ -811,25 +793,30 @@ def upload_record_image(
             "Unexpected vision analysis status"
         )
 
-    # 4. Choose an extension from validated bytes, not the client-supplied name.
+    # 4. Determine extension from validated image bytes.
     if raw.startswith(b"\xff\xd8\xff"):
         extension = ".jpg"
+
     elif raw.startswith(b"\x89PNG\r\n\x1a\n"):
         extension = ".png"
+
     elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
         extension = ".webp"
+
     else:
         raise HTTPException(422, "Unsupported image format")
 
-    # 5. A generated filename avoids user-controlled paths and name collisions.
+    # 5. Save image to local storage or GCS.
     filename = f"{uuid.uuid4().hex}{extension}"
-    destination = IMAGE_DIR / filename
-    destination.write_bytes(raw)
 
-    # 6. Link image and analysis to check-in
+    save_image(filename, raw)
+
+    # 6. Link image and analysis to the check-in.
     try:
         with db_connection() as conn:
-            conn.execute("""
+            execute_sql(
+                conn,
+                """
                 INSERT INTO checkin_images (
                     record_id,
                     image_filename,
@@ -841,31 +828,52 @@ def upload_record_image(
                     model_version,
                     notice
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                record_id,
-                filename,
-                hashlib.sha256(raw).hexdigest(),
-                status,
-                result.get("predicted_label"),
-                json.dumps(
-                    result.get("class_probabilities", {})
-                ),
-                result.get("model_mode"),
-                result.get("model_version"),
-                result.get("notice")
-            ))
+                VALUES (
+                    :record_id,
+                    :image_filename,
+                    :image_sha256,
+                    :analysis_status,
+                    :predicted_label,
+                    :class_probabilities,
+                    :model_mode,
+                    :model_version,
+                    :notice
+                )
+                """,
+                {
+                    "record_id": record_id,
+                    "image_filename": filename,
+                    "image_sha256": hashlib.sha256(raw).hexdigest(),
+                    "analysis_status": status,
+                    "predicted_label": result.get("predicted_label"),
+                    "class_probabilities": json.dumps(
+                        result.get("class_probabilities", {})
+                    ),
+                    "model_mode": result.get("model_mode"),
+                    "model_version": result.get("model_version"),
+                    "notice": result.get("notice"),
+                },
+            )
 
-    except sqlite3.IntegrityError as exc:
-        # A competing upload may have inserted the unique record_id first.
-        destination.unlink(missing_ok=True)
+    except (sqlite3.IntegrityError, IntegrityError) as exc:
+        # Remove the newly saved image if the database rejects it.
+        try:
+            delete_image(filename)
+        except Exception:
+            logger.exception("Failed to clean up saved image")
+
         raise HTTPException(
             409,
             "Image already exists for this check-in"
         ) from exc
 
     except Exception:
-        destination.unlink(missing_ok=True)
+        # Best-effort cleanup after other database failures.
+        try:
+            delete_image(filename)
+        except Exception:
+            logger.exception("Failed to clean up saved image")
+
         raise
 
     return {
@@ -874,32 +882,44 @@ def upload_record_image(
         "analysis": result
     }
 
+
 # 7. IMAGE RETRIEVAL
 # The frontend calls GET /records/{record_id}/image to show the original photo
 # next to its stored classification in the Health History tab.
+
 @app.get("/records/{record_id}/image")
 def get_record_image(record_id: int):
-    """Serve the saved image by record ID, using the filename stored in SQLite."""
+    """Serve a saved image from local storage or GCS."""
+
     with db_connection() as conn:
-        row = conn.execute("""
+        row = fetch_one(
+            conn,
+            """
             SELECT image_filename
             FROM checkin_images
-            WHERE record_id = ?
-        """, (record_id,)).fetchone()
+            WHERE record_id = :record_id
+            """,
+            {"record_id": record_id},
+        )
 
     if row is None:
         raise HTTPException(
             status_code=404,
-            detail="No image associated with this check-in"
+            detail="No image associated with this check-in",
         )
 
-    image_path = IMAGE_DIR / row["image_filename"]
+    try:
+        image_bytes, content_type = get_image(
+            row["image_filename"]
+        )
 
-    if not image_path.is_file():
+    except FileNotFoundError as exc:
         raise HTTPException(
             status_code=404,
-            detail="Image file not found"
-        )
+            detail="Image file not found",
+        ) from exc
 
-    return FileResponse(image_path)
-
+    return Response(
+        content=image_bytes,
+        media_type=content_type,
+    )

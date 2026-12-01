@@ -1,0 +1,34 @@
+.gcloudignore
+.git/
+.gitignore
+
+# Local Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Testing and coverage
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+tests/
+
+# Local persistent data
+runtime/
+*.db
+*.sqlite
+*.sqlite3
+
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+
+# macOS files
+.DS_Store
