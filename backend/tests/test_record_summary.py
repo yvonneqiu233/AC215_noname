@@ -46,3 +46,58 @@ def test_notes_are_escaped_and_truncation_is_visible():
 def test_no_records_cannot_generate_summary():
     with pytest.raises(ValueError):
         record_summary_fallback({"records": []})
+
+
+def test_fallback_reports_exact_weight_change():
+    first = record(4)
+    first.update(observation_date="2026-11-28", weight_kg=3.0)
+
+    last = record(6)
+    last.update(observation_date="2026-11-30", weight_kg=2.87)
+
+    answer = record_summary_fallback({"records": [first, last]})
+
+    assert "Recorded weight change: -0.13 kg" in answer
+    assert "3.0 kg [Record 4]" in answer
+    assert "2.87 kg [Record 6]" in answer
+
+
+@pytest.mark.parametrize(
+    "last_date,last_weight",
+    [
+        ("2026-11-30", 2.87),
+        ("2026-12-01", None),
+    ],
+)
+def test_fallback_does_not_invent_weight_trend(last_date, last_weight):
+    first = record(1)
+    first["weight_kg"] = 3.0
+
+    last = record(2)
+    last.update(
+        observation_date=last_date,
+        weight_kg=last_weight,
+    )
+
+    answer = record_summary_fallback({"records": [first, last]})
+
+    assert "Weight change across dates cannot be determined" in answer
+    assert "Recorded weight change:" not in answer
+
+
+def test_fallback_weight_comparison_respects_latest_three_scope():
+    rows = []
+
+    for i in range(1, 6):
+        row = record(i)
+        row.update(
+            observation_date=f"2026-11-{20 + i}",
+            weight_kg=float(i),
+        )
+        rows.append(row)
+
+    answer = record_summary_fallback({"records": rows})
+
+    assert "Recorded weight change: 2.0 kg" in answer
+    assert "[Record 1]" not in answer
+    assert "[Record 2]" not in answer

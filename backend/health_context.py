@@ -280,6 +280,27 @@ def record_summary_fallback(health_context: dict) -> str:
             suffix = " (excerpt)" if len(record["notes"]) > 200 or record.get("notes_truncated") else ""
             lines.append(f"  Owner note{suffix}: {literal(note)}")
 
+    # Reuse deterministic comparisons within the displayed record scope.
+    changes = compute_record_changes(records[-3:])
+    weight = changes["weight"]
+
+    if weight["pattern"] == "recorded_endpoint_difference":
+        first = weight["first"]
+        last = weight["last"]
+
+        lines.append(
+            "**Recorded weight comparison:** "
+            f"{first['value']} kg [Record {first['record_id']}] to "
+            f"{last['value']} kg [Record {last['record_id']}]. "
+            f"Recorded weight change: {weight['delta_kg']} kg. "
+            "This is an endpoint comparison, not a clinical assessment."
+        )
+    else:
+        lines.append(
+            "Weight change across dates cannot be determined "
+            "from these check-ins."
+        )
+
     lines.append(
         "The owner-reported stool category and the image model prediction are "
         "separate observations; neither overrides the other. These labels alone "

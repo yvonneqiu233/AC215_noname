@@ -337,7 +337,7 @@ def test_checkin_backend_failure(api):
 
     assert contains(
         at.error,
-        "Failed to save check-in",
+        "Unable to confirm that your check-in was saved",
     )
 
     assert not contains(
@@ -557,7 +557,7 @@ def test_assistant_backend_failure(api, error):
 
     assert contains(
         at.error,
-        "Unable to generate an answer",
+        "PawGuide is temporarily unable to answer your question",
     )
 
 
@@ -577,7 +577,7 @@ def test_assistant_invalid_response(api, payload):
 
     assert contains(
         at.error,
-        "Unexpected backend response",
+        "PawGuide received an unexpected response",
     )
 
 
@@ -612,3 +612,72 @@ def test_assistant_displays_health_context(api, has_records):
         assert contains(at.info, "latest 14")
     else:
         assert contains(at.info, "No recent check-ins")
+
+
+def test_assistant_error_does_not_expose_internal_details(api):
+    internal_url = "http://backend:8000/ask"
+    api["post_error"] = requests.HTTPError(
+        f"503 Server Error for url: {internal_url}"
+    )
+
+    at = ask_question(run_app(), "Example question")
+
+    assert contains(
+        at.error,
+        "PawGuide is temporarily unable to answer your question",
+    )
+    assert not contains(at.error, internal_url)
+    assert not contains(at.error, "503 Server Error")
+
+
+@pytest.mark.parametrize(
+    "pattern,delta,expected",
+    [
+        ("recorded_endpoint_difference", "-0.13", "-0.13 kg"),
+        ("insufficient_observations", None, "Unavailable"),
+        ("same_day_only", "-0.13", "Unavailable"),
+    ],
+)
+def test_assistant_displays_deterministic_changes(
+    api, pattern, delta, expected
+):
+    api["answer"]["health_context"] = {
+        "puppy_id": "puppy_001",
+        "window_start": "2026-11-01",
+        "window_end": "2026-11-30",
+        "record_count": 2,
+        "has_more_records": False,
+        "records": [
+            {"id": 17, "observation_date": "2026-11-28"},
+            {"id": 18, "observation_date": "2026-11-30"},
+        ],
+        "observed_changes": {
+            "distinct_recorded_days": 2,
+            "weight": {
+                "pattern": pattern,
+                "delta_kg": delta,
+                "first": {"value": "3.00"},
+                "last": {"value": "2.87"},
+            },
+            "categories": {
+                "appetite": {
+                    "pattern": "unchanged_recorded_category",
+                    "observations": [
+                        {"value": "Reduced"},
+                        {"value": "Reduced"},
+                    ],
+                },
+            },
+        },
+    }
+
+    at = ask_question(run_app(), "How has my puppy changed?")
+
+    assert contains(at.subheader, "Recorded Health Changes")
+
+    metrics = {m.label: m.value for m in at.metric}
+
+    assert metrics["Weight change"] == expected
+    assert metrics["Recorded days"] == "2"
+    assert contains(at.markdown, "Reduced → Reduced")
+    assert not at.error
