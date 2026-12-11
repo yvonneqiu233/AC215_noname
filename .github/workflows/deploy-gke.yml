@@ -1,0 +1,130 @@
+name: Deploy to GKE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pawguide-production
+  cancel-in-progress: false
+
+jobs:
+  backend-tests:
+    uses: ./.github/workflows/backend-ci.yml
+
+  rag-tests:
+    uses: ./.github/workflows/rag-api-ci.yml
+
+  vision-tests:
+    uses: ./.github/workflows/vision-ci.yml
+
+  frontend-tests:
+    uses: ./.github/workflows/frontend-ci.yml
+
+  integration-tests:
+    needs:
+      - backend-tests
+      - rag-tests
+      - vision-tests
+      - frontend-tests
+    uses: ./.github/workflows/integration-ci.yml
+
+  deploy:
+    name: Build and Deploy Production Images
+    if: github.ref == 'refs/heads/main'
+    needs: integration-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      PROJECT: new-acp-workspace
+      REGION: us-east1
+      CLUSTER: pawguide-cluster
+      NAMESPACE: pawguide
+      REGISTRY: us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy
+      TAG: ${{ github.sha }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          df -h
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.13"
+          enable-cache: false
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/214105608631/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: pawguide-github-deploy@new-acp-workspace.iam.gserviceaccount.com
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Authenticate Docker
+        run: |
+          gcloud auth configure-docker \
+            "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Build and push backend
+        run: |
+          IMAGE="$REGISTRY/pawguide-backend:$TAG"
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+      - name: Build and push frontend
+        run: |
+          IMAGE="$REGISTRY/pawguide-frontend:$TAG"
+          docker build -t "$IMAGE" app
+          docker push "$IMAGE"
+
+      - name: Build and push RAG API
+        run: |
+          IMAGE="$REGISTRY/pawguide-rag-api:$TAG"
+          docker build -t "$IMAGE" rag-api
+          docker push "$IMAGE"
+
+      - name: Build and push Vision API
+        run: |
+          bash scripts/build-vision-image.sh \
+            "$REGISTRY/pawguide-vision-api:$TAG"
+
+      - name: Connect to GKE
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: pawguide-cluster
+          location: us-east1
+          project_id: new-acp-workspace
+
+      - name: Update Kubernetes deployments
+        run: |
+          for SERVICE in backend frontend rag-api vision-api; do
+            kubectl set image deployment/"$SERVICE" \
+              "$SERVICE=$REGISTRY/pawguide-$SERVICE:$TAG" \
+              -n "$NAMESPACE"
+
+            kubectl rollout status deployment/"$SERVICE" \
+              -n "$NAMESPACE" --timeout=900s
+          done
+
+      - name: Verify deployed images
+        run: |
+          kubectl get deployments -n "$NAMESPACE" \
+            -o custom-columns='NAME:.metadata.name,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[*].image'

@@ -2,6 +2,7 @@
 name: RAG API CI
 
 on:
+  workflow_call:
   push:
     paths:
       - "rag-api/**"
