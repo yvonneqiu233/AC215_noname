@@ -1,0 +1,1701 @@
+[
+  {
+    "insertId": "28ibx4dg1pf",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:28:31.347905080Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Tearing down training program.",
+    "timestamp": "2026-11-10T23:28:30.721399393Z"
+  },
+  {
+    "insertId": "r7hiczf52k44h",
+    "jsonPayload": {
+      "event": "artifacts_uploaded",
+      "status": "succeeded",
+      "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110"
+    },
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:10.404190553Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "timestamp": "2026-11-10T23:28:09.086769512Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elx",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Find logs at: /tmp/pawguide-training/run/wandb/run-20261110_231341-9t57na4u/logs",
+    "timestamp": "2026-11-10T23:28:00.286508076Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elw",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)",
+    "timestamp": "2026-11-10T23:28:00.286506672Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elv",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: \u2b50\ufe0f View project at: https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision",
+    "timestamp": "2026-11-10T23:28:00.286504470Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elu",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: \ud83d\ude80 View run resnet18-grouped-noaug-vertex-v2 at: https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/9t57na4u",
+    "timestamp": "2026-11-10T23:28:00.286502968Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elt",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:",
+    "timestamp": "2026-11-10T23:28:00.286501505Z"
+  },
+  {
+    "insertId": "1j0611lf4u4els",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:                             +37 ...",
+    "timestamp": "2026-11-10T23:28:00.286500008Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elr",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:        selected_val/SoftPoop/f1 0.71942",
+    "timestamp": "2026-11-10T23:28:00.286498560Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elq",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:      selected_val/Normal/recall 0.76531",
+    "timestamp": "2026-11-10T23:28:00.286497228Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elp",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:          selected_val/Normal/f1 0.7772",
+    "timestamp": "2026-11-10T23:28:00.286495845Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elo",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: selected_val/LackOfWater/recall 0.86458",
+    "timestamp": "2026-11-10T23:28:00.286487428Z"
+  },
+  {
+    "insertId": "1j0611lf4u4eln",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:     selected_val/LackOfWater/f1 0.83417",
+    "timestamp": "2026-11-10T23:28:00.286485967Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elm",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:   selected_val/Diarrhoea/recall 0.74603",
+    "timestamp": "2026-11-10T23:28:00.286484328Z"
+  },
+  {
+    "insertId": "1j0611lf4u4ell",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:       selected_val/Diarrhoea/f1 0.80342",
+    "timestamp": "2026-11-10T23:28:00.286482944Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elk",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:                    model_sha256 88a4fab1ee22fa1dc24c...",
+    "timestamp": "2026-11-10T23:28:00.286480686Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elj",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:                           epoch 10",
+    "timestamp": "2026-11-10T23:28:00.286479207Z"
+  },
+  {
+    "insertId": "1j0611lf4u4eli",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:                      best_epoch 9",
+    "timestamp": "2026-11-10T23:28:00.286477632Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elh",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Run summary:",
+    "timestamp": "2026-11-10T23:28:00.286476210Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elg",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:",
+    "timestamp": "2026-11-10T23:28:00.286474864Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elf",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:                             +35 ...",
+    "timestamp": "2026-11-10T23:28:00.286473325Z"
+  },
+  {
+    "insertId": "1j0611lf4u4ele",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:           selected_val/accuracy \u2581",
+    "timestamp": "2026-11-10T23:28:00.286471768Z"
+  },
+  {
+    "insertId": "1j0611lf4u4eld",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:    selected_val/SoftPoop/recall \u2581",
+    "timestamp": "2026-11-10T23:28:00.286470035Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elc",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:        selected_val/SoftPoop/f1 \u2581",
+    "timestamp": "2026-11-10T23:28:00.286468498Z"
+  },
+  {
+    "insertId": "1j0611lf4u4elb",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:      selected_val/Normal/recall \u2581",
+    "timestamp": "2026-11-10T23:28:00.286466431Z"
+  },
+  {
+    "insertId": "1j0611lf4u4ela",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:          selected_val/Normal/f1 \u2581",
+    "timestamp": "2026-11-10T23:28:00.286465006Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el9",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: selected_val/LackOfWater/recall \u2581",
+    "timestamp": "2026-11-10T23:28:00.286463235Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el8",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:     selected_val/LackOfWater/f1 \u2581",
+    "timestamp": "2026-11-10T23:28:00.286461634Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el7",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:   selected_val/Diarrhoea/recall \u2581",
+    "timestamp": "2026-11-10T23:28:00.286459917Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el6",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:       selected_val/Diarrhoea/f1 \u2581",
+    "timestamp": "2026-11-10T23:28:00.286454551Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el5",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:                           epoch \u2581\u2582\u2583\u2583\u2584\u2585\u2586\u2586\u2587\u2588",
+    "timestamp": "2026-11-10T23:28:00.286452212Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el4",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Run history:",
+    "timestamp": "2026-11-10T23:28:00.286450528Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el3",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb:",
+    "timestamp": "2026-11-10T23:28:00.286448773Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el2",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml",
+    "timestamp": "2026-11-10T23:28:00.286426664Z"
+  },
+  {
+    "insertId": "1j0611lf4u4el1",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:28:00.413842024Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: updating run metadata",
+    "timestamp": "2026-11-10T23:27:59.887020809Z"
+  },
+  {
+    "insertId": "lfhnz8f599ie6",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:59.810801932Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "}",
+    "timestamp": "2026-11-10T23:27:59.687200015Z"
+  },
+  {
+    "insertId": "lfhnz8f599ie5",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:59.810801932Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "\"checkpoint\": \"/tmp/pawguide-training/run/best.pt\"",
+    "timestamp": "2026-11-10T23:27:59.687198470Z"
+  },
+  {
+    "insertId": "lfhnz8f599ie4",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:59.810801932Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "\"test_macro_f1\": 0.7148014859460309,",
+    "timestamp": "2026-11-10T23:27:59.687195957Z"
+  },
+  {
+    "insertId": "lfhnz8f599ie3",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:59.810801932Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "\"test_accuracy\": 0.7067901234567902,",
+    "timestamp": "2026-11-10T23:27:59.687194099Z"
+  },
+  {
+    "insertId": "lfhnz8f599ie2",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:59.810801932Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "\"best_epoch\": 9,",
+    "timestamp": "2026-11-10T23:27:59.687190661Z"
+  },
+  {
+    "insertId": "lfhnz8f599ie1",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:59.810801932Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "{",
+    "timestamp": "2026-11-10T23:27:59.687164927Z"
+  },
+  {
+    "insertId": "ix5qylf5mnqij",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:27:27.517876077Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 10/10: train loss=0.0819, acc=0.9928; val loss=0.7914, acc=0.7500",
+    "timestamp": "2026-11-10T23:27:23.286639142Z"
+  },
+  {
+    "insertId": "103ev66f4zksm4",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:26:02.511669147Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 9/10: train loss=0.1151, acc=0.9752; val loss=0.7635, acc=0.7870",
+    "timestamp": "2026-11-10T23:26:01.686461368Z"
+  },
+  {
+    "insertId": "yzycz6f20zv72",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:24:42.502383902Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 8/10: train loss=0.1526, acc=0.9618; val loss=0.7435, acc=0.7747",
+    "timestamp": "2026-11-10T23:24:39.686377321Z"
+  },
+  {
+    "insertId": "k0hxfef4uoe8y",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:23:22.488284579Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 7/10: train loss=0.1941, acc=0.9443; val loss=0.7416, acc=0.7809",
+    "timestamp": "2026-11-10T23:23:18.086909886Z"
+  },
+  {
+    "insertId": "fkn2rkf526ijy",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:21:57.472420735Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 6/10: train loss=0.2750, acc=0.9030; val loss=0.6701, acc=0.7593",
+    "timestamp": "2026-11-10T23:21:56.287717637Z"
+  },
+  {
+    "insertId": "978ilsf4f3aql",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:20:37.459569317Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 5/10: train loss=0.3425, acc=0.8813; val loss=0.6708, acc=0.7778",
+    "timestamp": "2026-11-10T23:20:33.887243406Z"
+  },
+  {
+    "insertId": "16r9p4of4k2s2i",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:19:12.449501504Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 4/10: train loss=0.4330, acc=0.8369; val loss=0.6744, acc=0.7747",
+    "timestamp": "2026-11-10T23:19:10.686754006Z"
+  },
+  {
+    "insertId": "dnhwb6f578g3q",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:17:52.433336165Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 3/10: train loss=0.5694, acc=0.7750; val loss=0.6623, acc=0.7438",
+    "timestamp": "2026-11-10T23:17:48.486384397Z"
+  },
+  {
+    "insertId": "9q8jgbf4xsyw7",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:16:27.423918812Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 2/10: train loss=0.7430, acc=0.7152; val loss=0.7448, acc=0.7068",
+    "timestamp": "2026-11-10T23:16:27.087310241Z"
+  },
+  {
+    "insertId": "28opywf54gj2f",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:15:07.419164255Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Epoch 1/10: train loss=1.1792, acc=0.4861; val loss=0.9043, acc=0.6636",
+    "timestamp": "2026-11-10T23:15:05.486914296Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1m",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: \ud83d\ude80 View run at https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/9t57na4u",
+    "timestamp": "2026-11-10T23:13:42.286678564Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1l",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: \u2b50\ufe0f View project at https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision",
+    "timestamp": "2026-11-10T23:13:42.286676850Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1k",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Syncing run resnet18-grouped-noaug-vertex-v2",
+    "timestamp": "2026-11-10T23:13:42.286675223Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1j",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Run `wandb offline` to turn off syncing.",
+    "timestamp": "2026-11-10T23:13:42.286673242Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1i",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Run data is saved locally in /tmp/pawguide-training/run/wandb/run-20261110_231341-9t57na4u",
+    "timestamp": "2026-11-10T23:13:42.286671210Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1h",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Tracking run with wandb version 0.31.0",
+    "timestamp": "2026-11-10T23:13:42.286641165Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1g",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: Currently logged in as: baymincindy200 (baymincindy200-harvard-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin",
+    "timestamp": "2026-11-10T23:13:41.887265179Z"
+  },
+  {
+    "insertId": "152k2pdf4wip1f",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:42.418076753Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from WANDB_API_KEY.",
+    "timestamp": "2026-11-10T23:13:40.686585436Z"
+  },
+  {
+    "insertId": "10exg02f4v5u7m",
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:38.647109846Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "textPayload": "Device: cpu; split sizes: {'train': 969, 'val': 324, 'test': 324}",
+    "timestamp": "2026-11-10T23:13:38.086335840Z"
+  },
+  {
+    "insertId": "978ilsf4eofo1",
+    "jsonPayload": {
+      "event": "training_started",
+      "model_version": "resnet18-grouped-noaug-vertex-v2"
+    },
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:13.642022199Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "timestamp": "2026-11-10T23:13:13.486324267Z"
+  },
+  {
+    "insertId": "978ilsf4eofo0",
+    "jsonPayload": {
+      "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+      "event": "dataset_ready"
+    },
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:13:13.642022199Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "timestamp": "2026-11-10T23:13:13.086872372Z"
+  },
+  {
+    "insertId": "28ibx4dg09z",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "RUNNING"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:12:55.241987211Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is running.",
+    "timestamp": "2026-11-10T23:12:54.328582431Z"
+  },
+  {
+    "insertId": "yzd6u2f4ekpz0",
+    "jsonPayload": {
+      "event": "download_started",
+      "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar"
+    },
+    "labels": {
+      "compute.googleapis.com/resource_id": "706411167032941153",
+      "compute.googleapis.com/resource_name": "gk3-cml-1110-204414-ffa6-nap-194re1zl-3b84e4b9-gxtg",
+      "compute.googleapis.com/zone": "",
+      "instrumentation_source": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver",
+      "instrumentation_version": "0.164.0",
+      "log.file.name": "0.log",
+      "ml.googleapis.com/job_id": "3793350652386607104",
+      "ml.googleapis.com/task_name": "workerpool0-0"
+    },
+    "logName": "projects/new-acp-workspace/logs/workerpool0-0",
+    "receiveTimestamp": "2026-11-10T23:12:48.640534885Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "214105608631",
+        "task_name": "workerpool0-0"
+      },
+      "type": "ml_job"
+    },
+    "timestamp": "2026-11-10T23:12:47.486736998Z"
+  },
+  {
+    "insertId": "28ibx4dg012",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "PREPARING"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:10:34.075134858Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Job is preparing.",
+    "timestamp": "2026-11-10T23:10:33.212840591Z"
+  },
+  {
+    "insertId": "28ibx4dg00w",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:10:32.073541391Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Waiting for training program to start.",
+    "timestamp": "2026-11-10T23:10:31.527997617Z"
+  },
+  {
+    "insertId": "28ibx4dg00v",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:10:32.073541391Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Vertex AI is setting up this job.",
+    "timestamp": "2026-11-10T23:10:31.464256011Z"
+  },
+  {
+    "insertId": "28ibx4dg00u",
+    "labels": {
+      "ml.googleapis.com/endpoint": ""
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:10:32.073541391Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Vertex AI is provisioning job running framework. First time usage might take couple of minutes, and subsequent runs can be much faster.",
+    "timestamp": "2026-11-10T23:10:31.445687911Z"
+  },
+  {
+    "insertId": "28ibx4dg00t",
+    "labels": {
+      "ml.googleapis.com/endpoint": "",
+      "ml.googleapis.com/job_state": "QUEUED"
+    },
+    "logName": "projects/new-acp-workspace/logs/ml.googleapis.com%2F3793350652386607104",
+    "receiveTimestamp": "2026-11-10T23:10:32.073541391Z",
+    "resource": {
+      "labels": {
+        "job_id": "3793350652386607104",
+        "project_id": "new-acp-workspace",
+        "task_name": "service"
+      },
+      "type": "ml_job"
+    },
+    "severity": "INFO",
+    "textPayload": "Waiting for job to be provisioned.",
+    "timestamp": "2026-11-10T23:10:31.429281739Z"
+  }
+]

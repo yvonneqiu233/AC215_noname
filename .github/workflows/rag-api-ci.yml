@@ -1,0 +1,108 @@
+
+name: RAG API CI
+
+on:
+  workflow_call:
+  push:
+    paths:
+      - "rag-api/**"
+      - ".github/workflows/rag-api-ci.yml"
+
+  pull_request:
+    paths:
+      - "rag-api/**"
+      - ".github/workflows/rag-api-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rag-api-ci:
+    name: RAG API Lint, Test and Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: rag-api
+
+    steps:
+      # 1. Check out repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Free unused runner disk space for ML dependencies
+      - name: Free disk space
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+
+          echo "Disk space after cleanup:"
+          df -h
+
+      # 3. Install uv
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.13"
+          enable-cache: false
+
+      # 4. Match the production Python version
+      - name: Set up Python
+        run: uv python install 3.11
+
+      # 5. Install locked dependencies, including dev tools
+      - name: Install dependencies
+        run: uv sync --locked --python 3.11
+
+      # 6. Static code analysis
+      - name: Run linting
+        run: uv run --no-sync ruff check . --select E9,F63,F7,F82
+
+      # 7. Run component tests and enforce coverage threshold
+      - name: Run tests with coverage
+        run: |
+          uv run --no-sync pytest -v \
+            --cov=. \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=70 \
+            --junitxml=test-results.xml
+
+      # 8. Preserve test and coverage reports
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-api-test-reports
+          path: |
+            rag-api/coverage.xml
+            rag-api/test-results.xml
+          if-no-files-found: warn
+
+      # 9. Remove temporary test dependencies before Docker build
+      - name: Clean test environment
+        run: |
+          echo "Disk space before removing test dependencies:"
+          df -h
+
+          rm -rf .venv
+          uv cache clean
+
+          echo "Disk space available for Docker build:"
+          df -h
+
+      # 10. Verify production Docker image builds
+      - name: Build RAG API Docker image
+        run: docker build -t pawguide-rag-api:ci .
+
+      # 11. Report remaining disk space for debugging
+      - name: Check remaining disk space
+        if: always()
+        run: df -h

@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: pawguide
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: frontend
+
+  template:
+    metadata:
+      labels:
+        app: frontend
+
+    spec:
+      containers:
+        - name: frontend
+          image: us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-frontend:ms5-v1
+
+          ports:
+            - containerPort: 8501
+
+          env:
+            - name: PAWGUIDE_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: pawguide-config
+                  key: PAWGUIDE_API_URL
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+
+          startupProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            periodSeconds: 10
+            failureThreshold: 30
+
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: 8501
+            periodSeconds: 30
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: pawguide
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - port: 8501
+      targetPort: 8501
+      protocol: TCP

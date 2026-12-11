@@ -1,0 +1,152 @@
+
+# Isolated application stack for automated integration testing.
+# No production data, DVC artifacts or cloud credentials are required.
+
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    volumes:
+      - ci_chroma_data:/data
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /data
+
+  # Populate a small test collection before starting the RAG API.
+  chroma-init:
+    image: pawguide-rag-api:integration
+    build:
+      context: ./rag-api
+    volumes:
+      - ./tests/fixtures:/fixtures:ro
+      - ci_hf_cache:/root/.cache/huggingface
+    entrypoint: ["python", "/fixtures/prepare_chroma.py"]
+    depends_on:
+      chromadb:
+        condition: service_started
+    restart: "no"
+
+  rag-api:
+    image: pawguide-rag-api:integration
+    build:
+      context: ./rag-api
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+    volumes:
+      - ci_hf_cache:/root/.cache/huggingface
+    depends_on:
+      chroma-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
+
+  # Generate a synthetic checkpoint using the Vision image.
+  vision-init:
+    image: pawguide-vision-api:integration
+    build:
+      context: ./vision
+      target: inference
+    volumes:
+      - ./tests/fixtures:/scripts:ro
+      - ci_vision_artifacts:/fixtures
+    entrypoint:
+      - uv
+      - run
+      - --no-sync
+      - python
+      - /scripts/prepare_vision.py
+    restart: "no"
+
+  vision-api:
+    image: pawguide-vision-api:integration
+    build:
+      context: ./vision
+      target: inference
+    ports:
+      - "127.0.0.1:8003:8003"
+    volumes:
+      - ci_vision_artifacts:/fixtures:ro
+    environment:
+      VISION_MODE: resnet18
+      VISION_DEVICE: cpu
+      VISION_CHECKPOINT: /fixtures/best.pt
+    depends_on:
+      vision-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ci_backend_data:/app/runtime
+    environment:
+      RAG_API_URL: http://rag-api:8001
+      VISION_API_URL: http://vision-api:8003
+      GCP_PROJECT: ci-test-project
+      GCP_LOCATION: global
+      GEMINI_MODEL: gemini-3.5-flash-lite
+      RAG_AUTH_ENABLED: "false"
+      VISION_AUTH_ENABLED: "false"
+      ENABLE_RAG_EVAL_LOGGING: "false"
+    depends_on:
+      rag-api:
+        condition: service_healthy
+      vision-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./app
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      PAWGUIDE_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ci_chroma_data:
+  ci_hf_cache:
+  ci_vision_artifacts:
+  ci_backend_data:

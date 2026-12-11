@@ -1,0 +1,76 @@
+{
+  "seed": 42,
+  "model": "gemini-4-argon",
+  "questions": [
+    {
+      "question_id": "q001",
+      "question": "What are the treatment options for a dog with a chronic nasal or sinus infection?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s5",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 258
+    },
+    {
+      "question_id": "q002",
+      "question": "When is it appropriate to use a tourniquet on a dog's leg or tail, and what should I do if a bandage is causing impaired circulation?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p73-s2",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 73
+    },
+    {
+      "question_id": "q003",
+      "question": "Why is aspirin no longer recommended for long-term control of osteoarthritis in dogs?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p591-s0",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 591
+    },
+    {
+      "question_id": "q004",
+      "question": "How can I make a temporary homemade milk replacer for my puppies until I can buy a commercial formula?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p528-s4",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 528
+    },
+    {
+      "question_id": "q005",
+      "question": "What does the late treatment protocol involve if my dog is diagnosed as pregnant 30 to 35 days after breeding?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p486-s1",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 486
+    },
+    {
+      "question_id": "q006",
+      "question": "What is the difference in appearance between a mucosal prolapse and a complete rectal prolapse in dogs?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p318-s5",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 318
+    },
+    {
+      "question_id": "q007",
+      "question": "How far should I insert the medicine dropper when putting drops in my dog's ear, and how do I prevent injuring the ear canal?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p238-s4",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 238
+    },
+    {
+      "question_id": "q008",
+      "question": "What can I do to help reduce the constriction of my dog's bronchial tubes, and what medications might they need if there is fluid buildup or a bacterial infection?",
+      "source_chunk_id": "merck_0152-p1-s27",
+      "source": "merck_0152",
+      "page": 1
+    },
+    {
+      "question_id": "q009",
+      "question": "What emergency steps should I take if my dog's eyeball pops out and I can't get to a vet within 30 minutes?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p205-s3",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 205
+    },
+    {
+      "question_id": "q010",
+      "question": "What needs to be treated in my dog before steroids can be administered for inflammation, and how are early cases usually handled?",
+      "source_chunk_id": "merck_0197-p1-s8",
+      "source": "merck_0197",
+      "page": 1
+    }
+  ]
+}

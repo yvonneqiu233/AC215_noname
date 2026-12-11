@@ -1,0 +1,168 @@
+{
+  "displayName": "PawGuide - RAG Quality Monitoring",
+  "gridLayout": {
+    "columns": 2,
+    "widgets": [
+      {
+        "title": "RAG Request Volume (10 min)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m]))"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Requests",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Initial Evidence Insufficiency Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_initial_insufficient\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_initial_evaluated\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Final Evidence Insufficiency Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_final_insufficient\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_final_evaluated\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Retrieval Retry Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retries\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Retry Recovery Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retry_recovered\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_retry_completed\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Faithfulness Failure Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_failed\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_evaluated\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Safe Fallback Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_fallbacks\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_http_success\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Service Error Rate (%)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_service_errors\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          },
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "runs": [
+    {
+      "run": "Head only (local MPS)",
+      "model_version": "resnet18-grouped-head-v2",
+      "best_epoch": 5,
+      "epochs_completed": 8,
+      "validation_loss": 0.7391749296659305,
+      "validation_macro_f1": 0.7174421318125586,
+      "test_accuracy": 0.7067901234567902,
+      "test_macro_f1": 0.7112487009814976,
+      "softpoop_f1": 0.6518518518518519,
+      "softpoop_recall": 0.6567164179104478,
+      "diarrhoea_f1": 0.8130081300813008,
+      "checkpoint_sha256": "1da912b69f66b242dcf9312071715b7014e65ada044f92a0b6164ccde177d6fc"
+    },
+    {
+      "run": "Layer4 + head (local MPS)",
+      "model_version": "resnet18-grouped-layer4-v2",
+      "best_epoch": 9,
+      "epochs_completed": 10,
+      "validation_loss": 0.7637248583781866,
+      "validation_macro_f1": 0.7835540476651688,
+      "test_accuracy": 0.7067901234567902,
+      "test_macro_f1": 0.7148014859460309,
+      "softpoop_f1": 0.7210884353741497,
+      "softpoop_recall": 0.7910447761194029,
+      "diarrhoea_f1": 0.7931034482758621,
+      "checkpoint_sha256": "33117ddf2cb62c71b68cf9a11f992957559d4f10213d141a5c7d50d156a0a40c"
+    },
+    {
+      "run": "Layer4 + light (Vertex CPU)",
+      "model_version": "resnet18-grouped-light-vertex-v2",
+      "best_epoch": 5,
+      "epochs_completed": 8,
+      "validation_loss": 0.6592966023786568,
+      "validation_macro_f1": 0.7743375763680632,
+      "test_accuracy": 0.7314814814814815,
+      "test_macro_f1": 0.7341308966884531,
+      "softpoop_f1": 0.7401574803149606,
+      "softpoop_recall": 0.7014925373134329,
+      "diarrhoea_f1": 0.7874015748031497,
+      "checkpoint_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab"
+    }
+  ],
+  "validation_winner": "resnet18-grouped-layer4-v2",
+  "validation_selected_by": "validation macro-F1",
+  "deployment_model": "resnet18-grouped-noaug-vertex-v2",
+  "deployment_selection_reason": "User confirmed the no-augmentation Vertex checkpoint on 2026-11-10 after the supplemental comparison; highest validation macro-F1 among the two Vertex runs. Test ranking is not the selection criterion.",
+  "deployment_model_comparison": "cloud-comparison.json"
+}

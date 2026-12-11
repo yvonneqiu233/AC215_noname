@@ -1,0 +1,215 @@
+# Online flow: frontend -> backend -> rag-api / vision-api; rag-api -> chromadb.
+# Restore DVC artifacts before startup. Indexing is an opt-in offline job below.
+# Published ports bind to localhost; services use Compose names internally.
+services:
+
+    # FastAPI backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - backend_data:/app/runtime
+      - ../secrets/pawguide-dvc-key.json:/app/secrets/gcp-key.json:ro
+
+    environment:
+      RAG_API_URL: http://rag-api:8001
+      VISION_API_URL: http://vision-api:8003
+      GCP_PROJECT: ${GCP_PROJECT}
+      GCP_LOCATION: global
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GOOGLE_APPLICATION_CREDENTIALS: /app/secrets/gcp-key.json
+      ENABLE_RAG_EVAL_LOGGING: ${ENABLE_RAG_EVAL_LOGGING:-false}
+      EVAL_LOG_PATH: "/app/runtime/rag_evaluation.jsonl"
+
+    depends_on:
+      rag-api:
+        condition: service_healthy
+      vision-api:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+  # Streamlit frontend
+  frontend:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    environment:
+      PAWGUIDE_API_URL: http://backend:8000
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  # One-shot restore: seed the working database only when it does not exist.
+  # Snapshot files remain read-only; subsequent database writes use /working.
+  chroma-init:
+    image: alpine:3.20
+
+    volumes:
+      - ./data/chroma_snapshot:/snapshot:ro
+      - ./data/chroma_server:/working
+
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+
+        if [ ! -f /snapshot/chroma.sqlite3 ]; then
+          echo "ERROR: ChromaDB snapshot missing. Run dvc pull first."
+          exit 1
+        fi
+
+        if [ -f /working/chroma.sqlite3 ]; then
+          echo "Existing ChromaDB database found. Keeping it."
+        else
+          echo "Restoring ChromaDB from DVC snapshot..."
+          cp -a /snapshot/. /working/
+          echo "ChromaDB snapshot restored."
+        fi
+
+    restart: "no"
+
+  # ChromaDB writes to a working directory separate from the versioned snapshot.
+  chromadb:
+    image: chromadb/chroma:latest
+
+    ports:
+      - "127.0.0.1:8002:8000"
+
+    volumes:
+      - ./data/chroma_server:/data
+
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /data
+
+    depends_on:
+      chroma-init:
+        condition: service_completed_successfully
+
+    restart: unless-stopped
+  
+  # Veterinary RAG indexing pipeline
+  # Processes DVC-tracked PDFs through ingestion, semantic chunking, embedding, and ChromaDB indexing.
+  # Runs on demand rather than as a persistent service.
+
+  rag-pipeline:
+    build: ./rag
+
+    profiles:
+      # Ordinary `docker compose up` skips this data-writing indexing job.
+      - indexing
+
+    volumes:
+      # Original PDFs tracked by DVC
+      - ./data/raw:/app/data/raw:ro
+
+      # Generated documents, chunks, embeddings, and metadata
+      - ./data/processed:/app/data/processed
+
+    environment:
+      # ChromaDB connection inside the Docker network
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+
+    depends_on:
+      - chromadb
+
+  # Veterinary RAG retrieval API
+  # Provides HTTP endpoints for retrieving relevant veterinary passages from the ChromaDB collection.
+  rag-api:
+    build: ./rag-api
+
+    ports:
+      - "127.0.0.1:8001:8001"
+
+    environment:
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+
+    depends_on:
+      - chromadb
+    
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8001/openapi.json')"
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
+
+    restart: unless-stopped
+   
+  # One-shot offline data audit and shared ImageNet preprocessing validation.
+  # Restore data/vision/raw-v1.dvc first; ordinary app startup skips this job.
+  vision-prepare:
+    build:
+      context: ./vision
+      target: preparation
+    profiles: [vision-data]
+    volumes:
+      - ./data/vision/raw-v1:/data/raw:ro
+      - ./data/vision/raw-v1.dvc:/data/raw-v1.dvc:ro
+      - ./data/vision/container-runs:/output
+    command:
+      - --data
+      - /data/raw
+      - --output
+      - /output/${VISION_PREPARED_VERSION:-prepared-container-v1}
+      - --snapshot-pointer
+      - /data/raw-v1.dvc
+    restart: "no"
+
+    # Vision API
+  vision-api:
+    build:
+      context: ./vision
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8003:8003"
+    volumes:
+      - ./artifacts/vision/resnet18-grouped-noaug-vertex-v2:/app/artifacts/vision/resnet18-grouped-noaug-vertex-v2:ro
+    environment:
+      VISION_MODE: resnet18
+      VISION_DEVICE: cpu
+      VISION_CHECKPOINT: /app/artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  backend_data:

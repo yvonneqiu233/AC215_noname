@@ -1,0 +1,28 @@
+{
+    "puppy_id": "ms5-test-1797010696",
+    "records": [
+        {
+            "id": 3,
+            "puppy_id": "ms5-test-1797010696",
+            "observation_date": "2026-12-11",
+            "age_weeks": 12,
+            "weight_kg": 4.5,
+            "appetite": "Unknown",
+            "activity": "Unknown",
+            "stool_consistency": "Unknown",
+            "notes": "MS5 Kubernetes persistence test",
+            "analysis_status": "success",
+            "predicted_label": "SoftPoop",
+            "class_probabilities": {
+                "Diarrhoea": 0.00023640865401830524,
+                "LackOfWater": 0.0070375846698880196,
+                "Normal": 0.37427347898483276,
+                "SoftPoop": 0.6184525489807129
+            },
+            "model_mode": "resnet18",
+            "model_version": "resnet18-grouped-noaug-vertex-v2",
+            "image_notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis.",
+            "has_image": 1
+        }
+    ]
+}

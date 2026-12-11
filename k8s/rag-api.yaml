@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-api
+  namespace: pawguide
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rag-api
+  template:
+    metadata:
+      labels:
+        app: rag-api
+    spec:
+      containers:
+        - name: rag-api
+          image: us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-rag-api@sha256:e8373e88e0ebb09694d40af61afe82638a01fd265c6a63ef715b83dcdc4d888d
+          ports:
+            - containerPort: 8001
+
+          env:
+            - name: CHROMA_HOST
+              value: "10.142.0.2"
+            - name: CHROMA_PORT
+              value: "8000"
+
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            periodSeconds: 10
+            failureThreshold: 60
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-api
+  namespace: pawguide
+spec:
+  type: ClusterIP
+  selector:
+    app: rag-api
+  ports:
+    - port: 8001
+      targetPort: 8001
+      protocol: TCP

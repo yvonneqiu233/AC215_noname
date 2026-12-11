@@ -1,0 +1,8 @@
+{
+  "predictions": {
+    "sha256": "edc353f0e5841a583a6eed986b72f782eda447314b57a98ba9bad103b7526e80",
+    "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/predictions.json"
+  },
+  "sha256": "8484abbbe12ed758b90bddec6e2f13a0a1875cd480839f8a3d7f77a2e13da0b9",
+  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-eval-20261110-v4/evaluation/metrics.json"
+}

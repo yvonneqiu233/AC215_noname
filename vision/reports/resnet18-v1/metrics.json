@@ -1,0 +1,166 @@
+{
+  "best_epoch": 5,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+  "elapsed_seconds": 186.90928695804905,
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs.",
+    "Single fixed-seed exploratory baseline; probabilities are not calibrated."
+  ],
+  "majority_baseline": {
+    "label_from_training": "Normal",
+    "test_accuracy": 0.30246913580246915
+  },
+  "model_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+  "model_version": "resnet18-v1",
+  "test": {
+    "accuracy": 0.6358024691358025,
+    "confusion_matrix": [
+      [
+        51,
+        4,
+        5,
+        3
+      ],
+      [
+        6,
+        69,
+        15,
+        6
+      ],
+      [
+        2,
+        30,
+        60,
+        6
+      ],
+      [
+        11,
+        6,
+        24,
+        26
+      ]
+    ],
+    "count": 324,
+    "loss": 0.8251959806607093,
+    "macro_f1": 0.6289072280906188,
+    "per_class": {
+      "Diarrhoea": {
+        "f1-score": 0.7669172932330827,
+        "precision": 0.7285714285714285,
+        "recall": 0.8095238095238095,
+        "support": 63.0
+      },
+      "LackOfWater": {
+        "f1-score": 0.6731707317073171,
+        "precision": 0.6330275229357798,
+        "recall": 0.71875,
+        "support": 96.0
+      },
+      "Normal": {
+        "f1-score": 0.594059405940594,
+        "precision": 0.5769230769230769,
+        "recall": 0.6122448979591837,
+        "support": 98.0
+      },
+      "SoftPoop": {
+        "f1-score": 0.48148148148148145,
+        "precision": 0.6341463414634146,
+        "recall": 0.3880597014925373,
+        "support": 67.0
+      },
+      "accuracy": 0.6358024691358025,
+      "macro avg": {
+        "f1-score": 0.6289072280906188,
+        "precision": 0.643167092473425,
+        "recall": 0.6321446022438826,
+        "support": 324.0
+      },
+      "weighted avg": {
+        "f1-score": 0.6278310517253831,
+        "precision": 0.6348670019084727,
+        "recall": 0.6358024691358025,
+        "support": 324.0
+      }
+    }
+  },
+  "validation": {
+    "accuracy": 0.7283950617283951,
+    "confusion_matrix": [
+      [
+        49,
+        3,
+        3,
+        8
+      ],
+      [
+        4,
+        74,
+        18,
+        0
+      ],
+      [
+        4,
+        11,
+        79,
+        4
+      ],
+      [
+        11,
+        5,
+        17,
+        34
+      ]
+    ],
+    "count": 324,
+    "loss": 0.6940512576220949,
+    "macro_f1": 0.7169535046392188,
+    "per_class": {
+      "Diarrhoea": {
+        "f1-score": 0.7480916030534351,
+        "precision": 0.7205882352941176,
+        "recall": 0.7777777777777778,
+        "support": 63.0
+      },
+      "LackOfWater": {
+        "f1-score": 0.783068783068783,
+        "precision": 0.7956989247311828,
+        "recall": 0.7708333333333334,
+        "support": 96.0
+      },
+      "Normal": {
+        "f1-score": 0.7348837209302326,
+        "precision": 0.6752136752136753,
+        "recall": 0.8061224489795918,
+        "support": 98.0
+      },
+      "SoftPoop": {
+        "f1-score": 0.6017699115044248,
+        "precision": 0.7391304347826086,
+        "recall": 0.5074626865671642,
+        "support": 67.0
+      },
+      "accuracy": 0.7283950617283951,
+      "macro avg": {
+        "f1-score": 0.7169535046392188,
+        "precision": 0.7326578175053959,
+        "recall": 0.7155490616644669,
+        "support": 324.0
+      },
+      "weighted avg": {
+        "f1-score": 0.7242023545954593,
+        "precision": 0.7329531941330182,
+        "recall": 0.7283950617283951,
+        "support": 324.0
+      }
+    }
+  }
+}

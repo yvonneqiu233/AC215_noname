@@ -1,0 +1,6 @@
+outs:
+- md5: 160b7d63ff1200f87ff6aff914ac56a9.dir
+  size: 45620970
+  nfiles: 11
+  hash: md5
+  path: resnet18-grouped-head-v2

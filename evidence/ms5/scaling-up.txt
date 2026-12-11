@@ -1,0 +1,6 @@
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+backend   3/3     3            3           23m
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE                                              NOMINATED NODE   READINESS GATES
+backend-54ff869899-bk774   1/1     Running   0          38s   10.6.1.135   gk3-pawguide-cluster-nap-1ipckj9x-ce2eab40-2dmv   <none>           <none>
+backend-54ff869899-k46jq   1/1     Running   0          38s   10.6.1.136   gk3-pawguide-cluster-nap-1ipckj9x-ce2eab40-2dmv   <none>           <none>
+backend-54ff869899-ljvh2   1/1     Running   0          10m   10.6.1.133   gk3-pawguide-cluster-nap-1ipckj9x-ce2eab40-2dmv   <none>           <none>

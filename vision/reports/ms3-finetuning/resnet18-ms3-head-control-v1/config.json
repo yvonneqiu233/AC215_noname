@@ -1,0 +1,81 @@
+{
+  "architecture": "resnet18",
+  "augmentation": "none",
+  "backbone_learning_rate": null,
+  "batch_size": 32,
+  "batchnorm": "frozen_eval",
+  "batchnorm_affine": "frozen",
+  "class_names": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+  "device": "mps",
+  "epochs": 5,
+  "initialization_checkpoint": {
+    "best_epoch": 5,
+    "model_version": "resnet18-v1",
+    "path": "/Users/cindyliu/Desktop/Harvard/2026Fall/ac215/PawGuide/artifacts/vision/resnet18-v1/best.pt",
+    "sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed"
+  },
+  "learning_rate": 0.0001,
+  "limitations": [
+    "Known same-scene near-duplicates cross the historical DFML splits; this fixed-split comparison is exploratory, not an independent generalization estimate."
+  ],
+  "loss": "CrossEntropyLoss",
+  "model_version": "resnet18-ms3-head-control-v1",
+  "num_workers": 0,
+  "optimizer": "Adam",
+  "optimizer_groups": [
+    {
+      "lr": 0.0001,
+      "name": "fc"
+    }
+  ],
+  "preprocessing": {
+    "antialias": true,
+    "center_crop": 224,
+    "color_mode": "RGB",
+    "id": "resnet18-imagenet1k-v1-rgb-v1",
+    "interpolation": "bilinear",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "orientation": "exif_transpose",
+    "resize_short_edge": 256,
+    "scale": "uint8_to_float_0_1",
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "pretrained_weights": "IMAGENET1K_V1",
+  "seed": 42,
+  "selection": "minimum validation cross-entropy; earliest epoch wins ties",
+  "source_sha256": {
+    "main.py": "17be5c929b4f4cdff23d46e00c6f2e9d68c3221808f81bbae1c1423fa84240f5",
+    "model.py": "1b67f23496d0d704885fbbb354daa652bd7d22dbe91631532234a1e938029a81",
+    "pyproject.toml": "8cba7f83ee7a4cb2fa2bcbb527d076b801725ee05ee0594695034bbf66e05802",
+    "resnet.py": "787cab062aa27dd34b435f71916952f3308802b9f2d87693fe7c6c4069a79660",
+    "train.py": "f92b1a5e1fd70e0cf15d6614075b4b681b9d35fe7e8f7613d97fc381c2787885",
+    "uv.lock": "daba010015674ea57fd20e01c211e7748eb06dac0424ec472340f72d07252038",
+    "vision.py": "495ab19e1af93fd9f9613f22a8c80f0e4bc982df3e1a4dd87259ade28a0b0b49"
+  },
+  "threads": 4,
+  "torch_version": "2.14.1",
+  "torchvision_version": "0.29.1",
+  "trainable": "head",
+  "trainable_parameter_count": 2052,
+  "trainable_parameters": [
+    "fc.weight",
+    "fc.bias"
+  ],
+  "wandb_mode": "offline",
+  "wandb_project": "pawguide-vision",
+  "weight_decay": 0
+}

@@ -1,0 +1,38 @@
+{
+  "state": "PIPELINE_STATE_SUCCEEDED",
+  "latest_attempt": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-noaug-eval-20261110-v1",
+  "model_version": "resnet18-grouped-noaug-vertex-v2",
+  "model_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+  "start_time": "2026-11-10T23:35:01.553231Z",
+  "end_time": "2026-11-10T23:48:10.329407Z",
+  "tasks": {
+    "evaluate-model": {
+      "state": "SUCCEEDED",
+      "start_time": "2026-11-10T23:40:19.516816Z",
+      "end_time": "2026-11-10T23:43:03.195902Z",
+      "custom_job": "projects/214105608631/locations/us-central1/customJobs/1332696405982052352"
+    },
+    "publish-report": {
+      "state": "SUCCEEDED",
+      "start_time": "2026-11-10T23:43:03.772180Z",
+      "end_time": "2026-11-10T23:48:10.030116Z",
+      "custom_job": "projects/214105608631/locations/us-central1/customJobs/8158746066192171008"
+    },
+    "preprocess-data": {
+      "state": "SUCCEEDED",
+      "start_time": "2026-11-10T23:35:02.551676Z",
+      "end_time": "2026-11-10T23:40:19.055762Z",
+      "custom_job": "projects/214105608631/locations/us-central1/customJobs/8638379426507128832"
+    }
+  },
+  "pipeline_image": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/pipeline@sha256:c59b316e674bd34d8f7a20a9c2e22d4fc14c703e235df8212f4ad8c1d1b8087d",
+  "report_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/pipelines/runs/pawguide-vision-noaug-eval-20261110-v1/REPORT.md",
+  "validation_macro_f1": 0.7835540476651688,
+  "test_macro_f1": 0.7148014859460309,
+  "all_648_predictions_and_probabilities_match_reference": true,
+  "report_and_evaluation_checksums_verified": true,
+  "effective_runtime_permissions_verified": true,
+  "exact_iam_bindings_inspected": false,
+  "training_performed": false,
+  "deployment_performed": false
+}

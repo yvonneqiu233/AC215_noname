@@ -1,0 +1,32 @@
+{
+  "model_version": "resnet18-grouped-noaug-vertex-v2",
+  "origin": "Vertex AI CustomJob training in new-acp-workspace/us-central1",
+  "selection": "User confirmed the no-augmentation Vertex checkpoint on 2026-11-10 after the supplemental comparison; highest validation macro-F1 among the two Vertex runs. Test ranking is not the selection criterion.",
+  "validation_winner": "resnet18-grouped-noaug-vertex-v2",
+  "uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110/best.pt",
+  "sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+  "vertex_training_job": "projects/214105608631/locations/us-central1/customJobs/3793350652386607104",
+  "vertex_evaluation_pipeline": "projects/214105608631/locations/us-central1/pipelineJobs/pawguide-vision-noaug-eval-20261110-v1",
+  "wandb_run_id": "9t57na4u",
+  "deployed": true,
+  "deployment_status": "Cloud Run updated and verified on November 10, 2026, 07:55:49 PM ET",
+  "dvc_pointer": "artifacts/vision/resnet18-grouped-noaug-vertex-v2.dvc",
+  "dvc_remote": "pawguide-storage",
+  "dvc_directory_md5": "695f4e932e57fe64b480cd3e1393c57b.dir",
+  "dvc_fresh_cache_pull_verified": true,
+  "class_names": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "dvc_verification_record": "noaug/dvc-verification.json",
+  "validation_winner_scope": "two completed Vertex training runs",
+  "original_three_run_validation_winner": "resnet18-grouped-layer4-v2",
+  "pipeline_verified": true,
+  "original_validation_winner_record": "validation-winner-model.json",
+  "pipeline_status_record": "../pipeline/attempt-noaug-v1/status.json",
+  "cloud_run_url": "https://pawguide-vision-api-n5druodlpq-ue.a.run.app",
+  "cloud_run_revision": "pawguide-vision-api-00005-nij",
+  "cloud_run_image": "us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-vision-api@sha256:a831fce738a95d14818d434cec14d0b763d496dd9a6ae4e690fc6da13f0405f8"
+}

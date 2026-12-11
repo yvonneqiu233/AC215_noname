@@ -1,0 +1,163 @@
+name: Deploy to GKE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pawguide-production
+  cancel-in-progress: false
+
+jobs:
+  backend-tests:
+    uses: ./.github/workflows/backend-ci.yml
+
+  rag-tests:
+    uses: ./.github/workflows/rag-api-ci.yml
+
+  vision-tests:
+    uses: ./.github/workflows/vision-ci.yml
+
+  frontend-tests:
+    uses: ./.github/workflows/frontend-ci.yml
+
+  integration-tests:
+    needs:
+      - backend-tests
+      - rag-tests
+      - vision-tests
+      - frontend-tests
+    uses: ./.github/workflows/integration-ci.yml
+
+  build:
+    name: Build ${{ matrix.service }}
+    if: github.ref == 'refs/heads/main'
+    needs: integration-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    permissions:
+      contents: read
+      id-token: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: backend
+            context: backend
+          - service: frontend
+            context: app
+          - service: rag-api
+            context: rag-api
+          - service: vision-api
+            context: vision
+
+    env:
+      REGION: us-east1
+      REGISTRY: us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy
+      TAG: ${{ github.sha }}
+      SERVICE: ${{ matrix.service }}
+      BUILD_CONTEXT: ${{ matrix.context }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          df -h
+
+      - name: Install uv
+        if: matrix.service == 'vision-api'
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.13"
+          enable-cache: false
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/214105608631/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: pawguide-github-deploy@new-acp-workspace.iam.gserviceaccount.com
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Authenticate Docker
+        run: |
+          gcloud auth configure-docker \
+            "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Build and push application image
+        if: matrix.service != 'vision-api'
+        run: |
+          IMAGE="$REGISTRY/pawguide-$SERVICE:$TAG"
+          docker build -t "$IMAGE" "$BUILD_CONTEXT"
+          docker push "$IMAGE"
+
+      - name: Build and push Vision API
+        if: matrix.service == 'vision-api'
+        run: |
+          bash scripts/build-vision-image.sh \
+            "$REGISTRY/pawguide-vision-api:$TAG"
+
+  deploy:
+    name: Deploy Production Images to GKE
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      NAMESPACE: pawguide
+      REGISTRY: us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy
+      TAG: ${{ github.sha }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/214105608631/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: pawguide-github-deploy@new-acp-workspace.iam.gserviceaccount.com
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Connect to GKE
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: pawguide-cluster
+          location: us-east1
+          project_id: new-acp-workspace
+          use_auth_provider: true
+
+      - name: Update Kubernetes deployments
+        run: |
+          for SERVICE in rag-api vision-api backend frontend; do
+            kubectl set image deployment/"$SERVICE" \
+              "$SERVICE=$REGISTRY/pawguide-$SERVICE:$TAG" \
+              -n "$NAMESPACE"
+
+            kubectl rollout status deployment/"$SERVICE" \
+              -n "$NAMESPACE" --timeout=900s
+          done
+
+      - name: Verify deployed images
+        run: |
+          kubectl get deployments -n "$NAMESPACE" \
+            -o custom-columns='NAME:.metadata.name,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[*].image'

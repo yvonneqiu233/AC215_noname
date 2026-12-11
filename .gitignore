@@ -1,0 +1,47 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+secrets/
+.DS_Store
+# Local W&B cache; curated experiment evidence is kept under vision/reports/.
+wandb/
+data/processed/
+
+# RAG data
+data/raw/*.pdf
+data/chroma_db/
+data/chroma_server/
+
+# Frontend and backend runtime data
+app/runtime/
+backend/runtime/
+
+# Task B: source images, local dataset manifests and trained weights
+data/vision/*
+!data/vision/*.dvc
+artifacts/vision/*
+!artifacts/vision/*.dvc
+evaluation/results/rag_evaluation_after.jsonl
+/backups/
+
+# Test coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated CI test reports
+coverage.xml
+test-results.xml
+integration-results.xml
+integration-logs.txt
+
+# Generated test reports and caches
+coverage.xml
+test-results.xml
+integration-results.xml
+integration-logs.txt
+.pytest_cache/
+.ruff_cache/
+.Rhistory

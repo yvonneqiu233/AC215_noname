@@ -1,0 +1,45 @@
+{
+  "project": "new-acp-workspace",
+  "project_number": "214105608631",
+  "bucket": "gs://pawguide-dvc-yvonneqiu",
+  "region": "us-central1",
+  "runtime_service_account": "pawguide-vision-train@new-acp-workspace.iam.gserviceaccount.com",
+  "artifact_repository": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision",
+  "bundle_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+  "output_uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-light-vertex-v2-20261110",
+  "job_submitted": true,
+  "wandb_entity": "baymincindy200-harvard-university",
+  "wandb_project": "pawguide-vision",
+  "setup_status": "complete",
+  "administrator_script": "vision/bootstrap_training_project.sh",
+  "dataset_copied": true,
+  "dataset_verified": {
+    "size": 1967728640,
+    "crc32c_hash": "V/cJpw==",
+    "generation": "1794342725319369",
+    "bundle_sha256": "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3"
+  },
+  "wandb_secret_version": "projects/214105608631/secrets/pawguide-wandb-api-key/versions/1",
+  "observed_missing_permissions_before_setup": [
+    "aiplatform.customJobs.create",
+    "iam.serviceAccounts.create",
+    "artifactregistry.repositories.create",
+    "secretmanager.secrets.create",
+    "serviceusage.services.enable",
+    "resourcemanager.projects.setIamPolicy"
+  ],
+  "job_name": "projects/214105608631/locations/us-central1/customJobs/3837577408102268928",
+  "job_state": "JOB_STATE_SUCCEEDED",
+  "image_digest": "sha256:1d948a585293337d10c8f7fe9889a0b9c3a2876aec2e25ae7ada7e9db0704b6b",
+  "billing_check": "Cloud Billing API unavailable; Vertex submission accepted.",
+  "wandb_run": {
+    "id": "ssev7a2y",
+    "state": "finished",
+    "url": "https://forge.coreweave.com/wandb/baymincindy200-harvard-university/pawguide-vision/runs/ssev7a2y"
+  },
+  "job_active": false,
+  "model_sha256": "ee43126eca86d4891bde24239e300759c8da6625ac736fdb078eaafe047ad3ab",
+  "best_epoch": 5,
+  "epochs_completed": 8,
+  "console_url": "https://console.cloud.google.com/agent-platform/locations/us-central1/training/3837577408102268928/cpu?project=new-acp-workspace"
+}

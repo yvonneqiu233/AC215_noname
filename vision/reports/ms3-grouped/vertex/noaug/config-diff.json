@@ -1,0 +1,29 @@
+{
+  "base_job": "3837577408102268928",
+  "base_spec": "../job-spec-new-acp.json",
+  "changes": {
+    "--augmentation": "none",
+    "--model-version": "resnet18-grouped-noaug-vertex-v2",
+    "--output-uri": "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110"
+  },
+  "unchanged": [
+    "immutable container digest",
+    "machine n1-standard-8 CPU",
+    "replicas 1",
+    "100 GB SSD",
+    "dataset archive and checksum",
+    "service account",
+    "W&B project and entity",
+    "epochs cap 10",
+    "patience 3",
+    "seed 42",
+    "Adam and learning rates",
+    "batch size 32",
+    "workers 4",
+    "threads 4",
+    "ImageNet initialization",
+    "layer4 + head",
+    "validation macro-F1 checkpoint selection"
+  ],
+  "purpose": "Supplemental experiment requested after reviewing the original three runs; compare augmentation none vs light in the same Vertex environment. No automatic deployment switch. Single seed; do not select using test ranking."
+}

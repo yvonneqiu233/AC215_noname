@@ -1,0 +1,12 @@
+{
+  "val": {
+    "image_count": 324,
+    "matching_labels": 324,
+    "max_absolute_probability_difference": 0.004023909568786621
+  },
+  "test": {
+    "image_count": 324,
+    "matching_labels": 324,
+    "max_absolute_probability_difference": 0.005256563425064087
+  }
+}

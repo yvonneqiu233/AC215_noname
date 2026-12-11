@@ -1,0 +1,1481 @@
+{
+  "sources": [
+    {
+      "id": "merck_0001",
+      "url": "https://www.merckvetmanual.com/dog-owners/behavior-of-dogs/behavior-modification-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0002",
+      "url": "https://www.merckvetmanual.com/dog-owners/behavior-of-dogs/behavior-problems-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0003",
+      "url": "https://www.merckvetmanual.com/dog-owners/behavior-of-dogs/diagnosing-behavior-problems-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0004",
+      "url": "https://www.merckvetmanual.com/dog-owners/behavior-of-dogs/introduction-to-behavior-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0005",
+      "url": "https://www.merckvetmanual.com/dog-owners/behavior-of-dogs/normal-social-behavior-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0006",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/anemia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0007",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/bleeding-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0008",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/blood-groups-and-blood-transfusions-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0009",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/blood-parasites-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0010",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/erythrocytosis-and-polycythemia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0011",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/introduction-to-blood-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0012",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/malignant-lymphoma-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0013",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/platelets-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0014",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/red-blood-cells-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0015",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/white-blood-cell-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0016",
+      "url": "https://www.merckvetmanual.com/dog-owners/blood-disorders-of-dogs/white-blood-cells-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0017",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/bone-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0018",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/components-of-the-musculoskeletal-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0019",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/congenital-and-inherited-disorders-of-bones-joints-and-muscles-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0020",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/disorders-associated-with-calcium-phosphorus-and-vitamin-d-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0021",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/hip-dysplasia",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0022",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/introduction-to-bone-joint-and-muscle-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0023",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/lameness-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0024",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/muscle-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0025",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/osteoarthritis-degenerative-joint-disease",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0026",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/other-joint-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0027",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/overview-of-musculoskeletal-disorders-and-diseases-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0028",
+      "url": "https://www.merckvetmanual.com/dog-owners/bone-joint-and-muscle-disorders-of-dogs/sarcocystosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0029",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/central-nervous-system-disorders-caused-by-parasites-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0030",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/congenital-and-inherited-disorders-of-the-nervous-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0031",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/disorders-of-the-peripheral-nerves-and-neuromuscular-junction-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0032",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/disorders-of-the-spinal-column-and-cord-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0033",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/dysautonomia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0034",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/facial-paralysis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0035",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/leg-paralysis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0036",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/meningitis-and-encephalitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0037",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/motion-sickness-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0038",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/nervous-system-disorders-and-effects-of-injuries-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0039",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/parts-of-the-nervous-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0040",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/principles-of-therapy-of-the-nervous-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0041",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/rabies-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0042",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/the-nervous-system-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0043",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/the-neurologic-evaluation-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0044",
+      "url": "https://www.merckvetmanual.com/dog-owners/brain-spinal-cord-and-nerve-disorders-of-dogs/tick-paralysis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0045",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/congenital-and-inherited-disorders-of-the-digestive-system-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0046",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/dental-development-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0047",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/dental-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0048",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-caused-by-bacteria-in-the-digestive-system-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0049",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-caused-by-protozoa-in-the-digestive-system-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0050",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-esophagus-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0051",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-liver-and-gallbladder-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0052",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-mouth-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0053",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-pharynx-throat-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0054",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-rectum-and-anus-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0055",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-stomach-and-intestines-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0056",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/gastrointestinal-parasites-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0057",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/introduction-to-digestive-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0058",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/pancreatitis-and-other-disorders-of-the-pancreas-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0059",
+      "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/vomiting-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0060",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/actinobacillosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0061",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/actinomycosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0062",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/amyloidosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0063",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/anthrax-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0064",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/botulism-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0065",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/canine-distemper-hardpad-disease",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0066",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/canine-herpesvirus",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0067",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/congenital-and-inherited-disorders-affecting-multiple-body-systems-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0068",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/ehrlichiosis-and-related-infections-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0069",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/enterotoxemia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0070",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/fungal-infections-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0071",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/glanders-farcy-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0072",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/infectious-canine-hepatitis",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0073",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/leishmaniosis-visceral-leishmaniasis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0074",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/leptospirosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0075",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/lyme-disease-lyme-borreliosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0076",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/melioidosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0077",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/mycobacteriosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0078",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/neosporosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0079",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/nocardiosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0080",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/peritonitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0081",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/plague-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0082",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/rocky-mountain-spotted-fever-tick-fever-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0083",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/salmon-poisoning-disease-and-elokomin-fluke-fever-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0084",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/tetanus-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0085",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/toxoplasmosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0086",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/trichinellosis-trichinosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0087",
+      "url": "https://www.merckvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/tularemia-rabbit-fever-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0088",
+      "url": "https://www.merckvetmanual.com/dog-owners/ear-disorders-of-dogs/deafness-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0089",
+      "url": "https://www.merckvetmanual.com/dog-owners/ear-disorders-of-dogs/disorders-of-the-outer-ear-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0090",
+      "url": "https://www.merckvetmanual.com/dog-owners/ear-disorders-of-dogs/ear-infections-and-otitis-externa-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0091",
+      "url": "https://www.merckvetmanual.com/dog-owners/ear-disorders-of-dogs/ear-structure-and-function-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0092",
+      "url": "https://www.merckvetmanual.com/dog-owners/ear-disorders-of-dogs/otitis-media-and-interna-middle-and-inner-ear-infections-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0093",
+      "url": "https://www.merckvetmanual.com/dog-owners/ear-disorders-of-dogs/tumors-of-the-ear-canal-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0094",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/cancers-and-tumors-of-the-eye-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0095",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-anterior-uvea-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0096",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-conjunctiva-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0097",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-cornea-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0098",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-eyelids-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0099",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-lens-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0100",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-nasal-cavity-and-tear-ducts-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0101",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-optic-nerve-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0102",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-orbit-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0103",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/disorders-of-the-retina-choroid-and-optic-disk-ocular-fundus-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0104",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/eye-disorders-resulting-from-generalized-diseases",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0105",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/eye-structure-and-function-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0106",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/eyeworm-disease-thelaziasis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0107",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/glaucoma-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0108",
+      "url": "https://www.merckvetmanual.com/dog-owners/eye-disorders-of-dogs/prolapse-of-the-eye-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0109",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/acquired-heart-and-blood-vessel-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0110",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/blood-clots-and-aneurysms-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0111",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/congenital-and-inherited-disorders-of-the-cardiovascular-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0112",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/diagnosis-of-cardiovascular-disease-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0113",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/heart-disease-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0114",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/heart-failure-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0115",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/heartworm-disease-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0116",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/introduction-to-heart-and-blood-vessel-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0117",
+      "url": "https://www.merckvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/treatment-of-cardiovascular-disease-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0118",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-adrenal-glands-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0119",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-pancreas-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0120",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-parathyroid-glands-and-of-calcium-metabolism-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0121",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-pituitary-gland-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0122",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-thyroid-gland-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0123",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/introduction-to-hormonal-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0124",
+      "url": "https://www.merckvetmanual.com/dog-owners/hormonal-disorders-of-dogs/neuroendocrine-tissue-tumors-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0125",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/disorders-involving-anaphylactic-reactions-type-i-reactions-atopy-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0126",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/disorders-involving-cell-mediated-immunity-type-iv-reactions-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0127",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/disorders-involving-cytotoxic-antibodies-type-ii-reactions-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0128",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/disorders-involving-immune-complexes-type-iii-reactions-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0129",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/gammopathies-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0130",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/immune-deficiency-diseases-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0131",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/immune-system-responses-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0132",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/immune-system-tumors-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0133",
+      "url": "https://www.merckvetmanual.com/dog-owners/immune-disorders-of-dogs/the-immune-system-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0134",
+      "url": "https://www.merckvetmanual.com/dog-owners/introduction-to-dogs/description-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0135",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/chronic-kidney-disease-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0136",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/congenital-and-inherited-disorders-of-the-urinary-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0137",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/detecting-disorders-of-the-kidneys-and-urinary-tract-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0138",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/infectious-diseases-of-the-urinary-system-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0139",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/miscellaneous-kidney-and-urinary-tract-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0140",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/the-urinary-system-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0141",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/tumors-of-the-urinary-tract-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0142",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/urinary-emergencies-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0143",
+      "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/urination-problems-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0144",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/accumulation-of-fluid-or-air-in-the-chest-cavity-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0145",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/allergic-pneumonitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0146",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/bronchitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0147",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/cancers-and-tumors-of-the-lung-and-airway-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0148",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/canine-influenza-flu",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0149",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/canine-nasal-mites",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0150",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/diaphragmatic-hernia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0151",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/emphysema-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0152",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/introduction-to-lung-and-airway-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0153",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/kennel-cough-infectious-tracheobronchitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0154",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/laryngitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0155",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/lung-flukes-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0156",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/lungworm-infection-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0157",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/paralysis-of-the-larynx-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0158",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/pharyngitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0159",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/pneumonia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0160",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/pulmonary-edema-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0161",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/pulmonary-thromboembolism-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0162",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/rhinitis-and-sinusitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0163",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/tonsillitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0164",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/tracheal-collapse-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0165",
+      "url": "https://www.merckvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/tracheobronchitis-bronchitis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0166",
+      "url": "https://www.merckvetmanual.com/dog-owners/metabolic-disorders-of-dogs/disorders-of-calcium-metabolism-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0167",
+      "url": "https://www.merckvetmanual.com/dog-owners/metabolic-disorders-of-dogs/disorders-of-magnesium-metabolism-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0168",
+      "url": "https://www.merckvetmanual.com/dog-owners/metabolic-disorders-of-dogs/fatigue-and-exercise-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0169",
+      "url": "https://www.merckvetmanual.com/dog-owners/metabolic-disorders-of-dogs/fever-of-unknown-origin-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0170",
+      "url": "https://www.merckvetmanual.com/dog-owners/metabolic-disorders-of-dogs/introduction-to-metabolic-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0171",
+      "url": "https://www.merckvetmanual.com/dog-owners/metabolic-disorders-of-dogs/malignant-hyperthermia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0172",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/brucellosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0173",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/infertility-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0174",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/introduction-to-reproductive-disorders-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0175",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/mammary-breast-tumors-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0176",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/management-of-reproduction-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0177",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/reproductive-disorders-of-female-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0178",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/reproductive-disorders-of-male-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0179",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/the-gonads-and-genital-tract-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0180",
+      "url": "https://www.merckvetmanual.com/dog-owners/reproductive-disorders-of-dogs/transmissible-venereal-tumor-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0181",
+      "url": "https://www.merckvetmanual.com/dog-owners/routine-care-of-dogs/puppy-care",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0182",
+      "url": "https://www.merckvetmanual.com/dog-owners/routine-care-of-dogs/routine-health-care-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0183",
+      "url": "https://www.merckvetmanual.com/dog-owners/selecting-and-providing-a-home-for-a-dog/providing-a-home-for-a-dog",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0184",
+      "url": "https://www.merckvetmanual.com/dog-owners/selecting-and-providing-a-home-for-a-dog/selecting-a-dog",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0185",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/abscesses-between-the-toes-interdigital-furunculosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0186",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/allergies-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0187",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/congenital-and-inherited-skin-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0188",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/dermatitis-and-dermatologic-problems-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0189",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/dermatophilosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0190",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/diagnosis-of-skin-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0191",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/eosinophilic-granuloma-complex-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0192",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/fleas-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0193",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/flies-and-mosquitoes-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0194",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/hair-loss-alopecia-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0195",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/hives-and-rashes-urticaria-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0196",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/hygromas-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0197",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/hyperpigmentation-acanthosis-nigricans-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0198",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/itching-pruritus-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0199",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/lice-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0200",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/mite-infestation-mange-acariasis-scabies-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0201",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/nasal-dermatoses-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0202",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/parasitic-worms-of-the-skin-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0203",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/photosensitization-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0204",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/pyoderma-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0205",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/ringworm-dermatophytosis-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0206",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/seborrhea-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0207",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/structure-of-the-skin-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0208",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/ticks-of-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0209",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/treatment-of-skin-disorders-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0210",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/tumors-of-the-skin-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    },
+    {
+      "id": "merck_0211",
+      "url": "https://www.merckvetmanual.com/dog-owners/skin-disorders-of-dogs/whole-body-disorders-that-affect-the-skin-in-dogs",
+      "publisher": "Merck Veterinary Manual",
+      "category": "dog_health",
+      "approved": false
+    }
+  ]
+}

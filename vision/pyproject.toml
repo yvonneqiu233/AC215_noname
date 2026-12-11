@@ -1,0 +1,56 @@
+[project]
+name = "pawguide-vision"
+version = "0.1.0"
+description = "PawGuide image preparation, frozen ResNet-18 baseline and inference API"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pillow>=11.1,<13",
+    "scikit-learn>=1.6,<2",
+    "fastapi>=0.143.1",
+    "uvicorn[standard]>=0.54.0",
+    "python-multipart>=0.0.20",
+    "torch>=2.6,<3",
+    "torchvision>=0.21,<1",
+]
+
+[tool.uv]
+package = false
+
+# The serving container uses CPU inference; avoid downloading CUDA libraries.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28,<1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+training = [
+    "wandb>=0.22,<1",
+]
+audit = [
+    "opencv-python-headless==4.10.0.84",
+]
+cloud = [
+    "google-cloud-storage>=3,<4",
+    "google-cloud-secret-manager>=2,<3",
+]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", ".venv/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 50

@@ -1,0 +1,30 @@
+{
+  "model_version": "resnet18-ms3-head-control-v1",
+  "initial_checkpoint_sha256": "8869bdede8736d0303a362efb58a76922facfe4eb154b73d5de33c068d6a90ed",
+  "changed_state_entries": [
+    "fc.weight",
+    "fc.bias"
+  ],
+  "all_earlier_stages_unchanged": true,
+  "all_batchnorm_buffers_unchanged": true,
+  "same_manifest_as_baseline": true,
+  "local_api_health_status": 200,
+  "local_api_prediction_status": 200,
+  "local_api_prediction": {
+    "status": "success",
+    "model_mode": "resnet18",
+    "model_version": "resnet18-ms3-head-control-v1",
+    "model_sha256": "e3a5adcc3a34fe24fd3c3e454bd77d4b14c6abb1021e0232eec135a9aac4d78a",
+    "dataset_snapshot_id": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+    "predicted_label": "Diarrhoea",
+    "class_probabilities": {
+      "Diarrhoea": 0.8383782505989075,
+      "LackOfWater": 0.0383758544921875,
+      "Normal": 0.05277768522500992,
+      "SoftPoop": 0.07046821713447571
+    },
+    "input_sha256": "bfe1ba8a91ed75b96e46f07ca818ae03b5240d23906537e3d98fb6d0bdc9ffe4",
+    "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+  },
+  "test_suite": "21 unit/API/data-preparation tests passed before training"
+}

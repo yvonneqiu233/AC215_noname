@@ -1,0 +1,31 @@
+{
+  "model_version": "resnet18-grouped-head-v2",
+  "initialization": "ImageNet, seed 42, no historical DFML weights",
+  "changed_state_entries": [
+    "fc.weight",
+    "fc.bias"
+  ],
+  "all_earlier_stages_unchanged": true,
+  "all_batchnorm_buffers_unchanged": true,
+  "validation_macro_f1_selection_verified": true,
+  "manifest_integrity_verified": true,
+  "local_api_health_status": 200,
+  "local_api_prediction_status": 200,
+  "local_api_prediction": {
+    "status": "success",
+    "model_mode": "resnet18",
+    "model_version": "resnet18-grouped-head-v2",
+    "model_sha256": "1da912b69f66b242dcf9312071715b7014e65ada044f92a0b6164ccde177d6fc",
+    "dataset_snapshot_id": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+    "predicted_label": "Diarrhoea",
+    "class_probabilities": {
+      "Diarrhoea": 0.6752511262893677,
+      "LackOfWater": 0.002660359488800168,
+      "Normal": 0.020430736243724823,
+      "SoftPoop": 0.3016577959060669
+    },
+    "input_sha256": "4163b268a8051a3d9a92c7920cd07e366492ebc9ac835bea14b4151b298da76c",
+    "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+  },
+  "test_suite": "23 unit/API/data-preparation tests passed"
+}

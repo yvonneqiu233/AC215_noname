@@ -1,0 +1,6 @@
+outs:
+- md5: 9131111621bfba91f6007fde6a797849.dir
+  size: 45712006
+  nfiles: 10
+  hash: md5
+  path: resnet18-v1

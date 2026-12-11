@@ -1,0 +1,11 @@
+{
+  "n_questions": 10,
+  "top_k": 3,
+  "model": "gemini-4-argon",
+  "prompt_version": "v1",
+  "precision_at_k": 0.7666666666666666,
+  "ndcg_at_k": 0.9198157454730079,
+  "evidence_sufficiency_rate": 0.8,
+  "expected_questions": 10,
+  "complete": true
+}

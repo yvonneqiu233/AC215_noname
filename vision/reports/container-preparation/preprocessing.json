@@ -1,0 +1,41 @@
+{
+  "status": "completed",
+  "images_preprocessed": 1617,
+  "raw_snapshot_pointer": "outs:\n- md5: 46995f342690e6891abf7e119004d2ef.dir\n  size: 1966902987\n  nfiles: 1626\n  hash: md5\n  path: raw-v1\n",
+  "manifest_sha256": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+  "preprocessing": {
+    "id": "resnet18-imagenet1k-v1-rgb-v1",
+    "orientation": "exif_transpose",
+    "color_mode": "RGB",
+    "resize_short_edge": 256,
+    "center_crop": 224,
+    "interpolation": "bilinear",
+    "antialias": true,
+    "scale": "uint8_to_float_0_1",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "example": {
+    "image_path": "Diarrhoea/Diarrhoea_0.jpg",
+    "input_sha256": "bfe1ba8a91ed75b96e46f07ca818ae03b5240d23906537e3d98fb6d0bdc9ffe4",
+    "label": "Diarrhoea",
+    "split": "train",
+    "output_shape": [
+      3,
+      224,
+      224
+    ],
+    "output_dtype": "torch.float32",
+    "output_min": -1.6127233505249023,
+    "output_max": 1.8550388813018799
+  },
+  "tensor_storage": "Computed and validated in memory; regenerated during training."
+}

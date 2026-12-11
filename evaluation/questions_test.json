@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "model": "gemini-4-argon",
+  "questions": [
+    {
+      "question_id": "q001",
+      "question": "How is a chronic nasal or sinus infection in dogs treated?",
+      "source_chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p258-s5",
+      "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+      "page": 258
+    }
+  ]
+}

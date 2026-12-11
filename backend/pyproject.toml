@@ -1,0 +1,41 @@
+[project]
+name = "backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.143.1",
+    "python-multipart>=0.0.32",
+    "requests>=2.34.2",
+    "uvicorn[standard]>=0.54.0",
+    "google-genai>=1.0.0",
+    "google-auth>=2.62.0",
+    "sqlalchemy>=2.1.9",
+    "cloud-sql-python-connector[pg8000]>=1.24.1",
+    "google-cloud-storage>=3.17.2",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+# Allow tests to import modules from the backend directory.
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "tests/*",
+    ".venv/*",
+]
+
+[tool.coverage.report]
+# Display the line numbers that were not executed.
+show_missing = true
+# Fail the coverage check if coverage is below 50%.
+fail_under = 50

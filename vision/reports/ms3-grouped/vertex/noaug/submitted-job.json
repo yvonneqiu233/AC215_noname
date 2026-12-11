@@ -1,0 +1,56 @@
+{
+  "createTime": "2026-11-10T23:10:30.966613Z",
+  "displayName": "pawguide-vision-ms3-grouped-noaug-v2",
+  "jobSpec": {
+    "scheduling": {
+      "timeout": "3600s"
+    },
+    "serviceAccount": "pawguide-vision-train@new-acp-workspace.iam.gserviceaccount.com",
+    "workerPoolSpecs": [
+      {
+        "containerSpec": {
+          "args": [
+            "--bundle-uri",
+            "gs://pawguide-dvc-yvonneqiu/vision-ms3/datasets/grouped-v2/dfml-grouped-v2.tar",
+            "--bundle-sha256",
+            "4afb51d9b740e31c1be58e3a2055feae9ba66f5cbdc344c47ca634ff6db0b3d3",
+            "--output-uri",
+            "gs://pawguide-dvc-yvonneqiu/vision-ms3/runs/resnet18-grouped-noaug-vertex-v2-20261110",
+            "--model-version",
+            "resnet18-grouped-noaug-vertex-v2",
+            "--trainable",
+            "layer4",
+            "--augmentation",
+            "none",
+            "--epochs",
+            "10",
+            "--workers",
+            "4",
+            "--threads",
+            "4",
+            "--wandb-mode",
+            "online",
+            "--wandb-project",
+            "pawguide-vision",
+            "--wandb-entity",
+            "baymincindy200-harvard-university",
+            "--wandb-secret",
+            "projects/214105608631/secrets/pawguide-wandb-api-key/versions/1"
+          ],
+          "imageUri": "us-central1-docker.pkg.dev/new-acp-workspace/pawguide-vision/training@sha256:1d948a585293337d10c8f7fe9889a0b9c3a2876aec2e25ae7ada7e9db0704b6b"
+        },
+        "diskSpec": {
+          "bootDiskSizeGb": 100,
+          "bootDiskType": "pd-ssd"
+        },
+        "machineSpec": {
+          "machineType": "n1-standard-8"
+        },
+        "replicaCount": "1"
+      }
+    ]
+  },
+  "name": "projects/214105608631/locations/us-central1/customJobs/3793350652386607104",
+  "state": "JOB_STATE_PENDING",
+  "updateTime": "2026-11-10T23:10:30.966613Z"
+}

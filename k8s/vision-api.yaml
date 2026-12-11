@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vision-api
+  namespace: pawguide
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vision-api
+  template:
+    metadata:
+      labels:
+        app: vision-api
+    spec:
+      containers:
+        - name: vision-api
+          image: us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-vision-api@sha256:a478de8568f2569b4f89443725cd4fbb90c64464899695b0f0939f7c851dbb0f
+
+          ports:
+            - containerPort: 8003
+
+          env:
+            - name: VISION_MODE
+              value: "resnet18"
+            - name: VISION_DEVICE
+              value: "cpu"
+            - name: VISION_CHECKPOINT
+              value: "/app/checkpoint/best.pt"
+
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8003
+            periodSeconds: 10
+            failureThreshold: 60
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8003
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8003
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vision-api
+  namespace: pawguide
+spec:
+  type: ClusterIP
+  selector:
+    app: vision-api
+  ports:
+    - port: 8003
+      targetPort: 8003
+      protocol: TCP

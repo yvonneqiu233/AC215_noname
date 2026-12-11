@@ -1,0 +1,153 @@
+ Image pawguide-vision-prepare Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 641B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 954B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.3s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.9.13
+#4 DONE 0.5s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 81B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 15.33kB done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.9.13@sha256:f07d1bf7b1fb4b983eed2b31320e25a2a76625bdf83d5ff0208fe105d4d8d2f5
+#7 resolve ghcr.io/astral-sh/uv:0.9.13@sha256:f07d1bf7b1fb4b983eed2b31320e25a2a76625bdf83d5ff0208fe105d4d8d2f5 0.0s done
+#7 DONE 0.0s
+
+#8 [dependencies 1/5] FROM docker.io/library/python:3.11-slim@sha256:e88e9763f943ec1834f992a4b51e0f24500486803e8bc534e5767af9ea65f6ce
+#8 resolve docker.io/library/python:3.11-slim@sha256:e88e9763f943ec1834f992a4b51e0f24500486803e8bc534e5767af9ea65f6ce 0.0s done
+#8 DONE 0.0s
+
+#9 [dependencies 3/5] WORKDIR /app
+#9 CACHED
+
+#10 [dependencies 4/5] COPY pyproject.toml uv.lock ./
+#10 CACHED
+
+#11 [dependencies 2/5] COPY --from=ghcr.io/astral-sh/uv:0.9.13 /uv /uvx /bin/
+#11 CACHED
+
+#12 [dependencies 5/5] RUN uv sync --locked --no-dev
+#12 CACHED
+
+#13 [preparation 1/1] COPY vision.py resnet.py prepare_pipeline.py ./
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers 0.0s done
+#14 exporting manifest sha256:3bf04f98b946aed48d7e77bfd5053eb99945850dce2d600cd4d292c47dd1ce81 done
+#14 exporting config sha256:aa280e2ecdcdd72988875831e2226d26a85cc43519ac0c662586a2f054a6bda0 done
+#14 exporting attestation manifest sha256:0de9f7e3a0d5f2d86645998c68ea58594fbe4e1941f05c3eb7e0343bb5ceaadc done
+#14 exporting manifest list sha256:1858d5637fc91609c6f9e46a490699035bf2b982c94a155a41c2e7af58cdf550 done
+#14 naming to docker.io/library/pawguide-vision-prepare:latest done
+#14 unpacking to docker.io/library/pawguide-vision-prepare:latest done
+#14 DONE 0.1s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+ Image pawguide-vision-prepare Built 
+ Container pawguide-vision-prepare-run-8c8f04a1c554 Creating 
+ Container pawguide-vision-prepare-run-8c8f04a1c554 Created 
+{
+  "output": "/output/prepared-container-v1",
+  "dataset_id": "dfml-public-subset",
+  "source_url": "https://github.com/ZhouGuoXiong/MC-SCMNet",
+  "source_commit": null,
+  "class_order": [
+    "Diarrhoea",
+    "LackOfWater",
+    "Normal",
+    "SoftPoop"
+  ],
+  "seed": 42,
+  "split_method": "stratified_image_exploratory",
+  "group_mapping_sha256": null,
+  "manifest_sha256": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+  "class_counts": {
+    "train": {
+      "Diarrhoea": 189,
+      "LackOfWater": 288,
+      "Normal": 292,
+      "SoftPoop": 200
+    },
+    "val": {
+      "Diarrhoea": 63,
+      "LackOfWater": 96,
+      "Normal": 98,
+      "SoftPoop": 67
+    },
+    "test": {
+      "Diarrhoea": 63,
+      "LackOfWater": 96,
+      "Normal": 98,
+      "SoftPoop": 67
+    }
+  },
+  "duplicates_removed": 0,
+  "conflicting_label_policy": "exclude_all_copies",
+  "conflicting_pixel_groups": 3,
+  "conflicting_images_excluded": 6,
+  "image_format_counts": {
+    "JPEG": 1565,
+    "WEBP": 39,
+    "PNG": 13
+  },
+  "limitations": [
+    "Labels are inherited from source folders and have not been expert-reviewed here.",
+    "Only exact decoded-pixel duplicates are detected; review near-duplicates separately.",
+    "Dataset usage rights and label definitions must be confirmed with the source.",
+    "Dog/capture identity is unknown; scores cannot establish generalization to unseen dogs."
+  ]
+}
+{
+  "status": "completed",
+  "images_preprocessed": 1617,
+  "raw_snapshot_pointer": "outs:\n- md5: 46995f342690e6891abf7e119004d2ef.dir\n  size: 1966902987\n  nfiles: 1626\n  hash: md5\n  path: raw-v1\n",
+  "manifest_sha256": "7be99a0e55834cdc8d4cfc880a667758055d2869567618ce10062a85d643502f",
+  "preprocessing": {
+    "id": "resnet18-imagenet1k-v1-rgb-v1",
+    "orientation": "exif_transpose",
+    "color_mode": "RGB",
+    "resize_short_edge": 256,
+    "center_crop": 224,
+    "interpolation": "bilinear",
+    "antialias": true,
+    "scale": "uint8_to_float_0_1",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "example": {
+    "image_path": "Diarrhoea/Diarrhoea_0.jpg",
+    "input_sha256": "bfe1ba8a91ed75b96e46f07ca818ae03b5240d23906537e3d98fb6d0bdc9ffe4",
+    "label": "Diarrhoea",
+    "split": "train",
+    "output_shape": [
+      3,
+      224,
+      224
+    ],
+    "output_dtype": "torch.float32",
+    "output_min": -1.6127233505249023,
+    "output_max": 1.8550388813018799
+  },
+  "tensor_storage": "Computed and validated in memory; regenerated during training."
+}

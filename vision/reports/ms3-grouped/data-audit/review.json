@@ -1,0 +1,37 @@
+{
+  "reviewer": "AI visual inspection, not independent human or veterinary review",
+  "contact_sheets_reviewed": 8,
+  "all_non_singleton_members_viewed": 340,
+  "historical_cross_split_visual_groups": 78,
+  "known_previous_overlap_pairs_checked": [
+    [
+      278,
+      307
+    ],
+    [
+      5,
+      188
+    ],
+    [
+      258,
+      293
+    ],
+    [
+      283,
+      176
+    ],
+    [
+      170,
+      62
+    ]
+  ],
+  "decisions": {
+    "visual-0125": "Keep all 27 screenshot images together conservatively because they share screen UI/source presentation. This component spans several distinct scenes; do not call it one capture or 27 duplicate images.",
+    "visual-0259": "Shared floor scene includes visibly different stool forms; keep labels as supplied and group together, without claiming a labeling error.",
+    "mixed_label_groups": "Exact-pixel conflicts are excluded by preparation. Other mixed-label visual groups retain source labels; no expert relabeling."
+  },
+  "limitations": [
+    "All inferred components were visually inspected at contact-sheet resolution.",
+    "Singletons were not exhaustively compared by a human; no guarantee of complete near-duplicate detection."
+  ]
+}

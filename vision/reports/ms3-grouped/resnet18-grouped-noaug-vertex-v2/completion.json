@@ -1,0 +1,9 @@
+{
+  "status": "succeeded",
+  "error_type": null,
+  "model_version": "resnet18-grouped-noaug-vertex-v2",
+  "model_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+  "dataset_snapshot_id": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+  "validation_macro_f1": 0.7835540476651688,
+  "test_macro_f1": 0.7148014859460309
+}
