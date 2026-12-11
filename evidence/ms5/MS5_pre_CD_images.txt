@@ -1,0 +1,5 @@
+NAME         READY   IMAGE
+backend      1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-backend@sha256:68bdd48f51a20a6c3400afa8549857a7898a43e198d6fdd277b77a7a97381fb7
+frontend     1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-frontend:ms5-v1
+rag-api      1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-rag-api@sha256:e8373e88e0ebb09694d40af61afe82638a01fd265c6a63ef715b83dcdc4d888d
+vision-api   1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-vision-api@sha256:a478de8568f2569b4f89443725cd4fbb90c64464899695b0f0939f7c851dbb0f
