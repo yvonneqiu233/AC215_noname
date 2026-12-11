@@ -144,7 +144,7 @@ jobs:
           cluster_name: pawguide-cluster
           location: us-east1
           project_id: new-acp-workspace
-          use_auth_provider: true
+          use_auth_provider: false
 
       - name: Update Kubernetes deployments
         run: |
