@@ -1,0 +1,6 @@
+NAME              TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)        AGE
+backend           ClusterIP      34.118.234.67    <none>          8000/TCP       32m
+frontend          ClusterIP      34.118.233.159   <none>          8501/TCP       13m
+frontend-public   LoadBalancer   34.118.232.251   35.243.191.18   80:31967/TCP   4m9s
+rag-api           ClusterIP      34.118.227.135   <none>          8001/TCP       55m
+vision-api        ClusterIP      34.118.230.10    <none>          8003/TCP       39m

@@ -1,0 +1,4 @@
+NAME                          READY   STATUS    RESTARTS   AGE     IP         NODE                                              NOMINATED NODE   READINESS GATES
+backend-7bcb56ddc7-ltj2h      1/1     Running   0          11m     10.6.1.5   gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-2wz6   <none>           <none>
+rag-api-8766dd46d-z5nb8       1/1     Running   0          8m56s   10.6.1.6   gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-2wz6   <none>           <none>
+vision-api-848f4b6559-7dc4d   1/1     Running   0          18m     10.6.1.4   gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-2wz6   <none>           <none>

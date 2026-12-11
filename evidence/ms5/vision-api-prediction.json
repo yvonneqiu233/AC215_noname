@@ -1,0 +1,16 @@
+{
+    "status": "success",
+    "model_mode": "resnet18",
+    "model_version": "resnet18-grouped-noaug-vertex-v2",
+    "model_sha256": "88a4fab1ee22fa1dc24c68bf416e898534d3273b34495c22a5b6a3fc1adf5f82",
+    "dataset_snapshot_id": "2f16f02522d49a38ea87a71ee51dbacbb9934759d4dd9f8301e473bed03610e4",
+    "predicted_label": "SoftPoop",
+    "class_probabilities": {
+        "Diarrhoea": 0.00023640865401830524,
+        "LackOfWater": 0.0070375846698880196,
+        "Normal": 0.37427347898483276,
+        "SoftPoop": 0.6184525489807129
+    },
+    "input_sha256": "75499aa9959824d8de50de411183c748dfe442b2b2d22a81b5cbcb696618c3bc",
+    "notice": "Exploratory image-classification baseline; probabilities are not calibrated. Not a veterinary diagnosis."
+}

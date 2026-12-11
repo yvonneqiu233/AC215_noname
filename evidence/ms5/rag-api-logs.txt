@@ -1,0 +1,96 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3637.12it/s]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+Connected to ChromaDB: veterinary_knowledge_semantic (8123 chunks)
+INFO:     169.254.4.6:60030 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60034 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:45882 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:51596 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:52022 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:52028 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60300 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:33908 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:41480 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:41488 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:47518 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60764 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:33178 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:33192 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:33212 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:54294 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:41636 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:41652 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:53158 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:42182 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60414 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60420 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:52958 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:40294 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44140 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44142 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:38202 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:37876 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:51158 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:51160 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:47530 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:49250 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:48122 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:48128 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:34920 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:48020 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:55334 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:55342 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:34412 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:56402 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:49738 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:49748 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:38784 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44096 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:46812 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:46828 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60906 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:53284 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:33936 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:33950 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:52690 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:34788 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44236 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44250 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44488 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:34050 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:37886 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:37902 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:36574 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:39654 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44802 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:44804 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:47750 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:37956 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:42632 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:42638 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:36232 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:60516 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:47436 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:47448 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:54464 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:49426 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51846 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:53736 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:53748 - "GET /health HTTP/1.1" 200 OK
+{"event": "rag_retrieval", "status": "success", "collection": "veterinary_knowledge_semantic", "top_k": 3, "num_results": 3, "retrieval_ms": 25.55, "distances": [0.2107, 0.2348, 0.2531]}
+INFO:     127.0.0.1:37404 - "POST /retrieve HTTP/1.1" 200 OK
+INFO:     169.254.4.6:35206 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:48692 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:38878 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:38892 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:57592 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:57602 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:45708 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:45714 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:42752 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:54612 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:32850 - "GET /health HTTP/1.1" 200 OK
+INFO:     169.254.4.6:32866 - "GET /health HTTP/1.1" 200 OK

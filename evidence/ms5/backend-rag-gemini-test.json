@@ -1,0 +1,49 @@
+{
+    "question": "What causes diarrhea in puppies?",
+    "answer": "Based on the provided veterinary references, causes of diarrhea in puppies include:\n\n* **Intestinal parasites:** These are a common cause of both acute and chronic diarrhea, with the greatest problems caused by roundworms, hookworms, whipworms, threadworms, and *Giardia* [1]. Intestinal parasites are also noted as one of the two most common causes of diarrhea in dogs generally [2].\n* **Dietary indiscretion:** This is identified as one of the two most common causes of diarrhea in dogs [2].\n* **Medications and drugs:** Diarrhea can be a side effect of various drugs, particularly NSAIDs (such as aspirin), certain heart medications, some dewormers, and most antibiotics [1].\n* **Canine infectious diseases:** Many infectious diseases are associated with acute diarrhea [2].\n\nIf your puppy is experiencing diarrhea, it is important to consult a veterinarian for a professional evaluation and diagnosis, as prescription treatments and proper guidance require veterinary supervision.",
+    "passages": [
+        {
+            "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p315-s0",
+            "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+            "page": 315,
+            "text": "Intestinal parasites are a common cause of acute and chronic diarrhea in\npuppies and adults. The greatest problems are caused by roundworms, hook-\nworms, whipworms, threadworms, and giardia. Diarrhea is a common side effect of many drugs and medications, particu-\nlarly the NSAIDs, which include aspirin. Some heart medications, some\ndewormers, and most antibiotics also can cause diarrhea.",
+            "distance": 0.21065223
+        },
+        {
+            "chunk_id": "Dog-Owners-Home-Veterinary-Handbook.pdf-p313-s4",
+            "source": "Dog-Owners-Home-Veterinary-Handbook.pdf",
+            "page": 313,
+            "text": "The two most\ncommon causes of diarrhea in dogs are dietary indiscretion and intestinal par-\nasites. Many canine infectious diseases are also associated with acute diarrhea. Diarrhea in puppies is discussed in Dehydration, page 493. Food takes about eight hours to pass through the small intestines.",
+            "distance": 0.23478383
+        },
+        {
+            "chunk_id": "merck_0049-p1-s17",
+            "source": "merck_0049",
+            "page": 1,
+            "text": "In other cases, it causes weight loss and longterm diarrhea, which can be continual or intermittent, particularly in puppies. Feces are usually soft, poorly formed, pale, and foul-smelling. Watery diarrhea is unusual, and blood is usually\u00a0not present in feces.",
+            "distance": 0.2530973
+        }
+    ],
+    "retrieval_evaluation": {
+        "evidence_sufficient": true,
+        "retry_performed": false,
+        "evaluations": [
+            {
+                "round": 1,
+                "top_k": 3,
+                "relevance_scores": [
+                    2,
+                    2,
+                    1
+                ],
+                "evidence_sufficient": true,
+                "reason": "The passages collectively identify primary causes of diarrhea in puppies, including intestinal parasites, dietary indiscretion, medications, and infectious diseases, which directly answers the user's question."
+            }
+        ]
+    },
+    "faithfulness_evaluation": {
+        "faithful": true,
+        "unsupported_claims": [],
+        "reason": "All factual medical claims in the generated answer are directly supported by the retrieved passages, and the citations are accurate."
+    }
+}

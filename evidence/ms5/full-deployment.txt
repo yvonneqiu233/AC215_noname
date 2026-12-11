@@ -1,0 +1,17 @@
+NAME                              READY   STATUS    RESTARTS   AGE     IP           NODE                                              NOMINATED NODE   READINESS GATES
+pod/backend-54ff869899-ljvh2      1/1     Running   0          8m57s   10.6.1.133   gk3-pawguide-cluster-nap-1ipckj9x-ce2eab40-2dmv   <none>           <none>
+pod/frontend-7b47dd8d5-gsk6j      1/1     Running   0          2m38s   10.6.1.134   gk3-pawguide-cluster-nap-1ipckj9x-ce2eab40-2dmv   <none>           <none>
+pod/rag-api-8766dd46d-z5nb8       1/1     Running   0          18m     10.6.1.6     gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-2wz6   <none>           <none>
+pod/vision-api-848f4b6559-7dc4d   1/1     Running   0          28m     10.6.1.4     gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-2wz6   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/backend      ClusterIP   34.118.234.67    <none>        8000/TCP   21m     app=backend
+service/frontend     ClusterIP   34.118.233.159   <none>        8501/TCP   2m38s   app=frontend
+service/rag-api      ClusterIP   34.118.227.135   <none>        8001/TCP   44m     app=rag-api
+service/vision-api   ClusterIP   34.118.230.10    <none>        8003/TCP   28m     app=vision-api
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                                                                                                                          SELECTOR
+deployment.apps/backend      1/1     1            1           21m     backend      us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-backend@sha256:68bdd48f51a20a6c3400afa8549857a7898a43e198d6fdd277b77a7a97381fb7      app=backend
+deployment.apps/frontend     1/1     1            1           2m39s   frontend     us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-frontend:ms5-v1                                                                      app=frontend
+deployment.apps/rag-api      1/1     1            1           44m     rag-api      us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-rag-api@sha256:e8373e88e0ebb09694d40af61afe82638a01fd265c6a63ef715b83dcdc4d888d      app=rag-api
+deployment.apps/vision-api   1/1     1            1           28m     vision-api   us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-vision-api@sha256:a478de8568f2569b4f89443725cd4fbb90c64464899695b0f0939f7c851dbb0f   app=vision-api

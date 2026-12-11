@@ -1,0 +1,8 @@
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/rag-api   1/1     1            1           14m
+
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/rag-api-8766dd46d-lgrnk   1/1     Running   0          14m
+
+NAME              TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/rag-api   ClusterIP   34.118.227.135   <none>        8001/TCP   14m
