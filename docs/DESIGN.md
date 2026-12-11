@@ -214,21 +214,33 @@ sequenceDiagram
     actor U as Owner
     participant F as Frontend
     participant B as Backend
+    participant D as Database
     participant R as RAG API
     participant C as ChromaDB
     participant G as Gemini
+
     U->>F: Enter question
-    F->>B: POST /ask
+    F->>B: POST /ask (question, top_k, puppy_id)
+
+    opt Puppy ID supplied
+        B->>D: Load recent health records
+        D-->>B: Records and image predictions
+        B->>B: Compute deterministic observed_changes
+        Note over B: Weight differences, category comparisons and date gaps
+    end
+
     B->>R: POST /retrieve (query, top_k)
-    R->>C: Search normalized query embedding
+    R->>C: Vector similarity search
     C-->>R: Passages, metadata, distances
     R-->>B: Retrieval results
+
     alt No passages
-        B-->>F: Empty-retrieval fallback
+        B->>B: Prepare empty-retrieval fallback
     else Passages available
         B->>G: Evaluate evidence and relevance
         G-->>B: Scores and sufficiency
-        opt Insufficient evidence and top_k below 8
+
+        opt Insufficient evidence and retry enabled and top_k below 8
             B->>R: Retrieve with top_k 8
             R->>C: Vector search
             C-->>R: Expanded results
@@ -236,25 +248,78 @@ sequenceDiagram
             B->>G: Re-evaluate evidence
             G-->>B: Updated judgment
         end
-        alt Sufficient evidence and relevant passages
-            B->>G: Generate answer from filtered passages
+
+        alt Sufficient evidence
+            B->>G: Generate answer using evidence and health context
             G-->>B: Cited answer
-            B->>G: Evaluate faithfulness and citations
+            B->>B: Validate citation identifiers
+            B->>G: Evaluate faithfulness
             G-->>B: Faithfulness judgment
-            alt Faithful
-                B-->>F: Answer, passages, evaluations
-            else Unfaithful
-                B-->>F: Fallback, passages, evaluations
+
+            alt Faithful and valid citations
+                B->>B: Prepare supported answer
+            else Quality gate fails
+                B->>B: Prepare safety fallback
             end
-        else Evidence gate fails
-            B-->>F: Evidence fallback
+        else Insufficient evidence
+            B->>B: Prepare evidence fallback
         end
     end
-    Note over B: Emit terminal rag_quality event in finally block
-    F-->>U: Display answer or fallback and available evidence
+
+    opt Fallback and saved records available
+        B->>B: Generate deterministic record summary
+        Note over B: Latest three supplied check-ins
+    end
+
+    B-->>F: 200 Answer or fallback with evidence
+    Note over B: Emit terminal rag_quality event
+    F-->>U: Display answer and computed health changes
 ```
 
+#### Error handling
+
+```mermaid
+sequenceDiagram
+    actor U as Owner
+    participant F as Frontend
+    participant B as Backend
+    participant D as Database
+    participant R as RAG API
+    participant G as Gemini
+
+    U->>F: Submit question
+    F->>B: POST /ask
+
+    alt Invalid request
+        B-->>F: 422 Validation error
+    else Health records unavailable
+        B->>D: Load records
+        D-->>B: Database failure
+        B-->>F: 503 Health records unavailable
+    else RAG service unavailable
+        B->>R: POST /retrieve
+        R-->>B: Service failure
+        B-->>F: 503 RAG service unavailable
+    else Invalid RAG response
+        B->>R: POST /retrieve
+        R-->>B: Malformed response
+        B-->>F: 502 Invalid RAG response
+    else LLM service failure
+        B->>G: Evaluate or generate
+        G-->>B: Service failure
+        B-->>F: 503 Evaluation or generation unavailable
+    end
+
+    F-->>U: Display user-friendly error message
+    Note over F: No raw exceptions or internal URLs
+```
+
+Evidence and faithfulness gate failures return HTTP 200 with a
+safe fallback. HTTP 502 and 503 represent upstream response
+or service failures rather than normal quality-gate outcomes.
+
 ### 6.2 Save observation and attach image
+
 
 ```mermaid
 sequenceDiagram
@@ -264,38 +329,61 @@ sequenceDiagram
     participant D as SQLite or PostgreSQL
     participant V as Vision API
     participant S as Filesystem or GCS
+
     U->>F: Submit daily observation
     F->>B: POST /records
-    B->>D: Insert check-in
-    D-->>B: Record ID
-    B-->>F: 201 saved, record_id
-    opt Attach photograph
-        F->>B: POST /records/{record_id}/image
-        B->>D: Verify record and absence of image
-        alt Missing record or duplicate image
-            B-->>F: 404 or 409
-        else Eligible record
-            B->>V: POST /predict with image bytes
-            V->>V: Validate, decode and predict
-            alt Invalid image or service failure
-                V-->>B: Error
-                B-->>F: Error without permanent image write
-            else Accepted result
-                V-->>B: Analysis metadata
-                B->>S: Save validated image under generated filename
-                B->>D: Insert linked image metadata
-                alt Database insert fails
-                    B->>S: Attempt to remove newly written image
-                    B-->>F: Error
-                else Saved
-                    B-->>F: record_id, image_saved, analysis
+
+    alt Invalid request
+        B-->>F: 422 Validation error
+        F-->>U: Display validation message
+    else Valid request
+        B->>D: Insert check-in
+        D-->>B: Record ID
+        B-->>F: 201 Created, record_id
+
+        opt Attach photograph
+            F->>B: POST /records/{record_id}/image
+            B->>D: Verify record and absence of image
+
+            alt Missing record or duplicate image
+                B-->>F: 404 Not found or 409 Conflict
+            else Invalid image size or empty image
+                B-->>F: 413 Too large or 422 Invalid image
+            else Eligible record
+                B->>V: POST /predict with image bytes
+                V->>V: Validate, decode and predict
+
+                alt Invalid image
+                    V-->>B: 413 or 422
+                    B-->>F: 413 or 422 Image rejected
+                else Service unavailable
+                    V-->>B: Request or service failure
+                    B-->>F: 503 Vision service unavailable
+                else Invalid upstream response
+                    V-->>B: Malformed result
+                    B-->>F: 502 Invalid vision response
+                else Accepted result
+                    V-->>B: Analysis metadata
+                    B->>S: Save validated image
+                    B->>D: Insert linked image metadata
+
+                    alt Database insert fails
+                        B->>S: Attempt image cleanup
+                        B-->>F: 409 Conflict or 500 Internal error
+                    else Saved
+                        B-->>F: Success with image and analysis metadata
+                    end
                 end
             end
         end
     end
+
+    F-->>U: Display saved status or friendly error
+    Note over F: Image failure does not undo a saved check-in
 ```
 
 ### 6.3 Review health history
+
 
 ```mermaid
 sequenceDiagram
@@ -304,19 +392,40 @@ sequenceDiagram
     participant B as Backend
     participant D as SQLite or PostgreSQL
     participant S as Filesystem or GCS
+
     U->>F: Open Health History
     F->>B: GET /records/{puppy_id}
-    B->>D: Query check-ins and optional image metadata
-    D-->>B: Newest-first rows
-    B-->>F: Records and prediction metadata
-    opt Display saved photograph
-        F->>B: GET /records/{record_id}/image
-        B->>D: Look up filename
-        B->>S: Read image
-        B-->>F: Image bytes or 404
+    B->>D: Query check-ins and image metadata
+
+    alt Records loaded
+        D-->>B: Newest-first rows
+        B-->>F: 200 Records and prediction metadata
+
+        opt Display saved photograph
+            F->>B: GET /records/{record_id}/image
+            B->>D: Look up filename
+
+            alt No associated image
+                B-->>F: 404 Not found
+            else Image metadata exists
+                B->>S: Read image
+
+                alt Image file missing
+                    B-->>F: 404 Image file not found
+                else Image available
+                    S-->>B: Image bytes
+                    B-->>F: 200 Image bytes
+                end
+            end
+        end
+
+        F-->>U: Display available health history
+    else Record loading fails
+        B-->>F: Server error
+        F-->>U: Display friendly loading error
     end
-    F-->>U: Display health history
 ```
+
 
 ## 7. API contracts
 
@@ -419,12 +528,12 @@ A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image
 - Independent service boundaries allow changes to retrieval or vision serving without embedding those models in the backend. The trade-off is additional HTTP calls and service dependencies.
 - Offline indexing and training are excluded from normal startup to avoid unnecessary recomputation. The local ChromaDB image currently uses a floating `latest` tag, which limits exact environment reproducibility.
 - Evidence and faithfulness gates reduce unsupported answers but use LLM judgments rather than independent veterinary expert verification. The same configured model family is used for generation and evaluation. Citation support is not a guarantee of clinical accuracy or safety.
-- The assistant is question-based: `/ask` does not automatically incorporate saved puppy records, image predictions or conversation history. Record tracking and question answering are separate application flows.
+- The assistant supports personalized question answering through the optional `puppy_id` field in `/ask`. It incorporates up to 14 recent check-ins within a 30-day window, including owner-reported observations and available image predictions. Weight differences, categorical comparisons and observation gaps are computed deterministically before LLM generation and displayed directly in the frontend. When an evidence or faithfulness gate fails, the system can return a deterministic summary of the latest three supplied check-ins. The assistant does not maintain multi-turn conversation history or infer clinical trends from missing observations.
 - Local SQLite and image files persist using the named volume. Cloud SQL and GCS preserve records and images across Cloud Run revision replacement. Both modes were verified experimentally. Historical SQLite records are not automatically migrated, and database/object writes are not atomic across services. The cloud database incurs ongoing costs.
 - The prototype uses puppy IDs without application-level authentication or authorization. Cloud service identity protects service-to-service calls but does not provide user-level record access control.
 - CI uses isolated retrieval data and synthetic vision weights to test service contracts. Live Gemini integration is opt-in and is not executed by the default CI workflow. Component UI tests and API-level system tests do not constitute full browser-level end-to-end automation.
 - Fresh-clone startup requires access to DVC artifacts and appropriate GCP credentials. The local stack has been exercised, but independent fresh-clone verification remains outstanding.
-
+- The MS5 CI/CD workflow runs component and system integration tests before building production images in parallel. Deployment to GKE is restricted to the main branch and uses Workload Identity Federation. Kubernetes rollout status is checked for each service. Automated rollback and atomic multi-service deployment are not implemented. End-to-end automated deployment verification remains pending.
 
 ## 10. Supporting Evidence
 
