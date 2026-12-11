@@ -74,6 +74,13 @@ jobs:
             --cov-fail-under=50 \
             --junitxml=test-results.xml
 
+      # MS5: Enforce API and serving coverage
+      - name: Enforce Vision serving coverage
+        run: |
+          uv run --no-sync coverage report \
+            --include="main.py,model.py,resnet.py" \
+            --fail-under=70
+
       # 8. Preserve test and coverage reports
       - name: Upload test reports
         if: always()

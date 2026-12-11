@@ -15,16 +15,6 @@ on:
       - ".github/workflows/integration-ci.yml"
 
   pull_request:
-    paths:
-      - "backend/**"
-      - "rag-api/**"
-      - "vision/**"
-      - "app/**"
-      - "tests/integration/**"
-      - "tests/fixtures/**"
-      - "docker-compose.yaml"
-      - "docker-compose.ci.yaml"
-      - ".github/workflows/integration-ci.yml"
 
   workflow_dispatch:
 

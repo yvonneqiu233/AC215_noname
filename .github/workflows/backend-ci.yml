@@ -57,7 +57,7 @@ jobs:
             --cov=. \
             --cov-report=term-missing \
             --cov-report=xml \
-            --cov-fail-under=50 \
+            --cov-fail-under=70 \
             --junitxml=test-results.xml
 
       # 7. Preserve test and coverage reports
