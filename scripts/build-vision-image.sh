@@ -8,23 +8,26 @@ IMAGE="${1:?Usage: build-vision-image.sh IMAGE_URI}"
 MODEL="${VISION_MODEL:-resnet18-grouped-noaug-vertex-v2}"
 MODEL_DIR="artifacts/vision/${MODEL}"
 
-# Restore the versioned model checkpoint.
-uvx --from 'dvc[gs]' dvc pull \
-  "${MODEL_DIR}.dvc" \
-  -r pawguide-storage
-
-test -s "${MODEL_DIR}/best.pt"
-
-# Prepare production build context.
+# An MS5 deployment supplies the approval receipt. Standalone MS3 builds retain
+# the existing DVC restore path when called with an image argument alone.
 BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
+mkdir -p "$BUILD_DIR/checkpoint"
+checkpoint="$BUILD_DIR/checkpoint/best.pt"
+if [[ $# -ge 2 ]]; then
+  uri=$(jq -er '.checkpoint_uri' "$2")
+  expected=$(jq -er '.model_sha256' "$2")
+  gcloud storage cp "$uri" "$checkpoint"
+  printf '%s  %s\n' "$expected" "$checkpoint" | sha256sum --check --status
+else
+  uvx --from 'dvc[gs]' dvc pull "${MODEL_DIR}.dvc" -r pawguide-storage
+  cp "${MODEL_DIR}/best.pt" "$checkpoint"
+fi
+test -s "$checkpoint"
 
 cp vision/Dockerfile "$BUILD_DIR/Dockerfile"
 cp vision/main.py vision/model.py vision/resnet.py "$BUILD_DIR/"
 cp vision/pyproject.toml vision/uv.lock "$BUILD_DIR/"
-
-mkdir -p "$BUILD_DIR/checkpoint"
-cp "${MODEL_DIR}/best.pt" "$BUILD_DIR/checkpoint/best.pt"
 
 cat >> "$BUILD_DIR/Dockerfile" <<'DOCKERFILE'
 

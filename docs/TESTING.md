@@ -1,8 +1,10 @@
 # PawGuide — Testing and Continuous Integration
 
-Milestone 4 | AC215 | November 2026
+AC215 | Updated for Milestone 5, December 2026
 
 This document describes the automated tests, coverage, CI workflows, and procedures for reproducing the PawGuide test results. See [DESIGN.md](DESIGN.md) for the application architecture and API contracts.
+
+The MS4 counts in sections 1–3 are historical. Section 4 records the MS5 gates and their measurement scopes.
 
 ## 1. Testing strategy
 
@@ -62,20 +64,28 @@ These are separate recorded runs, not a single coverage measurement or a single 
 
 ## 4. Test coverage
 
-Coverage is measured with pytest-cov. The component CI workflows enforce a minimum of 50% coverage. The following are recorded local coverage results, not a newly measured CI aggregate.
+The MS5 GitHub Actions jobs measure line coverage with pytest-cov. Each percentage below identifies the code included in its denominator.
 
-| Component | Coverage | Minimum | Result |
-| --- | ---: | ---: | --- |
-| Backend | 90.57% | 50% | Pass |
-| RAG API | 100% | 50% | Pass |
-| Vision (overall) | 54.59% | 50% | Pass |
-| Frontend | 81.12% | 50% | Pass |
+| Scope | Recorded measurement | Enforced CI minimum |
+| --- | --- | ---: |
+| Backend | 93.16% in the MS4 personalized backend run linked below | 70% |
+| Online RAG API, `rag-api/main.py` and `retrieve.py` | 56/56 lines, 100% | 70% |
+| Offline RAG indexing, `rag/` | Unmeasured. The RAG API suite covers a separate container. | No dedicated job |
+| Vision serving, `vision/main.py`, `model.py`, `resnet.py` | 148/148 lines, 100% | 70% |
+| Full Vision report including training and preprocessing | 583/1,068 lines, 54.59% | 50% |
+| Frontend | 81.12% in the MS4 local report | 70% |
 
-The separate Vision serving-only run achieved 100% coverage across `main.py`, `model.py`, and `resnet.py`. This is a narrower scope than overall Vision coverage and is not substituted for it. Coverage measures executed code, not clinical accuracy or completeness of behavioral validation. Integration coverage is not included in these component percentages.
+The RAG API and Vision figures come from the December 11 run on commit `e1e8b6d`, before the new release checks. The Vision report recorded zero coverage for `audit_groups.py`, `prepare_pipeline.py` and `run_grouped_experiments.py`. The training loop and CLI in `train.py` contributed to its 47% coverage. The cloud pipeline steps in `pipelines/steps.py` recorded 31%. Offline RAG ingestion, semantic chunking, embedding and index loading still lack a dedicated unit suite. [RAG API run](https://github.com/yvonneqiu233/AC215_noname/actions/runs/48883123472/job/150329672582) · [Vision run](https://github.com/yvonneqiu233/AC215_noname/actions/runs/48883123472/job/150329673044)
+
+### Vision model release tests
+
+`vision/tests/test_release.py` exercises the inclusive validation macro-F1 floor of 0.75, invalid scores, unsuccessful jobs, mismatched dataset and checkpoint hashes, and stale production predictions. The test split is reserved for reporting. Run these checks from the repository root with `PYTHONPATH=vision python3 -m unittest discover -s vision/tests -p test_release.py -v`. The production workflow uploads its accepted model identity as `approved-vision-model`. After rollout it calls the internal Vision service with a synthetic image and saves the response as `deployed-vision-prediction`. [MS5 release workflow](../README.md#ms5-vision-model-release)
+
+Local verification on December 12 used Python 3.13 and a CPU. All 83 Vision tests passed, including five new release tests. An 80-image sample (20 per class, with the existing group IDs) passed preparation and packaging. The cloud training entry point ran locally for one epoch using filesystem-backed substitutes for GCS transfers. It wrote a checkpoint and completion record. The gate rejected its validation macro-F1 of 0.2361. This run exercises failure handling on a small sample. The historical Vertex checkpoint passed the same gate with validation macro-F1 0.7836. A local FastAPI `/predict` request returned HTTP 200, and its model version, file SHA-256 and dataset identity matched the approved release. A new GitHub Actions run on GCP is still needed to verify Vertex submission, cloud permissions and the GKE rollout together.
 
 ## 5. Continuous integration
 
-GitHub Actions workflows are stored in `.github/workflows/`. Each component workflow is independently triggered by pushes or pull requests affecting its component or workflow configuration, and supports manual dispatch. The system integration workflow is triggered by changes to application components, integration tests, fixtures, Compose files or its workflow configuration.
+GitHub Actions workflows are stored in `.github/workflows/`. Each component workflow is independently triggered by pushes or pull requests affecting its component or workflow configuration, and supports manual dispatch. The system integration workflow runs on every pull request. It also runs on selected pushes and is called by the production deployment workflow.
 
 | Workflow | Python | Main checks | Recorded successful run |
 | --- | --- | --- | --- |
