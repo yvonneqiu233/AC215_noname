@@ -5,7 +5,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TORCH_HOME=/opt/torch-cache
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --group training --group cloud
-COPY train.py resnet.py model.py vision.py main.py cloud_train.py ./
+COPY train.py resnet.py model.py vision.py main.py cloud_train.py package_training_data.py ./
 # Cache the public ImageNet initialization in the image for reliable job startup.
 RUN uv run --no-sync python -c "from torchvision.models import ResNet18_Weights; ResNet18_Weights.IMAGENET1K_V1.get_state_dict(progress=False, check_hash=True)"
 ENTRYPOINT ["uv", "run", "--no-sync", "python", "cloud_train.py"]
