@@ -3,6 +3,10 @@ name: Deploy to GKE
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'evidence/**'
   workflow_dispatch:
 
 permissions:
@@ -161,3 +165,28 @@ jobs:
         run: |
           kubectl get deployments -n "$NAMESPACE" \
             -o custom-columns='NAME:.metadata.name,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[*].image'
+
+      - name: Verify public application health
+        run: |
+          PUBLIC_IP=$(kubectl get service frontend-public \
+            -n "$NAMESPACE" \
+            -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+
+          test -n "$PUBLIC_IP"
+
+          echo "Checking public application at http://$PUBLIC_IP"
+
+          for attempt in $(seq 1 20); do
+            if curl -fsS --connect-timeout 5 --max-time 10 \
+              "http://$PUBLIC_IP/_stcore/health"; then
+              echo
+              echo "Public application health check passed"
+              exit 0
+            fi
+
+            echo "Attempt $attempt failed. Retrying in 15 seconds..."
+            sleep 15
+          done
+
+          echo "Public application health check failed"
+          exit 1
