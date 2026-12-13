@@ -1,0 +1,5 @@
+NAME                          READY   STATUS    RESTARTS   AGE
+backend-668f87866f-fklf5      1/1     Running   0          12h
+frontend-7c4b4b5f87-gqdhq     1/1     Running   0          10h
+rag-api-65c9fcc5bf-dbfh8      1/1     Running   0          12h
+vision-api-6cc874b8d5-hvtw9   1/1     Running   0          12h

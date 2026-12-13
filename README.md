@@ -6,6 +6,16 @@ veterinary question answering. A Streamlit frontend communicates with a FastAPI
 backend, which orchestrates a ResNet-18 Vision API, a ChromaDB-backed RAG API,
 and Gemini on Vertex AI. It is an educational prototype, not a veterinary diagnostic tool.
 
+## Live application
+
+**Public application:** http://35.243.191.18
+
+PawGuide is deployed on Google Kubernetes Engine (GKE) in the `us-east1` region. The application consists of four independently deployed services: Streamlit frontend, FastAPI backend, RAG API, and Vision API.
+
+Health records and image metadata are persisted in Cloud SQL PostgreSQL, while uploaded images are stored in Google Cloud Storage. GitHub Actions automatically tests, builds, and deploys application changes merged into `main`.
+
+This is an educational prototype without application-level user authentication or clinical validation. Please use synthetic health records and non-sensitive images only.
+
 ## Documentation
 
 - [Application design and API contracts](docs/DESIGN.md)
@@ -13,6 +23,7 @@ and Gemini on Vertex AI. It is an educational prototype, not a veterinary diagno
 - [Milestone 4 implementation and operational runbook](#milestone-4-application-integration-testing-and-monitoring)
 - [Vision evaluation pipeline](vision/pipelines/README.md)
 - [MS5 Vision model release](#ms5-vision-model-release)
+- [Milestone 5: Kubernetes deployment and CI/CD](#milestone-5-kubernetes-deployment-and-cicd)
 
 ## MS5 Vision model release
 
@@ -21,6 +32,7 @@ The `Deploy to GKE` workflow runs the four component suites and system integrati
 A candidate needs **validation macro-F1 ≥ 0.75**. Macro-F1 gives each of the four classes equal weight. The floor allows a modest margin below the reference model's validation result of 0.7836. Test macro-F1 is reported separately. The gate checks the run status, candidate version, data manifest and checkpoint bytes. A failed check stops the workflow before application images are built or deployed. The approval JSON records the version, GCS checkpoint URI, SHA-256, dataset identity and score. The build verifies the downloaded checkpoint hash again. After GKE rollout, a request to `/predict` must return the approved version, checksum and dataset identity. The workflow saves the response for inspection. A failed post-rollout check marks the deployment run failed and requires operator review.
 
 Cloud prerequisites for the GitHub deployment identity include reading the DVC snapshot, submitting and inspecting Vertex CustomJobs in `us-central1`, acting as the training service account, pushing to the training and serving Artifact Registry repositories, and reading and creating objects under `gs://pawguide-dvc-yvonneqiu/vision-ms5/`. The Vertex runtime identity needs read access to the input bundle and create access to its run prefix. Before the first rollout, a cluster administrator applies the updated `k8s/github-deploy-rbac.yaml` so the deployment identity can send the verification request to the internal Vision Service. Cloud run artifacts live under `vision-ms5/runs/` and approved model receipts under `vision-ms5/approved/`. The first run with new inputs incurs a Vertex training job. [Workflow](.github/workflows/deploy-gke.yml) · [Coverage and release tests](docs/TESTING.md#4-test-coverage)
+
 
 ## Personalized assistant
 
@@ -31,6 +43,12 @@ the LLM. Answers can cite owner records as `[Record ID]` and veterinary passages
 as `[1]`, `[2]`; expand **Health records used** to inspect the supplied context.
 Switch the sidebar puppy ID to use that puppy's records. Display names remain
 session-only; IDs do not provide access control.
+
+Before LLM generation, the backend deterministically computes recorded weight differences, categorical changes in appetite, activity and stool consistency, observation gaps, and agreement between owner-reported stool consistency and Vision classifications.
+
+These comparisons are included in the structured health context supplied to Gemini. The frontend also displays code-computed comparisons separately under **Recorded Health Changes**, allowing users to inspect observed changes independently of the generated narrative.
+
+Missing observations are excluded from comparisons, and same-day observations are not interpreted as longitudinal trends. Recorded changes are descriptive rather than clinical assessments.
 
 After updating the code, rebuild the changed services:
 
@@ -1009,3 +1027,163 @@ independently exercised. Deployment procedures are documented in the MS3 section
 - Independent fresh-clone startup and full infrastructure recreation remain unverified.
 
 See [DESIGN.md](docs/DESIGN.md) for architecture, data flows, API contracts and design limitations.
+
+## Milestone 5: Kubernetes Deployment and CI/CD
+
+### Kubernetes architecture
+
+The MS5 application runs on Google Kubernetes Engine (GKE).
+
+| Resource | Configuration |
+| --- | --- |
+| GCP project | `new-acp-workspace` |
+| Region | `us-east1` |
+| GKE cluster | `pawguide-cluster` |
+| Kubernetes namespace | `pawguide` |
+| Container registry | Artifact Registry |
+| Public frontend | http://35.243.191.18 |
+| Structured storage | Cloud SQL PostgreSQL |
+| Image storage | Google Cloud Storage |
+| Veterinary retrieval | ChromaDB |
+
+The frontend is exposed through a Kubernetes LoadBalancer Service. The backend, RAG API, and Vision API communicate through internal Kubernetes Services.
+
+Kubernetes manifests are maintained in `k8s/`:
+
+| Manifest | Responsibility |
+| --- | --- |
+| `namespace.yaml` | Application namespace |
+| `frontend.yaml` | Streamlit Deployment and Service |
+| `backend.yaml` | FastAPI Deployment and Service |
+| `rag-api.yaml` | Retrieval API Deployment and Service |
+| `vision-api.yaml` | Vision inference Deployment and Service |
+| `frontend-public.yaml` | Public LoadBalancer Service |
+| `configmap.yaml` | Shared application configuration |
+| `service-account.yaml` | Runtime service identity |
+| `github-deploy-rbac.yaml` | Deployment permissions for GitHub Actions |
+
+### Continuous integration and deployment
+
+GitHub Actions provides automated testing and deployment through the following workflows:
+
+- `backend-ci.yml`
+- `rag-api-ci.yml`
+- `vision-ci.yml`
+- `frontend-ci.yml`
+- `integration-ci.yml`
+- `deploy-gke.yml`
+
+Component workflows perform linting, automated tests, coverage checks, and Docker image builds. System integration tests run on pull requests using an isolated Docker Compose environment.
+
+The deployment workflow performs the following stages:
+
+1. Run all four component test workflows.
+2. Run system integration tests.
+3. Identify the approved Vision checkpoint using the training input fingerprint.
+4. Retrain the Vision model on Vertex AI when an approved checkpoint is unavailable.
+5. Validate the candidate against the macro-F1 threshold of 0.75 and verify model artifacts.
+6. Build and push four production images to Artifact Registry using the approved checkpoint for Vision.
+7. Tag production images with the Git commit SHA.
+8. Update Kubernetes Deployments and wait for successful rollouts.
+9. Verify deployed images, public frontend health and approved Vision model identity.
+
+GitHub Actions authenticates to Google Cloud through Workload Identity Federation rather than a stored service-account key. Kubernetes RBAC restricts the deployment identity to the permissions required for deployment and verification.
+
+Application changes merged into `main` trigger automated deployment. Documentation-only and evidence-only changes are excluded from automatic deployment. Manual deployment is also available through `workflow_dispatch` on `main`.
+
+The workflow updates container images in existing Kubernetes Deployments. Infrastructure provisioning and changes to Kubernetes configuration manifests remain separate administrative operations.
+
+### Verified automated deployment
+
+On December 11, 2026, the complete automated deployment workflow succeeded for commit `e1e8b6d`. All four component test jobs, system integration tests, production image builds, and Kubernetes deployment completed successfully.
+
+All four Kubernetes Deployments subsequently reported ready replicas and used images tagged with the same commit SHA.
+
+Supporting evidence:
+
+- [Pull request checks](evidence/ms5/MS5_PR_checks_success.png)
+- [Successful CI/CD workflow](evidence/ms5/MS5_CD_workflow_success.png)
+- [Images before deployment](evidence/ms5/MS5_pre_CD_images.txt)
+- [Images after deployment](evidence/ms5/MS5_post_CD_images.txt)
+
+### Persistent storage and manual scaling
+
+Cloud SQL and GCS provide persistence independently of application Pods. MS5 validation confirmed that saved records and uploaded images remained accessible after Pod replacement.
+
+Manual scaling increased the backend Deployment from one replica to three replicas and subsequently returned it to one replica. Kubernetes Services provide stable service discovery across replica changes.
+
+Supporting evidence:
+
+- [Pods before replacement](evidence/ms5/pods-before-restart.txt)
+- [Pods after replacement](evidence/ms5/pods-after-restart.txt)
+- [Records before replacement](evidence/ms5/record-before-restart.json)
+- [Records after replacement](evidence/ms5/record-after-restart.json)
+- [Image persistence checksum](evidence/ms5/image-persistence-sha256.txt)
+- [Scaling before](evidence/ms5/scaling-before.txt)
+- [Scaling up](evidence/ms5/scaling-up.txt)
+- [Scaling down](evidence/ms5/scaling-down.txt)
+- [Persistence during scaling](evidence/ms5/scaling-persistence-test.txt)
+
+### Kubernetes operational runbook
+
+Authorized project operators can connect to the existing cluster:
+
+```bash
+gcloud container clusters get-credentials pawguide-cluster \
+  --region=us-east1 \
+  --project=new-acp-workspace
+```
+
+Inspect application status:
+
+```bash
+kubectl get deployments -n pawguide
+kubectl get pods -n pawguide
+kubectl get services -n pawguide
+```
+
+Inspect application logs:
+
+```bash
+kubectl logs deployment/backend -n pawguide --tail=100
+kubectl logs deployment/rag-api -n pawguide --tail=100
+kubectl logs deployment/vision-api -n pawguide --tail=100
+kubectl logs deployment/frontend -n pawguide --tail=100
+```
+
+Check public frontend availability:
+
+```bash
+curl --fail http://35.243.191.18/_stcore/health
+```
+
+Inspect deployed image versions:
+
+```bash
+kubectl get deployments -n pawguide \
+  -o custom-columns='NAME:.metadata.name,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[*].image'
+```
+
+Reproduce manual scaling when coordinated with the team:
+
+```bash
+kubectl scale deployment/backend --replicas=3 -n pawguide
+kubectl rollout status deployment/backend -n pawguide
+kubectl get pods -n pawguide -l app=backend
+
+kubectl scale deployment/backend --replicas=1 -n pawguide
+kubectl rollout status deployment/backend -n pawguide
+```
+
+The cluster, database, storage buckets, service identities, and secrets must already exist. The application manifests do not independently provision the complete Google Cloud infrastructure.
+
+### Current limitations
+
+- The public prototype does not provide application-level authentication or HTTPS.
+- Veterinary answers and Vision classifications are not clinically validated.
+- LLM-based relevance and faithfulness checks reduce unsupported answers but do not guarantee medical correctness.
+- Deterministic health comparisons describe recorded observations rather than continuous symptom duration or clinical progression.
+- Automated integration tests use controlled fixtures; live Gemini testing requires authorized credentials.
+- Manual scaling has been demonstrated, but production-scale load testing has not been established.
+- Automated deployment does not currently provide automatic rollback.
+- Full infrastructure recreation from a new Google Cloud project has not been independently verified.

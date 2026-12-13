@@ -12,20 +12,24 @@ PawGuide separates component-level tests from cross-service integration tests. C
 
 ```mermaid
 flowchart TD
-    A[Component tests: 315] --> B[System integration: 12 cases]
-    B --> C[Default CI: 11 cases, live Gemini skipped]
-    B --> D[Local live run: all 12 cases]
+    A[Component tests: 382] --> B[System integration tests]
+    B --> C[Default CI: isolated services]
+    B --> D[Optional live Gemini tests]
+    C --> E[Vision model release gate]
+    E --> F[Production image builds]
+    F --> G[GKE deployment and verification]
 ```
+
 
 ## 2. Component tests
 
 | Component | Tests passed locally | Scope |
 | --- | ---: | --- |
-| Backend | 157 | API validation, records, image uploads, vision forwarding, retrieval, evidence evaluation, answer generation, faithfulness and quality logging |
-| RAG API | 51 | Request validation, initialization, query embedding, vector search, result formatting and retrieval logging |
-| Vision | 78 | Model loading, preprocessing, inference, upload validation, preparation, training and evaluation workflows |
-| Frontend | 29 | Streamlit rendering, check-in inputs, history and overview, assistant responses and error handling |
-| **Total** | **315** | |
+| Backend | 211 | API contracts, persistence, deterministic record comparisons, RAG generation, quality gates and error handling |
+| RAG API | 51 | Initialization, embeddings, retrieval, response formatting and logging |
+| Vision | 83 | Preprocessing, training, inference, model approval and release verification |
+| Frontend | 37 | UI rendering, check-ins, health history, deterministic comparisons and user-friendly error handling |
+| **Total** | **382** | Separate recorded component test runs |
 
 Backend tests isolate external HTTP and LLM dependencies. The storage implementation adds eight database tests and 23 image storage tests, including temporary SQLite/filesystem and mocked PostgreSQL/GCS operations. The earlier 126-test backend run recorded 94.66% coverage; the expanded 157-test run recorded 90.57% overall, 80% for database.py and 93% for storage.py. They cover successful requests, invalid inputs, unavailable upstream services, insufficient evidence, conditional retrieval retry, unfaithful answers and safe fallbacks. Monitoring tests check the terminal `rag_quality` event and its outcome fields.
 
@@ -68,12 +72,16 @@ The MS5 GitHub Actions jobs measure line coverage with pytest-cov. Each percenta
 
 | Scope | Recorded measurement | Enforced CI minimum |
 | --- | --- | ---: |
-| Backend | 93.16% in the MS4 personalized backend run linked below | 70% |
-| Online RAG API, `rag-api/main.py` and `retrieve.py` | 56/56 lines, 100% | 70% |
-| Offline RAG indexing, `rag/` | Unmeasured. The RAG API suite covers a separate container. | No dedicated job |
-| Vision serving, `vision/main.py`, `model.py`, `resnet.py` | 148/148 lines, 100% | 70% |
-| Full Vision report including training and preprocessing | 583/1,068 lines, 54.59% | 50% |
-| Frontend | 81.12% in the MS4 local report | 70% |
+| Backend | 93.22% | 70% |
+| Online RAG API | 56/56 lines, 100% | 70% |
+| Offline RAG indexing (`rag/`) | Unmeasured | No dedicated job |
+| Vision serving (`main.py`, `model.py`, `resnet.py`) | 148/148 lines, 100% | 70% |
+| Full Vision report including training and preprocessing | 610/1,115 lines, 54.71% | 50% |
+| Frontend | 83.20% | 70% |
+
+All measured coverage gates passed in the recorded MS5 component
+test runs. These results were collected separately rather than
+through a single combined test invocation.
 
 The RAG API and Vision figures come from the December 11 run on commit `e1e8b6d`, before the new release checks. The Vision report recorded zero coverage for `audit_groups.py`, `prepare_pipeline.py` and `run_grouped_experiments.py`. The training loop and CLI in `train.py` contributed to its 47% coverage. The cloud pipeline steps in `pipelines/steps.py` recorded 31%. Offline RAG ingestion, semantic chunking, embedding and index loading still lack a dedicated unit suite. [RAG API run](https://github.com/yvonneqiu233/AC215_noname/actions/runs/48883123472/job/150329672582) · [Vision run](https://github.com/yvonneqiu233/AC215_noname/actions/runs/48883123472/job/150329673044)
 
@@ -81,7 +89,13 @@ The RAG API and Vision figures come from the December 11 run on commit `e1e8b6d`
 
 `vision/tests/test_release.py` exercises the inclusive validation macro-F1 floor of 0.75, invalid scores, unsuccessful jobs, mismatched dataset and checkpoint hashes, and stale production predictions. The test split is reserved for reporting. Run these checks from the repository root with `PYTHONPATH=vision python3 -m unittest discover -s vision/tests -p test_release.py -v`. The production workflow uploads its accepted model identity as `approved-vision-model`. After rollout it calls the internal Vision service with a synthetic image and saves the response as `deployed-vision-prediction`. [MS5 release workflow](../README.md#ms5-vision-model-release)
 
-Local verification on December 12 used Python 3.13 and a CPU. All 83 Vision tests passed, including five new release tests. An 80-image sample (20 per class, with the existing group IDs) passed preparation and packaging. The cloud training entry point ran locally for one epoch using filesystem-backed substitutes for GCS transfers. It wrote a checkpoint and completion record. The gate rejected its validation macro-F1 of 0.2361. This run exercises failure handling on a small sample. The historical Vertex checkpoint passed the same gate with validation macro-F1 0.7836. A local FastAPI `/predict` request returned HTTP 200, and its model version, file SHA-256 and dataset identity matched the approved release. A new GitHub Actions run on GCP is still needed to verify Vertex submission, cloud permissions and the GKE rollout together.
+Local verification on December 12 used Python 3.13 and a CPU. All 83 Vision tests passed, including five new release tests. An 80-image sample (20 per class, with the existing group IDs) passed preparation and packaging. The cloud training entry point ran locally for one epoch using filesystem-backed substitutes for GCS transfers. It wrote a checkpoint and completion record. The gate rejected its validation macro-F1 of 0.2361. This run exercises failure handling on a small sample. The historical Vertex checkpoint passed the same gate with validation macro-F1 0.7836. A local FastAPI `/predict` request returned HTTP 200, and its model version, file SHA-256 and dataset identity matched the approved release. Subsequent cloud verification succeeded on commit `2612e29`.
+The workflow detected previously unapproved training inputs,
+submitted a new Vertex AI training job, retrieved the completed
+checkpoint, passed the model approval gate, and successfully
+deployed the approved model to GKE.
+
+[Successful MS5 workflow](https://github.com/yvonneqiu233/AC215_noname/actions/runs/49061297855)
 
 ## 5. Continuous integration
 
@@ -114,6 +128,35 @@ The Ruff selection `E9,F63,F7,F82` targets syntax and selected correctness error
 ### System integration workflow
 
 The workflow uses `docker-compose.ci.yaml`, independent of the normal local application configuration. It builds the application images, starts the services, waits for readiness, executes pytest against the running stack, uploads test results and container logs, and removes temporary containers and volumes even when tests fail.
+
+### Automated deployment and model release
+
+`deploy-gke.yml` orchestrates the four reusable component workflows
+and the system integration workflow before resolving an approved
+Vision checkpoint.
+
+The model release stage retrains when committed training inputs
+change and no corresponding approved checkpoint exists. A candidate
+must achieve validation macro-F1 of at least 0.75 and pass artifact
+integrity checks before production images are built.
+
+The four production images are built in parallel, tagged with the
+Git commit SHA, and pushed to Artifact Registry. GitHub Actions
+authenticates through Workload Identity Federation.
+
+The deployment job updates the GKE Deployments, waits for successful
+rollouts, checks public frontend health, and verifies the served
+Vision model version, checkpoint SHA-256 and dataset identity.
+
+The earlier automated GKE deployment succeeded on commit `e1e8b6d`.
+The expanded Vision release workflow was successfully verified
+on commit `2612e29`. All four production deployments were ready,
+running images tagged with the corresponding commit SHA.
+The public frontend health check and manual application smoke
+tests also succeeded.
+
+Documentation-only and evidence-only pushes do not trigger automatic
+production deployment.
 
 ## 6. Running tests locally
 
@@ -242,6 +285,11 @@ The results above are based on recorded terminal output, separate from automated
 
 Detailed workflow configurations and automated test source files are available in the repository. Runtime logging and monitoring evidence are linked in [DESIGN.md](DESIGN.md).
 
+- [Successful ML retraining and CD workflow](evidence/ms5/MS5_ML_CD_workflow_success.png)
+- [Final Kubernetes deployments](evidence/ms5/MS5_final_deployments.txt)
+- [Final running Pods](evidence/ms5/MS5_final_pods.txt)
+- [Final deployed image versions](evidence/ms5/MS5_final_images.txt)
+- [Final public health check](evidence/ms5/MS5_final_public_health.txt)
 
 ## Personalized check-in context tests
 
@@ -376,3 +424,22 @@ unrun locally because the full backend dependencies are unavailable.
 These checks validate computed facts, not generated answer quality. A backend
 rebuild and live UI retest are still required for this change. The previously
 recorded browser results above predate the computed comparisons.
+
+#### MS5 follow-up verification
+
+Subsequent MS5 testing verified the deterministic health context
+implementation, record-summary fallback and frontend presentation.
+
+- Targeted backend regression tests: 55 passed.
+- Full backend suite: 211 passed, 93.22% coverage.
+- Frontend suite: 37 passed, 83.20% coverage.
+- `health_context.py`: 100% line coverage.
+
+Weight differences and categorical comparisons are computed in Python
+before LLM generation. The frontend displays the computed values
+directly rather than relying on the LLM to reproduce numerical
+calculations.
+
+These tests verify computation, API propagation and UI behavior,
+not clinical correctness. Production personalized-answer behavior
+requires a separate live smoke test.

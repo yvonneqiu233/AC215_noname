@@ -94,7 +94,7 @@ Published ports bind to `127.0.0.1`. Internal requests use Compose service names
 
 After restoring required DVC artifacts and configuring the GCP project and credentials, the normal startup command is `docker compose up -d`. Offline `indexing` and `vision-data` profiles are excluded from ordinary startup. The local Vision service runs on CPU using `artifacts/vision/resnet18-grouped-noaug-vertex-v2/best.pt`. The backend uses a named volume for `/app/runtime`; deleting that volume deletes saved local records and photographs.
 
-### 4.2 Cloud deployment
+### 4.2 Historical Cloud Run deployment (MS3–MS4)
 
 ```mermaid
 flowchart TD
@@ -119,11 +119,96 @@ The three API services are deployed in `us-east1`. The backend deployment script
 
 The diagram represents the deployed API architecture, not a claim that the Streamlit frontend is deployed on Cloud Run. The exact cloud ChromaDB host and networking configuration are not specified in the supplied deployment script. The MS4 backend uses Cloud SQL PostgreSQL for records and metadata and a private GCS bucket for original images. These stores are independent of Cloud Run revisions and shared by backend instances. `database.py` and `storage.py` select the implementation using environment variables. Cloud SQL uses the Python Connector, SQLAlchemy and pg8000; the runtime identity accesses GCS and Secret Manager. The local defaults remain SQLite and filesystem storage. The cloud instance, bucket and password secret are provisioned separately from deployment.
 
-### 4.3 Observability
+### 4.3 Kubernetes production deployment (MS5)
+
+```mermaid
+flowchart TD
+    U[User browser] --> LB[Public LoadBalancer Service]
+
+    subgraph GKE[GKE: pawguide-cluster]
+        LB --> F[Streamlit frontend]
+        F --> B[FastAPI backend]
+        B --> R[RAG API]
+        B --> V[Vision API]
+        CM[ConfigMap] --> B
+        KS[Kubernetes Secret] --> B
+        SA[Runtime service identity] --> B
+    end
+
+    R --> C[(ChromaDB)]
+    B --> DB[(Cloud SQL PostgreSQL)]
+    B --> S[(GCS image storage)]
+    B --> G[Vertex AI Gemini]
+    V --> M[Approved ResNet18 checkpoint]
+
+    GH[GitHub Actions] --> AR[Artifact Registry]
+    AR --> GKE
+```
+
+The production application runs on GKE in us-east1 under the
+pawguide namespace. The frontend is publicly accessible through
+a LoadBalancer Service, while the backend and model APIs use
+internal Kubernetes Services.
+
+Cloud SQL and GCS provide durable storage independently of
+application Pods. Manual scaling and Pod replacement were
+verified without losing saved records or images.
+
+The production deployment uses GitHub Actions, Workload Identity
+Federation, Artifact Registry and namespace-scoped Kubernetes RBAC.
+
+### 4.4 Automated model release and deployment
+
+```mermaid
+flowchart TD
+    A[Push to main] --> B[Four component CI workflows]
+    B --> C[System integration tests]
+    C --> D[Training input fingerprint]
+    D --> E{Approved checkpoint exists?}
+    E -->|Yes| F[Restore approved release]
+    E -->|No| G[DVC data restoration and preprocessing]
+    G --> H[Vertex AI CustomJob]
+    H --> I{Validation macro-F1 >= 0.75 and integrity checks pass?}
+    I -->|No| J[Stop deployment]
+    I -->|Yes| K[Save approved release to GCS]
+    K --> F
+    F --> L[Build four production images]
+    L --> M[Push to Artifact Registry]
+    M --> N[GKE rolling deployment]
+    N --> O[Verify public health and served model identity]
+```
+
+Training input fingerprints prevent unnecessary retraining when
+only application code changes. New training inputs without an
+approved release trigger preprocessing, training and evaluation.
+
+The production Vision image contains the approved checkpoint.
+Its SHA-256 is verified during the image build. After rollout,
+a prediction request verifies the served model version, checkpoint
+checksum and dataset identity.
+
+A failed model approval prevents production image builds.
+Post-deployment verification failures require operator review;
+automatic rollback is not implemented.
+
+
+### 4.5 Observability
 
 The backend emits a structured `rag_quality` event at the end of each validated `/ask` request handled by the endpoint, including early returns and exceptions. Fields include requested top-k, initial and final evidence sufficiency, retry status, faithfulness, fallback usage, outcome, HTTP status and latency. A null judgment means that stage was not evaluated. Request validation failures occurring before endpoint execution are outside this wrapper.
 
 The RAG API emits `rag_retrieval` events containing collection, requested top-k, returned result count, distances and vector-search latency. The Vision API emits `vision_prediction` events containing model mode/version, predicted label, status and inference latency. Cloud Run collects stdout logs. Log-based metrics and a Cloud Monitoring dashboard support quality and operational monitoring. Optional detailed local RAG evaluation JSONL logging is disabled in the cloud deployment because it contains question, answer and evidence content.
+
+In MS5, GitHub Actions logs capture CI, model release, image
+build and deployment execution. Kubernetes container logs
+provide application runtime diagnostics through kubectl logs.
+
+Structured application logs support retrieval, generation and
+inference diagnostics. Historical Cloud Run monitoring evidence
+is retained separately from GKE deployment evidence.
+
+GitHub Actions artifacts preserve test reports, approved model
+metadata and post-deployment prediction verification results.
+
 
 ## 5. Data flow diagrams
 
@@ -522,6 +607,12 @@ A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image
 | `docker-compose.yaml`, `docker-compose.ci.yaml` | Local application and isolated CI stacks |
 | `scripts/`, `monitoring/` | Deployment and monitoring configuration |
 | `evidence/` | Interface references, test and deployment evidence |
+| `backend/health_context.py` | Deterministic record comparisons, personalized context and record-summary fallback |
+| `vision/release.py` | Model quality gate, artifact integrity and deployed model verification |
+| `scripts/resolve-vision-model.sh` | Training input fingerprint, preprocessing, Vertex AI training and approved model resolution |
+| `scripts/build-vision-image.sh` | Approved checkpoint restoration and production image build |
+| `k8s/` | Kubernetes Deployments, Services, configuration and RBAC |
+| `.github/workflows/deploy-gke.yml` | Automated CI/CD and Vision model release orchestration |
 
 ## 9. Design decisions and current limitations
 
@@ -533,7 +624,22 @@ A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image
 - The prototype uses puppy IDs without application-level authentication or authorization. Cloud service identity protects service-to-service calls but does not provide user-level record access control.
 - CI uses isolated retrieval data and synthetic vision weights to test service contracts. Live Gemini integration is opt-in and is not executed by the default CI workflow. Component UI tests and API-level system tests do not constitute full browser-level end-to-end automation.
 - Fresh-clone startup requires access to DVC artifacts and appropriate GCP credentials. The local stack has been exercised, but independent fresh-clone verification remains outstanding.
-- The MS5 CI/CD workflow runs component and system integration tests before building production images in parallel. Deployment to GKE is restricted to the main branch and uses Workload Identity Federation. Kubernetes rollout status is checked for each service. Automated rollback and atomic multi-service deployment are not implemented. End-to-end automated deployment verification remains pending.
+- The MS5 CI/CD workflow runs component and system integration
+  tests, resolves an approved Vision checkpoint, builds production
+  images and deploys them to GKE. Automated GKE deployment was
+  successfully demonstrated on commit `e1e8b6d`. The expanded
+  model release workflow includes validation macro-F1 gating,
+  checkpoint integrity checks and post-rollout model verification.
+  Automated rollback and atomic multi-service deployment are
+  not implemented.
+
+- Automated retraining responds to changes in committed training
+  inputs rather than continuously monitoring new objects in GCS.
+
+- The public application uses HTTP and puppy identifiers without
+  application-level authentication. It is an educational prototype
+  and should not store sensitive personal information.
+
 
 ## 10. Supporting Evidence
 
