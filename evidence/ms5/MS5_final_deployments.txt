@@ -1,0 +1,5 @@
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+backend      1/1     1            1           2d1h
+frontend     1/1     1            1           2d1h
+rag-api      1/1     1            1           2d2h
+vision-api   1/1     1            1           2d1h

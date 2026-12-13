@@ -1,0 +1,5 @@
+NAME         READY   IMAGE
+backend      1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-backend:2612e29e8c059a7a73dab935d4deab407753824a
+frontend     1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-frontend:2612e29e8c059a7a73dab935d4deab407753824a
+rag-api      1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-rag-api:2612e29e8c059a7a73dab935d4deab407753824a
+vision-api   1       us-east1-docker.pkg.dev/new-acp-workspace/cloud-run-source-deploy/pawguide-vision-api:2612e29e8c059a7a73dab935d4deab407753824a
