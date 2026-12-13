@@ -12,6 +12,15 @@ and Gemini on Vertex AI. It is an educational prototype, not a veterinary diagno
 - [Testing, coverage and continuous integration](docs/TESTING.md)
 - [Milestone 4 implementation and operational runbook](#milestone-4-application-integration-testing-and-monitoring)
 - [Vision evaluation pipeline](vision/pipelines/README.md)
+- [MS5 Vision model release](#ms5-vision-model-release)
+
+## MS5 Vision model release
+
+The `Deploy to GKE` workflow runs the four component suites and system integration tests on a push to `main`. After they pass, it looks up an approved checkpoint for the committed training inputs. The first run for a new input combination prepares the DVC image snapshot with the reviewed group assignments, builds a digest-pinned training image, then submits the existing ResNet-18 trainer as a Vertex AI CustomJob. Changes to `data/vision/raw-v1.dvc`, the group mapping, training code, dependencies or release policy produce a new input fingerprint. Update the group CSV alongside new images to keep related images in one split. App-only updates reuse the approved checkpoint. A manual run on `main` follows the same rules.
+
+A candidate needs **validation macro-F1 ≥ 0.75**. Macro-F1 gives each of the four classes equal weight. The floor allows a modest margin below the reference model's validation result of 0.7836. Test macro-F1 is reported separately. The gate checks the run status, candidate version, data manifest and checkpoint bytes. A failed check stops the workflow before application images are built or deployed. The approval JSON records the version, GCS checkpoint URI, SHA-256, dataset identity and score. The build verifies the downloaded checkpoint hash again. After GKE rollout, a request to `/predict` must return the approved version, checksum and dataset identity. The workflow saves the response for inspection. A failed post-rollout check marks the deployment run failed and requires operator review.
+
+Cloud prerequisites for the GitHub deployment identity include reading the DVC snapshot, submitting and inspecting Vertex CustomJobs in `us-central1`, acting as the training service account, pushing to the training and serving Artifact Registry repositories, and reading and creating objects under `gs://pawguide-dvc-yvonneqiu/vision-ms5/`. The Vertex runtime identity needs read access to the input bundle and create access to its run prefix. Before the first rollout, a cluster administrator applies the updated `k8s/github-deploy-rbac.yaml` so the deployment identity can send the verification request to the internal Vision Service. Cloud run artifacts live under `vision-ms5/runs/` and approved model receipts under `vision-ms5/approved/`. The first run with new inputs incurs a Vertex training job. [Workflow](.github/workflows/deploy-gke.yml) · [Coverage and release tests](docs/TESTING.md#4-test-coverage)
 
 ## Personalized assistant
 
@@ -929,8 +938,7 @@ linting, tests, coverage checks, report uploads and Docker builds. The system
 workflow uses an isolated Compose stack and test fixtures without private GCP
 credentials; live Gemini is opt-in outside CI. Synthetic fixtures validate
 integration contracts, not production model accuracy. Frontend tests use
-Streamlit AppTest rather than full browser automation. CI does not automatically
-deploy to production.
+Streamlit AppTest rather than full browser automation. MS4 CI ran tests and builds. The MS5 workflow now deploys successful main-branch updates to GKE.
 
 See [TESTING.md](docs/TESTING.md) for reproduction commands, test boundaries and
 coverage details, and [CI evidence](evidence/MS4_CI_all_workflows_success.png).
