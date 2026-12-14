@@ -5,10 +5,13 @@ this script on interaction; forms and submit buttons gate the write requests.
 The interface selects a puppy by ID; display names are session-only.
 This is a prototype without user accounts or record-level access control.
 """
-import os
+import base64
 import logging
+import os
 import re
-from datetime import date
+from datetime import date, timedelta
+from html import escape
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -31,6 +34,10 @@ st.set_page_config(
     page_icon="🐾",
     layout="wide"
 )
+
+
+ASSETS = Path(__file__).with_name("assets")
+st.html(ASSETS / "journal.css")
 
 
 # Keep HTTP details in helpers so the tabs work with records and DataFrames.
@@ -81,99 +88,149 @@ def get_health_records(puppy_id):
     except (requests.RequestException, ValueError, KeyError) as exc:
         logger.warning("Unable to load health records: %s", type(exc).__name__)
         st.error("Unable to load health records. Please try again shortly.")
-        return pd.DataFrame()
+        unavailable = pd.DataFrame()
+        unavailable.attrs["unavailable"] = True
+        return unavailable
 
 
-# Sidebar: this health request checks backend reachability, not every dependency.
-with st.sidebar:
+def stool_appearance(label):
+    return {
+        "Normal": "Formed",
+        "SoftPoop": "Soft",
+        "Diarrhoea": "Loose or watery",
+        "LackOfWater": "Hard or dry",
+        "Unknown": "Not sure",
+    }.get(label, label or "Unavailable")
 
-    st.title("🐾 PawGuide")
-    st.caption("Your puppy's health companion")
 
-    st.divider()
+def show_photo_result(label):
+    st.write(f"**Photo analysis:** {stool_appearance(label)}")
+    st.caption("The model describes the appearance in the photo. A photo alone cannot establish a diagnosis.")
 
-    st.subheader("Puppy Profile")
-    puppy_id = st.text_input(
-        "Puppy ID", value=DEMO_PUPPY_ID, key="profile_puppy_id",
-        help="Keep the same ID to retrieve the same history. Use a different ID for another puppy."
-    ).strip()
-    puppy_name = st.text_input(
-        "Display name", value=DEMO_PUPPY_NAME, key="profile_puppy_name",
-        help="Display only; not saved to the backend."
-    ).strip()
 
-    st.caption("Use a unique puppy ID. This prototype has no user accounts.")
+with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+    st.html('<div class="paw-brand"><span aria-hidden="true">✿</span>PawGuide</div>')
+    with st.popover("Puppy profile", icon=":material/manage_accounts:"):
+        puppy_id = st.text_input(
+            "Puppy ID", value=DEMO_PUPPY_ID, key="profile_puppy_id",
+            help="Use the same ID to return to this history, or enter another puppy’s ID."
+        ).strip()
+        puppy_name = st.text_input(
+            "Display name", value=DEMO_PUPPY_NAME, key="profile_puppy_name",
+            help="Saved for this session."
+        ).strip()
+        valid_id = bool(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", puppy_id))
+        if valid_id:
+            avatar_url = f"{API_URL}/puppies/{puppy_id}/avatar"
+            with st.form(f"avatar_{puppy_id}", clear_on_submit=True):
+                uploaded_avatar = st.file_uploader(
+                    "Change profile photo", type=["jpg", "jpeg", "png", "webp"],
+                    max_upload_size=5, key=f"avatar_upload_{puppy_id}",
+                )
+                save_avatar = st.form_submit_button("Save photo")
+            if save_avatar:
+                if uploaded_avatar is None:
+                    st.info("Choose a photo first.")
+                else:
+                    try:
+                        saved_avatar = requests.put(
+                            avatar_url,
+                            files={"file": (uploaded_avatar.name, uploaded_avatar.getvalue(), uploaded_avatar.type)},
+                            timeout=20,
+                        )
+                        saved_avatar.raise_for_status()
+                        st.success("Profile photo saved.")
+                    except requests.RequestException as exc:
+                        if exc.response is not None and exc.response.status_code in (413, 422):
+                            st.error("Choose a readable JPG, PNG or WebP under 5 MiB and 25 megapixels.")
+                        else:
+                            st.error("Could not save the profile photo. Please try again.")
 
-    st.divider()
+        try:
+            response = requests.get(
+                f"{API_URL}/health",
+                timeout=3
+            )
+            response.raise_for_status()
 
-    st.subheader("System Status")
+        except requests.RequestException:
+            st.error("Backend disconnected")
 
+
+avatar = ASSETS / "puppy-avatar.webp"
+portrait_bytes = avatar.read_bytes()
+if valid_id:
     try:
-        response = requests.get(
-            f"{API_URL}/health",
-            timeout=3
-        )
-        response.raise_for_status()
-        st.success("Backend connected")
-
+        saved_photo = requests.get(avatar_url, timeout=5)
+        if saved_photo.status_code != 404:
+            saved_photo.raise_for_status()
+            portrait_bytes = saved_photo.content
     except requests.RequestException:
-        st.error("Backend disconnected")
-
-    st.divider()
-
-    st.caption(
-        "PawGuide is an educational health-monitoring "
-        "prototype and does not replace veterinary care."
-    )
-
+        st.caption("Saved profile photo unavailable. Showing the default photo.")
+photo = base64.b64encode(portrait_bytes).decode("ascii")
 
 # IDs are used in URL paths, so accept only safe, unambiguous characters.
-if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", puppy_id):
+if not valid_id:
     st.error("Puppy ID must contain 1–64 letters, numbers, underscores or hyphens.")
     st.stop()
 
 puppy_name = puppy_name or puppy_id
 
-# main page
-st.title("🐾 PawGuide")
-
-st.write(
-    "Track your puppy's daily health, review previous "
-    "observations, and explore evidence-based "
-    "veterinary information."
-)
-
-tab1, tab2, tab3, tab4 = st.tabs([
-    "📝 Daily Check-in",
-    "📊 Health Overview",
-    "📅 Health History",
-    "💬 PawGuide Assistant"
-])
+today = date.today()
+week = [(today - timedelta(days=offset)).isoformat() for offset in range(6, -1, -1)]
+selected_key = f"journal_day_{puppy_id}"
+week_key = f"journal_week_{puppy_id}"
+edit_key = f"journal_edit_{puppy_id}"
+question_key = f"question_{puppy_id}"
 
 
-# Tab 1: save the observation first, then optionally attach its photograph.
-with tab1:
-    st.header("Daily Health Check-in")
+def select_day(day):
+    st.session_state[selected_key] = day
+    st.session_state[edit_key] = False
+    st.session_state[week_key] = day if day in week else None
+    st.session_state["journal_navigation"] = "Journal"
 
-    st.write(
-        "Record your puppy's health observations "
-        "and optionally attach a stool photograph."
-    )
 
-    with st.form("daily_checkin", clear_on_submit=True):
+def select_week_day():
+    select_day(st.session_state[week_key])
+
+
+def ask_about_trends():
+    st.session_state[question_key] = f"What changes appear in {puppy_name}’s recent check-ins?"
+    st.session_state["journal_navigation"] = "Ask PawGuide"
+
+
+def daily_form(selected):
+    saved_day = None
+    form_area = st.empty()
+    with form_area.form(f"checkin_{puppy_id}_{selected}", clear_on_submit=True):
 
         col1, col2 = st.columns(2)
 
         with col1:
-            st.text_input(
-                "Puppy name",
-                value=puppy_name,
-                disabled=True
-            )
+            st.subheader("Your observations")
+            appetite = st.pills(
+                "Appetite",
+                ["Normal", "Reduced", "Increased"],
+            ) or "Unknown"
 
+            activity = st.pills(
+                "Activity level",
+                ["Normal", "Reduced", "Increased"],
+            ) or "Unknown"
+
+            stool_consistency = st.pills(
+                "Stool consistency (owner observation)",
+                ["Normal", "SoftPoop", "Diarrhoea", "LackOfWater"],
+                format_func=stool_appearance,
+            ) or "Unknown"
+
+        with col2:
+            st.subheader("Measurements")
             observation_date = st.date_input(
                 "Observation date",
-                value=date.today()
+                value=date.fromisoformat(selected),
+                key=f"observation_date_{puppy_id}_{selected}"
             )
 
             age_weeks = st.number_input(
@@ -194,47 +251,13 @@ with tab1:
                 "Leave weight at 0 if not measured today."
             )
 
-        with col2:
-            appetite = st.selectbox(
-                "Appetite",
-                ["Unknown", "Normal", "Reduced", "Increased"]
+        with st.expander("Add a note or photo"):
+            notes = st.text_area("Additional observations", placeholder="Anything else you noticed today?")
+
+            uploaded_image = st.file_uploader(
+                "Upload stool photograph (optional)",
+                type=["jpg", "jpeg", "png", "webp"], max_upload_size=10
             )
-
-            activity = st.selectbox(
-                "Activity level",
-                ["Unknown", "Normal", "Reduced", "Increased"]
-            )
-
-            stool_consistency = st.selectbox(
-                "Stool consistency (owner observation)",
-                ["Unknown", "Normal", "SoftPoop", "Diarrhoea", "LackOfWater"],
-                format_func=lambda value: {
-                    "Unknown": "Unknown / Not sure",
-                    "Normal": "Normal (formed)",
-                    "SoftPoop": "SoftPoop (soft)",
-                    "Diarrhoea": "Diarrhoea (loose / watery)",
-                    "LackOfWater": "LackOfWater (hard / dry)",
-                }[value],
-                help=(
-                    "Choose the closest appearance. These categories match the image model. "
-                    "LackOfWater is a category label, not confirmation of dehydration."
-                ),
-            )
-
-        notes = st.text_area("Additional observations")
-
-        st.subheader("Stool Photograph")
-
-        uploaded_image = st.file_uploader(
-            "Upload stool photograph (optional)",
-            type=["jpg", "jpeg", "png", "webp"]
-        )
-
-        st.caption(
-            "The photograph will be linked to this check-in. "
-            "Classification results will be shown when the configured "
-            "vision model analyzes the photograph."
-        )
 
         submitted = st.form_submit_button(
             "Save Check-in",
@@ -270,6 +293,8 @@ with tab1:
             try:
                 saved = save_checkin(record, puppy_id) #backend returned json response
                 record_id = saved["record_id"]
+                saved_day = observation_date.isoformat()
+                form_area.empty()
 
                 st.success(
                     f"Health check-in saved! "
@@ -320,17 +345,9 @@ with tab1:
                             )
 
                         elif analysis.get("status") == "success":
-                            st.write(
-                                "**Predicted stool class:**",
-                                analysis.get("predicted_label")
-                            )
-
-                            st.write(
-                                "**Class probabilities:**",
-                                analysis.get(
-                                    "class_probabilities", {}
-                                )
-                            )
+                            with st.container(border=True):
+                                st.write(f"**Your observation:** {stool_appearance(stool_consistency)}")
+                                show_photo_result(analysis.get("predicted_label"))
 
                         else:
                             st.warning(
@@ -353,53 +370,207 @@ with tab1:
                             "but the image response could not "
                             "be interpreted. Please check your history."
                         )
+    return saved_day
 
 
+def show_entries(entries):
+    for _, record in entries.iterrows():
 
-# tab2: health overview
-with tab2:
+        observation_date = record["observation_date"]
+        weight_label = f"{record.weight_kg:.1f} kg" if pd.notna(record.weight_kg) else "No weight"
 
-    st.header("Health Overview")
+        with st.expander(
+            f"{observation_date} — "
+            f"{weight_label} · {record.appetite} appetite "
+            f"(Record #{record['id']})", expanded=True
+        ):
 
-    st.caption(
-        f"Displaying health observations for "
-        f"{puppy_name} ({puppy_id})"
-    )
+            # Age
+            age = record["age_weeks"]
 
-    df = get_health_records(puppy_id)
+            if pd.notna(age):
+                st.write(
+                    f"**Age:** {int(age)} weeks"
+                )
+            else:
+                st.write(
+                    "**Age:** Not recorded"
+                )
 
+            # Weight
+            weight = record["weight_kg"]
+
+            if pd.notna(weight):
+                st.write(
+                    f"**Weight:** {float(weight):.2f} kg"
+                )
+            else:
+                st.write(
+                    "**Weight:** Not recorded"
+                )
+
+            # Appetite and activity
+            st.write(
+                f"**Appetite:** {record['appetite']}"
+            )
+
+            st.write(
+                f"**Activity:** {record['activity']}"
+            )
+
+            st.write(
+                f"**Stool consistency:** "
+                f"{stool_appearance(record['stool_consistency'])}"
+            )
+
+            # Notes
+            notes = record["notes"]
+
+            if pd.notna(notes) and str(notes).strip():
+                st.write(
+                    f"**Additional notes:** {notes}"
+                )
+            else:
+                st.write(
+                    "**Additional notes:** None"
+                )
+
+            # Linked stool photograph and vision result
+            if record.get("has_image"):
+
+                st.divider()
+                st.subheader("Stool Photograph")
+
+                image_url = (
+                    f"{API_URL}/records/"
+                    f"{int(record['id'])}/image"
+                )
+
+                # Fetch bytes from the backend server-side: its Compose
+                # hostname is not necessarily reachable in the user's browser.
+                try:
+                    image_response = requests.get(
+                        image_url,
+                        timeout=15
+                    )
+
+                    image_response.raise_for_status()
+
+                    st.image(
+                        image_response.content,
+                        caption="Saved stool photograph",
+                        width=300
+                    )
+
+                except requests.RequestException:
+                    st.warning(
+                        "The saved photograph could not be loaded."
+                    )
+
+                st.subheader("Vision Analysis")
+
+                status = record.get("analysis_status")
+
+                if status == "not_analyzed":
+                    st.info(
+                        record.get("image_notice")
+                        or (
+                            "The photograph was saved, "
+                            "but no classification was performed."
+                            )
+                        )
+
+                elif status == "success":
+
+                    show_photo_result(record.get("predicted_label"))
+
+                else:
+                    st.warning(
+                        "Analysis status is unavailable."
+                    )
+
+            else:
+                st.caption(
+                    "No stool photograph attached "
+                    "to this check-in."
+                )
+
+
+def browse_history(records, location):
+    if records.empty:
+        st.caption("No previous check-ins found.")
+        return
+    days = records.drop_duplicates("observation_date")
+    months = days["observation_date"].str[:7]
+    for month, group in days.groupby(months, sort=False):
+        with st.expander(date.fromisoformat(month + "-01").strftime("%B %Y"),
+                         expanded=month == months.iloc[0]):
+            for row in group.itertuples():
+                day = row.observation_date
+                label = f"{date.fromisoformat(day):%b %d} · {row.appetite} appetite"
+                st.button(label, key=f"{location}_{puppy_id}_{day}", width="stretch",
+                          on_click=select_day, args=(day,))
+
+
+records = get_health_records(puppy_id)
+if not records.empty:
+    records = records.sort_values(["observation_date", "id"], ascending=False)
+selected = st.session_state.get(selected_key, week[-1])
+cover = st.empty()
+history_menu = st.container(key="mobile_history")
+journal, ask_page = st.tabs(["Journal", "Ask PawGuide"], key="journal_navigation", on_change="rerun")
+with journal:
+    week_panel = st.container(key="week_panel")
+    day_heading = st.empty()
+    detail_area = st.container()
+    entries = records if records.empty else records[records["observation_date"] == selected]
+    editing = st.session_state.get(edit_key, False)
+    show_form = editing or (entries.empty and selected == week[-1])
+    saved_day = daily_form(selected) if show_form else None
+    if saved_day:
+        selected = saved_day
+        st.session_state[selected_key] = saved_day
+        st.session_state[week_key] = saved_day if saved_day in week else None
+        st.session_state[edit_key] = False
+        records = get_health_records(puppy_id)
+        if not records.empty:
+            records = records.sort_values(["observation_date", "id"], ascending=False)
+        entries = records if records.empty else records[records["observation_date"] == selected]
+
+    day_heading.header(f"Journal · {date.fromisoformat(selected):%B %d, %Y}")
+    with detail_area:
+        if not entries.empty:
+            show_entries(entries)
+        elif not records.attrs.get("unavailable"):
+            st.caption(f"{date.fromisoformat(selected):%b %d} · No check-ins recorded.")
+    if not show_form or saved_day:
+        label = "Add another check-in" if not entries.empty else f"Add check-in for {date.fromisoformat(selected):%b %d}"
+        st.button(label, on_click=st.session_state.update, args=({edit_key: True},))
+    with week_panel:
+        logged = set(records["observation_date"]) if not records.empty else set()
+        if week_key not in st.session_state:
+            st.session_state[week_key] = selected if selected in week else None
+        st.radio("Check-in days", week, index=None, horizontal=True, key=week_key,
+                 on_change=select_week_day,
+                 format_func=lambda day: f"{date.fromisoformat(day):%a} {date.fromisoformat(day).day}"
+                 + (" ●" if day in logged else ""))
+    st.divider()
+    st.header("Recent trends")
+    st.caption("Last 30 days · across all check-ins")
+    start_day = (today - timedelta(days=29)).isoformat()
+    df = records if records.empty else records[records.observation_date.between(start_day, week[-1])]
     if df.empty:
-
-        st.info(
-            "No health records available. "
-            "Create a check-in to see health trends."
-        )
-
+        st.info("No check-ins in the last 30 days.")
     else:
-
-        # Sort newest first
-        df = df.sort_values(
-            by=["observation_date", "id"],
-            ascending=[False, False]
-        )
 
         # Summary metrics
         col1, col2, col3 = st.columns(3)
 
-        col1.metric(
-            "Total Check-ins",
-            len(df)
-        )
-
-        col2.metric(
-            "Latest Appetite",
-            df.iloc[0]["appetite"]
-        )
-
-        col3.metric(
-            "Latest Activity",
-            df.iloc[0]["activity"]
-        )
+        latest = df.iloc[0]
+        col1.metric("Latest check-in", latest["observation_date"], border=True)
+        weight = latest["weight_kg"]
+        col2.metric("Weight at check-in", f"{weight:.1f} kg" if pd.notna(weight) else "Not recorded", border=True)
+        col3.metric("Latest Appetite", latest["appetite"], border=True)
 
         st.divider()
 
@@ -420,13 +591,17 @@ with tab2:
                 "observation_date"
             )
 
-            st.line_chart(
-                weight_df,
-                x="observation_date",
-                y="weight_kg",
-                x_label="Observation Date",
-                y_label="Weight (kg)"
-            )
+            if weight_df["observation_date"].nunique() == 1:
+                st.write(f"{weight_df.iloc[0]['weight_kg']:.2f} kg on {weight_df.iloc[0]['observation_date']:%b %d, %Y}")
+                st.caption("Record weight on another day to see a trend.")
+            else:
+                st.line_chart(
+                    weight_df,
+                    x="observation_date",
+                    y="weight_kg",
+                    x_label="Observation Date",
+                    y_label="Weight (kg)"
+                )
 
         else:
 
@@ -457,175 +632,35 @@ with tab2:
             "These visualizations summarize recorded "
             "observations and do not provide a diagnosis."
         )
+        st.button("Ask about these changes", on_click=ask_about_trends)
 
 
-# tab3: health history
-with tab3:
-
-    st.header("Health History")
-
-    st.caption(
-        f"Past check-ins for {puppy_name}"
-    )
-
-    df = get_health_records(puppy_id)
-
-    if df.empty:
-
-        st.info(
-            "No previous check-ins found."
-        )
-
-    else:
-
-        df = df.sort_values(
-            by=["observation_date", "id"],
-            ascending=[False, False]
-        )
-
-        for _, record in df.iterrows():
-
-            observation_date = record["observation_date"]
-            stool = record["stool_consistency"]
-
-            with st.expander(
-                f"{observation_date} — "
-                f"Stool: {stool} "
-                f"(Record #{record['id']})"
-            ):
-
-                # Age
-                age = record["age_weeks"]
-
-                if pd.notna(age):
-                    st.write(
-                        f"**Age:** {int(age)} weeks"
-                    )
-                else:
-                    st.write(
-                        "**Age:** Not recorded"
-                    )
-
-                # Weight
-                weight = record["weight_kg"]
-
-                if pd.notna(weight):
-                    st.write(
-                        f"**Weight:** {float(weight):.2f} kg"
-                    )
-                else:
-                    st.write(
-                        "**Weight:** Not recorded"
-                    )
-
-                # Appetite and activity
-                st.write(
-                    f"**Appetite:** {record['appetite']}"
-                )
-
-                st.write(
-                    f"**Activity:** {record['activity']}"
-                )
-
-                st.write(
-                    f"**Stool consistency:** "
-                    f"{record['stool_consistency']}"
-                )
-
-                # Notes
-                notes = record["notes"]
-
-                if pd.notna(notes) and str(notes).strip():
-                    st.write(
-                        f"**Additional notes:** {notes}"
-                    )
-                else:
-                    st.write(
-                        "**Additional notes:** None"
-                    )
-
-                # Linked stool photograph and vision result
-                if record.get("has_image"):
-
-                    st.divider()
-                    st.subheader("Stool Photograph")
-
-                    image_url = (
-                        f"{API_URL}/records/"
-                        f"{int(record['id'])}/image"
-                    )
-
-                    # Fetch bytes from the backend server-side: its Compose
-                    # hostname is not necessarily reachable in the user's browser.
-                    try:
-                        image_response = requests.get(
-                            image_url,
-                            timeout=15
-                        )
-
-                        image_response.raise_for_status()
-
-                        st.image(
-                            image_response.content,
-                            caption="Saved stool photograph",
-                            width=300
-                        )
-
-                    except requests.RequestException:
-                        st.warning(
-                            "The saved photograph could not be loaded."
-                        )
-
-                    st.subheader("Vision Analysis")
-
-                    status = record.get("analysis_status")
-
-                    if status == "not_analyzed":
-                        st.info(
-                            record.get("image_notice")
-                            or (
-                                "The photograph was saved, "
-                                "but no classification was performed."
-                                )
-                            )
-
-                    elif status == "success":
-
-                        st.write(
-                            "**Predicted stool class:**",
-                            record.get("predicted_label")
-                        )
-
-                        st.write(
-                            "**Class probabilities:**"
-                        )
-
-                        st.json(
-                            record.get("class_probabilities") or {}
-                        )
-
-                    else:
-                        st.warning(
-                            "Analysis status is unavailable."
-                        )
-
-                    st.caption(
-                        f"Model mode: "
-                        f"{record.get('model_mode') or 'unknown'}"
-                    )
-
-                else:
-                    st.caption(
-                        "No stool photograph attached "
-                        "to this check-in."
-                    )
-
-
-
+if records.attrs.get("unavailable"):
+    journal_status = "Recent check-ins are unavailable."
+elif records.empty:
+    journal_status = "Ready for a first check-in."
+else:
+    last_day = date.fromisoformat(str(records["observation_date"].max()))
+    journal_status = ("Today’s check-in is saved." if last_day == today else
+                      f"Last check-in · {last_day:%b %d, %Y}")
+with cover:
+    st.html(f"""
+      <section class="journal-cover">
+        <div><time datetime="{today.isoformat()}">{today:%A, %B %d}</time>
+        <h1>{escape(puppy_name)}’s care journal</h1><p>{journal_status}</p></div>
+        <img alt="Puppy profile photo" src="data:image/webp;base64,{photo}">
+      </section>
+    """)
+# Keep history in the same position across both pages.
+with st.sidebar:
+    st.header("History")
+    browse_history(records, "sidebar")
+with history_menu, st.popover("Browse history", icon=":material/calendar_month:"):
+    browse_history(records, "mobile")
 
 # Tab 4: Generate an LLM answer grounded in retrieved veterinary passages.
-with tab4:
-    st.header("PawGuide Assistant")
+with ask_page:
+    st.header("Ask PawGuide")
 
     st.write(
         "Ask a question about your puppy's health and get "
@@ -635,6 +670,7 @@ with tab4:
 
     question = st.text_area(
         "Ask PawGuide",
+        key=question_key,
         placeholder="What should I monitor if my puppy has diarrhea?",
         height=120
     )
@@ -666,9 +702,36 @@ with tab4:
 
                     # Display Gemini-generated answer
                     st.subheader("PawGuide's Answer")
-                    if result.get("answer_mode") == "record_summary_fallback":
-                        st.caption("Saved-record summary only; a medical interpretation could not be verified.")
-                    st.markdown(answer)
+                    fallback = result.get("answer_mode") == "record_summary_fallback"
+                    if fallback:
+                        st.caption(f"I could summarize {puppy_name}’s check-ins, but could not verify a veterinary answer to your question.")
+                        with st.expander("Read the saved-record summary"):
+                            st.markdown(answer)
+                    else:
+                        st.markdown(answer)
+
+                    # Display retrieved passages as supporting sources
+                    st.subheader("Sources")
+
+                    if not passages:
+                        st.info("No supporting veterinary passages were found.")
+
+                    else:
+                        st.caption(
+                            "Passages retrieved for this question." if fallback else
+                            "Numbered citations in the answer correspond to "
+                            "the retrieved veterinary passages below."
+                        )
+
+                        for index, passage in enumerate(passages, start=1):
+                            source = passage.get("source", "Unknown source")
+                            page = passage.get("page", "Unknown")
+
+                            with st.expander(
+                                f"[{index}] {source} (Page {page})",
+                                expanded=False
+                            ):
+                                st.write(passage.get("text", ""))
 
                     health_context = result.get("health_context")
                     if health_context is not None:
@@ -680,81 +743,71 @@ with tab4:
                         if not health_context["records"]:
                             st.info("No recent check-ins found for this puppy. This answer uses veterinary references only.")
                         else:
-                            changes = health_context.get("observed_changes", {})
+                            count = len(health_context["records"])
+                            with st.expander(f"View {count} check-in{'s' if count != 1 else ''}"):
+                                changes = health_context.get("observed_changes", {})
 
-                            if changes:
-                                st.subheader("Recorded Health Changes")
-                                st.caption(
-                                    "Calculated across all supplied check-ins, not just the latest three, "
-                                    "not generated by the LLM."
-                                )
-
-                                weight = changes.get("weight", {})
-                                col1, col2 = st.columns(2)
-
-                                delta = weight.get("delta_kg")
-                                if delta is not None and weight.get("pattern") != "same_day_only":
-                                    col1.metric("Weight change", f"{delta} kg")
-                                    col1.caption(
-                                        f"{weight['first']['value']} to "
-                                        f"{weight['last']['value']} kg"
+                                if changes:
+                                    st.subheader("Recorded Health Changes")
+                                    st.caption(
+                                        "Calculated across all supplied check-ins, not just the latest three, "
+                                        "not generated by the LLM."
                                     )
-                                else:
-                                    col1.metric("Weight change", "Unavailable")
-                                    col1.caption("Insufficient observations across dates.")
 
-                                col2.metric(
-                                    "Recorded days",
-                                    changes.get("distinct_recorded_days", 0),
-                                )
+                                    weight = changes.get("weight", {})
+                                    col1, col2 = st.columns(2)
 
-                                for field in ("appetite", "activity"):
-                                    category = changes.get("categories", {}).get(field, {})
-                                    observations = category.get("observations", [])
-                                    if observations:
-                                        sequence = " → ".join(
-                                            item["value"] for item in observations
+                                    delta = weight.get("delta_kg")
+                                    if delta is not None and weight.get("pattern") != "same_day_only":
+                                        col1.metric("Weight change", f"{delta} kg")
+                                        col1.caption(
+                                            f"{weight['first']['value']} to "
+                                            f"{weight['last']['value']} kg"
                                         )
-                                        st.write(f"**{field.capitalize()}:** {sequence}")
-                                        st.caption(
-                                            category.get("pattern", "").replace("_", " ")
-                                        )
+                                    else:
+                                        col1.metric("Weight change", "Unavailable")
+                                        col1.caption("Insufficient observations across dates.")
 
-                                st.caption(
-                                    "These comparisons describe recorded observations "
-                                    "only and do not establish clinical improvement "
-                                    "or deterioration."
-                                )
+                                    col2.metric(
+                                        "Recorded days",
+                                        changes.get("distinct_recorded_days", 0),
+                                    )
 
-                            with st.expander("Health records used"):
+                                    for field in ("appetite", "activity"):
+                                        category = changes.get("categories", {}).get(field, {})
+                                        observations = category.get("observations", [])
+                                        if observations:
+                                            sequence = " → ".join(
+                                                item["value"] for item in observations
+                                            )
+                                            st.write(f"**{field.capitalize()}:** {sequence}")
+                                            st.caption(
+                                                category.get("pattern", "").replace("_", " ")
+                                            )
+
+                                    st.caption(
+                                        "These comparisons describe recorded observations "
+                                        "only and do not establish clinical improvement "
+                                        "or deterioration."
+                                    )
+
                                 st.caption("Owner observations and Vision model predictions; not diagnoses. [Record ID] refers to the records below.")
                                 if health_context["has_more_records"]:
                                     st.info("Only the latest 14 check-ins in this 30-day window were supplied.")
                                 for record in health_context["records"]:
                                     st.write(f"Record {record['id']} — {record['observation_date']}")
-                                    st.json(record)
-
-                    # Display retrieved passages as supporting sources
-                    st.subheader("Sources")
-
-                    if not passages:
-                        st.info("No supporting veterinary passages were found.")
-
-                    else:
-                        st.caption(
-                            "Numbered citations in the answer correspond to "
-                            "the retrieved veterinary passages below."
-                        )
-
-                        for index, passage in enumerate(passages, start=1):
-                            source = passage.get("source", "Unknown source")
-                            page = passage.get("page", "Unknown")
-
-                            with st.expander(
-                                f"[{index}] {source} (Page {page})",
-                                expanded=(index == 1)
-                            ):
-                                st.write(passage.get("text", ""))
+                                    if record.get("weight_kg") is not None:
+                                        st.write(f"**Weight:** {record['weight_kg']} kg")
+                                    if record.get("age_weeks") is not None:
+                                        st.write(f"**Age:** {record['age_weeks']} weeks")
+                                    for field, title in (("appetite", "Appetite"), ("activity", "Activity"),
+                                                         ("stool_consistency", "Stool appearance"), ("notes", "Notes")):
+                                        if record.get(field):
+                                            value = stool_appearance(record[field]) if field == "stool_consistency" else record[field]
+                                            st.write(f"**{title}:** {value}")
+                                    label = (record.get("image_analysis") or {}).get("predicted_label")
+                                    if label:
+                                        show_photo_result(label)
 
                 except requests.RequestException as exc:
                     logger.warning("Answer request failed: %s", type(exc).__name__)

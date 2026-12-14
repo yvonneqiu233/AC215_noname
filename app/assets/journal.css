@@ -1,0 +1,59 @@
+[data-testid="stMainBlockContainer"] {max-width: 66rem; padding-top: 3.7rem;}
+.paw-brand {font: 700 1.45rem Georgia,serif; color:#274b3c; letter-spacing:-.04em;}
+.paw-brand span {color:#a24f32;margin-right:.4rem;}
+/* A dark album cover gives the pet portrait and journal title visual priority. */
+.journal-cover {position:relative; isolation:isolate; overflow:hidden; display:flex;
+  justify-content:space-between; align-items:center; gap:1.5rem;
+  padding:clamp(1.35rem,4vw,3rem); border-radius:24px; background:#294938;
+  background-image:radial-gradient(ellipse at 90% 180%,#486747 0 43%,transparent 43.3%),
+    radial-gradient(ellipse at 112% 120%,#395a40 0 43%,transparent 43.3%);}
+.journal-cover img {width:clamp(84px,13vw,154px);aspect-ratio:1;flex:none;object-fit:cover;
+  border-radius:50%;border:5px solid #fff6df;box-shadow:0 6px 20px #17291f55;}
+.journal-cover h1 {color:#fff9e9;font:500 clamp(2rem,4.8vw,3.9rem)/1.04 Georgia,serif;
+  letter-spacing:-.055em;padding:.4rem 0 .55rem;margin:0;overflow-wrap:anywhere;}
+.journal-cover time {color:#dddfbb;font-size:.86rem;}
+.journal-cover p {color:#eff1e2;font-size:1rem;margin:0;}
+.st-key-week_panel {background:#f4f2e7;border:1px solid #dedfd0;border-radius:16px;
+  padding:.7rem clamp(.65rem,2vw,1.4rem);gap:.4rem;}
+.st-key-week_panel [role="radiogroup"] {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;}
+.st-key-week_panel [role="radiogroup"] label {display:grid;place-items:center;min-height:44px;
+  margin:0;padding:.25rem;text-align:center;border-radius:12px;cursor:pointer;}
+.st-key-week_panel [role="radiogroup"] label > div:first-child {display:none;}
+.st-key-week_panel [role="radiogroup"] label:has(input:checked) {background:#31543e;color:#fff;}
+.st-key-week_panel [role="radiogroup"] label:focus-within {outline:2px solid #956a42;outline-offset:1px;}
+.st-key-week_panel [role="radiogroup"] label:hover {box-shadow:inset 0 0 0 1px #8ea68e;}
+[role="tablist"] {gap:.4rem;overflow-x:auto;padding:.35rem 0;}
+[role="tablist"] [role="tab"] {padding:.55rem 1.05rem;min-height:44px;border-radius:1.25rem;}
+[role="tablist"] [role="tab"][aria-selected="true"] {background:#e2ebdd;color:#264935;}
+[data-testid="stForm"] {background:#fffdf8;border-radius:18px;padding:clamp(1rem,3vw,2rem);}
+[data-testid="stMetric"] {background:#f4f5ed;border-radius:14px;}
+@media (max-width:640px) {
+  [data-testid="stMainBlockContainer"] {padding:3rem 1rem 1.5rem;}
+  .journal-cover {gap:.85rem;}
+  [role="tablist"] [role="tab"] {padding:.55rem .7rem;}
+}
+
+@media (max-width:640px) {
+  .journal-cover {padding:1.4rem 1.15rem;}
+  .journal-cover img {width:72px;border-width:3px;}
+  .st-key-week_panel [role="radiogroup"] {gap:0;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes journal-enter {from {opacity:.2;transform:translateY(5px);} to {opacity:1;transform:none;}}
+  .journal-cover {animation:journal-enter 220ms ease-out both;}
+  [role="tab"],[data-testid="stBaseButton-pills"] {transition:background-color 140ms ease,color 140ms ease;}
+  @media (hover:hover) {
+    [role="tab"]:hover {background:#edf1e6;}
+  }
+}
+
+/* History stays alongside the reading column on wide screens. */
+.journal-cover {padding:clamp(1rem,2.2vw,1.65rem);}
+.journal-cover img {width:clamp(64px,8vw,96px);}
+.journal-cover h1 {font-size:clamp(1.8rem,3.5vw,2.8rem);}
+@media (min-width:769px) {
+  body:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mobile_history {display:none;}
+}
+@media (max-width:768px) {
+  [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
+}

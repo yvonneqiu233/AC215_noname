@@ -12,6 +12,7 @@ dependencies = [
     "sqlalchemy>=2.1.9",
     "cloud-sql-python-connector[pg8000]>=1.24.1",
     "google-cloud-storage>=3.17.2",
+    "pillow>=12.3.0",
 ]
 
 [dependency-groups]

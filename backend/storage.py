@@ -3,6 +3,7 @@
 import os
 from functools import lru_cache
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from google.api_core.exceptions import NotFound
 from google.cloud import storage
@@ -72,7 +73,14 @@ def save_image(filename, image_bytes):
         IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
         destination = IMAGE_DIR / filename
-        destination.write_bytes(image_bytes)
+        # Readers see either the old complete image or the replacement.
+        with NamedTemporaryFile(dir=IMAGE_DIR, delete=False) as temp:
+            staged = Path(temp.name)
+        try:
+            staged.write_bytes(image_bytes)
+            staged.replace(destination)
+        finally:
+            staged.unlink(missing_ok=True)
 
     else:
         bucket = get_bucket()

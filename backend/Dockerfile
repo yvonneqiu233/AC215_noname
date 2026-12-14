@@ -13,7 +13,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 # Copy backend source
-COPY main.py llm.py retrieval_guard.py faithfulness_guard.py database.py storage.py health_context.py ./
+COPY main.py avatars.py llm.py retrieval_guard.py faithfulness_guard.py database.py storage.py health_context.py ./
 
 # Create runtime directory
 RUN mkdir -p /app/runtime

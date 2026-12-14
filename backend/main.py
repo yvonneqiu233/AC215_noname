@@ -23,6 +23,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 
+from avatars import router as avatar_router
 from database import (
     db_connection,
     execute_sql,
@@ -52,6 +53,8 @@ app = FastAPI(
     version="0.1.0",
     description="Backend API for puppy health monitoring"
 )
+
+app.include_router(avatar_router)
 
 # A context manager ensures that each SQLite connection is committed on success,
 # rolled back when an exception occurs, and always closed.

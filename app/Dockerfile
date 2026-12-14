@@ -14,6 +14,8 @@ RUN uv sync --frozen --no-dev
 
 # Copy Streamlit application
 COPY main.py ./
+COPY assets/ ./assets/
+COPY .streamlit/ ./.streamlit/
 
 # Expose Streamlit port
 EXPOSE 8501

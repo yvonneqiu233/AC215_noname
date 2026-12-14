@@ -5,14 +5,13 @@ Run the real Streamlit application with mocked backend HTTP
 responses. No backend server or cloud credentials are required.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 import requests
 from streamlit.testing.v1 import AppTest
-
 
 APP_FILE = Path(__file__).resolve().parents[1] / "main.py"
 API_URL = "http://test-backend:8000"
@@ -58,6 +57,11 @@ def api(monkeypatch):
 
             return make_response({"status": "ok"})
 
+        if url.endswith("/avatar"):
+            response = make_response({})
+            response.status_code = 404
+            return response
+
         if url.startswith(f"{API_URL}/records/"):
             if state["records_error"]:
                 raise state["records_error"]
@@ -73,7 +77,9 @@ def api(monkeypatch):
             raise state["post_error"]
 
         if url == f"{API_URL}/records":
-            return make_response({"record_id": 101})
+            record_id = max((r["id"] for r in state["records"]), default=100) + 1
+            state["records"].append({**kwargs["json"], "id": record_id, "has_image": False})
+            return make_response({"record_id": record_id})
 
         if url == f"{API_URL}/ask":
             return make_response(state["answer"])
@@ -150,7 +156,7 @@ def sample_record():
     return {
         "id": 101,
         "puppy_id": "puppy_001",
-        "observation_date": "2026-11-27",
+        "observation_date": date.today().isoformat(),
         "age_weeks": 12,
         "weight_kg": 4.5,
         "appetite": "Normal",
@@ -168,20 +174,15 @@ def sample_record():
 def test_application_renders(api):
     at = run_app()
 
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 2
 
-    assert [tab.label for tab in at.tabs] == [
-        "📝 Daily Check-in",
-        "📊 Health Overview",
-        "📅 Health History",
-        "💬 PawGuide Assistant",
-    ]
+    assert [tab.label for tab in at.tabs] == ["Journal", "Ask PawGuide"]
 
 
-def test_backend_connected(api):
+def test_healthy_backend_has_no_status_banner(api):
     at = run_app()
 
-    assert contains(at.success, "Backend connected")
+    assert not contains(at.success, "Backend connected")
 
     api["get"].assert_any_call(
         f"{API_URL}/health",
@@ -197,7 +198,7 @@ def test_backend_disconnected(api):
     at = run_app()
 
     assert contains(at.error, "Backend disconnected")
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 2
 
 
 def test_initial_render_does_not_write_records(api):
@@ -210,7 +211,7 @@ def test_empty_health_history(api):
     at = run_app()
 
     assert contains(
-        at.info,
+        at.caption,
         "No previous check-ins found.",
     )
 
@@ -239,7 +240,7 @@ def test_health_records_error(api, error):
         "Unable to load health records",
     )
 
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 2
 
 
 # --------------------------------------------------
@@ -270,6 +271,9 @@ def test_default_checkin_payload(api):
     )
 
     assert contains(at.success, "Record ID: 101")
+    assert any("Record #101" in row.label for row in at.expander)
+    assert any(button.label == "Add another check-in" for button in at.button)
+    assert not any(button.label == "Save Check-in" for button in at.button)
 
 
 def test_custom_checkin_payload(api):
@@ -291,17 +295,17 @@ def test_custom_checkin_payload(api):
     ).set_value(5.2)
 
     widget(
-        at.selectbox,
+        at.button_group,
         "Appetite",
     ).select("Reduced")
 
     widget(
-        at.selectbox,
+        at.button_group,
         "Activity level",
     ).select("Normal")
 
     widget(
-        at.selectbox,
+        at.button_group,
         "Stool consistency (owner observation)",
     ).select("LackOfWater")
 
@@ -360,9 +364,10 @@ def test_health_overview_metrics(api, sample_record):
         for metric in at.metric
     }
 
-    assert str(metrics["Total Check-ins"]) == "1"
+    assert metrics["Latest check-in"] == date.today().isoformat()
     assert metrics["Latest Appetite"] == "Normal"
-    assert metrics["Latest Activity"] == "Normal"
+    assert metrics["Weight at check-in"] == "4.5 kg"
+    assert contains(at.caption, "another day")
 
     assert len(at.dataframe) >= 1
 
@@ -374,14 +379,14 @@ def test_latest_record_selected_correctly(
     older = {
         **sample_record,
         "id": 100,
-        "observation_date": "2026-11-25",
+        "observation_date": (date.today() - timedelta(days=1)).isoformat(),
         "appetite": "Normal",
     }
 
     newer = {
         **sample_record,
         "id": 102,
-        "observation_date": "2026-11-28",
+        "observation_date": date.today().isoformat(),
         "appetite": "Reduced",
         "activity": "Reduced",
     }
@@ -396,11 +401,11 @@ def test_latest_record_selected_correctly(
         for metric in at.metric
     }
 
-    assert str(metrics["Total Check-ins"]) == "2"
+    assert metrics["Latest check-in"] == date.today().isoformat()
     assert metrics["Latest Appetite"] == "Reduced"
-    assert metrics["Latest Activity"] == "Reduced"
+    assert metrics["Weight at check-in"] == "4.5 kg"
 
-    assert "Record #102" in at.expander[0].label
+    assert "Record #102" in next(e.label for e in at.expander if "Record #" in e.label)
 
 
 def test_history_displays_record(api, sample_record):
@@ -408,7 +413,7 @@ def test_history_displays_record(api, sample_record):
 
     at = run_app()
 
-    assert "Record #101" in at.expander[0].label
+    assert "Record #101" in next(e.label for e in at.expander if "Record #" in e.label)
 
     assert contains(at.markdown, "12 weeks")
     assert contains(at.markdown, "4.50 kg")
@@ -591,7 +596,7 @@ def test_assistant_uses_selected_puppy(api):
 def test_record_fallback_is_identified_as_partial_answer(api):
     api["answer"]["answer_mode"] = "record_summary_fallback"
     at = ask_question(run_app(), "What changed and what should I do?")
-    assert contains(at.caption, "Saved-record summary only")
+    assert contains(at.caption, "could not verify a veterinary answer")
 
 
 @pytest.mark.parametrize("has_records", [True, False])
@@ -607,8 +612,11 @@ def test_assistant_displays_health_context(api, has_records):
     at = ask_question(run_app(), "What should I monitor?")
     assert contains(at.caption, "2026-11-01 to 2026-11-30")
     if has_records:
-        assert any(e.label == "Health records used" for e in at.expander)
+        assert any(e.label == "View 1 check-in" for e in at.expander)
         assert contains(at.markdown, "Record 17")
+        assert contains(at.markdown, "Three stools")
+        assert contains(at.markdown, "Soft")
+        assert not at.json
         assert contains(at.info, "latest 14")
     else:
         assert contains(at.info, "No recent check-ins")
@@ -681,3 +689,110 @@ def test_assistant_displays_deterministic_changes(
     assert metrics["Recorded days"] == "2"
     assert contains(at.markdown, "Reduced → Reduced")
     assert not at.error
+
+
+def test_upload_displays_appearance_without_probability(api):
+    api["post"].side_effect = [
+        make_response({"record_id": 101}),
+        make_response({"analysis": {
+            "status": "success", "predicted_label": "LackOfWater",
+            "class_probabilities": {"LackOfWater": 0.9876},
+        }}),
+    ]
+    at = run_app()
+    widget(at.file_uploader, "Upload stool photograph (optional)").set_value(("sample.jpg", b"test image", "image/jpeg"))
+    save_checkin(at)
+    assert contains(at.markdown, "Your observation")
+    assert contains(at.markdown, "Hard or dry")
+    assert not contains(at.markdown, "0.9876")
+    assert not at.json
+
+
+def test_history_displays_appearance_without_probability(api, sample_record):
+    api["records"] = [{
+        **sample_record, "has_image": True, "analysis_status": "success",
+        "predicted_label": "SoftPoop", "class_probabilities": {"SoftPoop": 0.9876},
+    }]
+    original_get = api["get"].side_effect
+
+    def get_with_photo(url, **kwargs):
+        if url.endswith("/image"):
+            response = make_response({})
+            response.content = (APP_FILE.parent / "assets" / "puppy-avatar.webp").read_bytes()
+            return response
+        return original_get(url, **kwargs)
+
+    api["get"].side_effect = get_with_photo
+    at = run_app()
+    assert contains(at.markdown, "**Photo analysis:** Soft")
+    assert not contains(at.markdown, "0.9876")
+    assert not at.json
+
+
+def test_avatar_upload_targets_selected_puppy(api, monkeypatch):
+    put = Mock(return_value=make_response({}))
+    monkeypatch.setattr(requests, "put", put)
+    at = run_app()
+    widget(at.text_input, "Puppy ID").set_value("snowball").run()
+    photo = (APP_FILE.parent / "assets" / "puppy-avatar.webp").read_bytes()
+    widget(at.file_uploader, "Change profile photo").set_value(("puppy.webp", photo, "image/webp"))
+    widget(at.button, "Save photo").click().run()
+    assert not at.exception
+    put.assert_called_once_with(
+        f"{API_URL}/puppies/snowball/avatar", files={"file": ("puppy.webp", photo, "image/webp")}, timeout=20
+    )
+    assert contains(at.success, "Profile photo saved")
+    assert not contains(at.caption, "This prototype has no user accounts")
+
+def test_select_week_day_loads_records_and_sets_new_checkin_date(api, sample_record):
+    yesterday = date.today() - timedelta(days=1)
+    api["records"] = [{**sample_record, "observation_date": yesterday.isoformat()}]
+    at = run_app()
+    at.radio[0].set_value(yesterday.isoformat()).run()
+    assert not at.exception
+    assert contains(at.markdown, "Eating well")
+    widget(at.button, "Add another check-in").click().run()
+    assert at.date_input[0].value == yesterday
+    save_checkin(at)
+    assert api["post"].call_args.kwargs["json"]["observation_date"] == yesterday.isoformat()
+    at.radio[0].set_value(date.today().isoformat()).run()
+    assert at.date_input[0].value == date.today()
+    assert contains(at.caption, "No check-ins recorded.")
+
+@pytest.mark.parametrize("location", ["sidebar", "mobile"])
+def test_history_opens_older_day_outside_week_and_trend_window(api, sample_record, location):
+    old = (date.today() - timedelta(days=40)).isoformat()
+    api["records"] = [{**sample_record, "observation_date": old}]
+    at = run_app()
+    at.button(key=f"{location}_puppy_001_{old}").click().run()
+    assert not at.exception
+    assert at.radio[0].value is None
+    assert contains(at.markdown, "Eating well")
+    assert contains(at.info, "No check-ins in the last 30 days")
+    widget(at.button, "Add another check-in").click().run()
+    assert at.date_input[0].value.isoformat() == old
+
+
+def test_trend_question_is_prefilled_without_sending(api, sample_record):
+    api["records"] = [sample_record]
+    at = run_app()
+    widget(at.button, "Ask about these changes").click().run()
+    assert not at.exception
+    assert at.session_state["journal_navigation"] == "Ask PawGuide"
+    assert "Mochi" in widget(at.text_area, "Ask PawGuide").value
+    api["post"].assert_not_called()
+
+
+@pytest.mark.parametrize("location", ["sidebar", "mobile"])
+def test_history_navigation_from_ask(api, sample_record, location):
+    earlier = (date.today() - timedelta(days=3)).isoformat()
+    api["records"] = [{**sample_record, "observation_date": earlier}]
+    at = run_app()
+    widget(at.button, "Ask about these changes").click().run()
+    assert at.session_state["journal_navigation"] == "Ask PawGuide"
+    assert contains(at.sidebar.header, "History")
+    at.button(key=f"{location}_puppy_001_{earlier}").click().run()
+    assert not at.exception
+    assert at.session_state["journal_navigation"] == "Journal"
+    assert at.radio[0].value == earlier
+    assert contains(at.markdown, "Eating well")
