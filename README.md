@@ -25,6 +25,16 @@ This is an educational prototype without application-level user authentication o
 - [MS5 Vision model release](#ms5-vision-model-release)
 - [Milestone 5: Kubernetes deployment and CI/CD](#milestone-5-kubernetes-deployment-and-cicd)
 
+## Using the care journal
+
+The following workflow has been verified locally on `milestone5`.
+
+- In **Journal**, select a day from the week strip or use **Choose date** to backfill an older day. A dot marks days with saved check-ins. New check-ins use the selected date.
+- Open a record to review it. The latest entry for that day opens by default. Select **View stool photo** to load its photograph. The weight chart shows the last recorded weight for each day with a measurement.
+- To remove one entry, select **Delete check-in** in that record. Check the date and record number in the confirmation, then choose **Keep check-in** to cancel or **Delete permanently** to remove the record and its attached photo. Other check-ins on the same day remain in the journal.
+
+[Local deletion acceptance tests](docs/TESTING.md#journal-record-deletion)
+
 ## MS5 Vision model release
 
 The `Deploy to GKE` workflow runs the four component suites and system integration tests on a push to `main`. After they pass, it looks up an approved checkpoint for the committed training inputs. The first run for a new input combination prepares the DVC image snapshot with the reviewed group assignments, builds a digest-pinned training image, then submits the existing ResNet-18 trainer as a Vertex AI CustomJob. Changes to `data/vision/raw-v1.dvc`, the group mapping, training code, dependencies or release policy produce a new input fingerprint. Update the group CSV alongside new images to keep related images in one split. App-only updates reuse the approved checkpoint. A manual run on `main` follows the same rules.
@@ -41,7 +51,7 @@ measurements, and saved Vision classification labels/probabilities. It uses up t
 14 check-ins in the last 30 calendar days. Original photographs are not sent to
 the LLM. Answers can cite owner records as `[Record ID]` and veterinary passages
 as `[1]`, `[2]`; expand **Health records used** to inspect the supplied context.
-Switch the sidebar puppy ID to use that puppy's records. Display names remain
+Switch the puppy ID in **Puppy profile** to use that puppy’s records. Display names remain
 session-only; IDs do not provide access control.
 
 Before LLM generation, the backend deterministically computes recorded weight differences, categorical changes in appetite, activity and stool consistency, observation gaps, and agreement between owner-reported stool consistency and Vision classifications.
@@ -143,8 +153,7 @@ has been verified; an independent fresh-clone startup remains unverified.
 
 ### User interface — Streamlit (`app/`)
 
-The Streamlit application is a minimal working prototype organized around four
-workflows:
+The MS2 prototype introduced the four workflows below. The current interface groups them under **Journal** and **Ask PawGuide**. [Care journal guide](#using-the-care-journal)
 
 | UI section | User action | Backend interaction |
 | --- | --- | --- |
@@ -170,19 +179,21 @@ RAG and Vision APIs. The current endpoints are:
 | `POST` | `/records` | Validate and save a check-in; return its new record ID |
 | `GET` | `/records/{puppy_id}` | Retrieve ordered check-in history with associated image-analysis metadata |
 | `POST` | `/records/{record_id}/image` | Validate, classify, and save one stool photograph associated with a record |
-| `GET` | `/records/{record_id}/image` | Serve the stored photograph to Health History |
+| `GET` | `/records/{record_id}/image` | Serve the stored photograph when the user opens it |
+| `DELETE` | `/puppies/{puppy_id}/records/{record_id}` | Remove the specified check-in and its attached photograph. Returns 204 on success or 404 if the record does not belong to that puppy or no longer exists |
 | `POST` | `/vision/predict` | Forward an image to the Vision API without saving a check-in |
 | `POST` | `/ask` | Retrieve evidence, evaluate sufficiency, generate and validate an answer or return a safe fallback |
 
 The backend selects storage through `database.py` and `storage.py`. It uses Python's built-in **SQLite** database at
 `backend/runtime/pawguide.db` when run locally, or `/app/runtime/pawguide.db`
-inside its container. Two tables are created on startup:
+inside its container. The backend creates these tables on startup.
 
 - `checkins`: puppy ID, observation date, age, weight, appetite, activity,
   stool consistency, and notes.
 - `checkin_images`: a one-to-one record link, stored image filename, SHA-256
   digest, inference status, predicted label, class probabilities, model mode,
   model version, and an informational notice.
+- `pending_image_deletions` stores photo filenames awaiting removal after the record deletion commits. The backend retries these files if storage is temporarily unavailable.
 
 Uploaded image files are stored under `runtime/images/` alongside the SQLite
 file. In Docker, the named volume `backend_data:/app/runtime` preserves both
@@ -1205,7 +1216,7 @@ The cluster, database, storage buckets, service identities, and secrets must alr
 
 ### Current limitations
 
-- The public prototype does not provide application-level authentication or HTTPS.
+- The public prototype uses HTTP and identifies records by puppy ID. Anyone using the same ID can view its check-ins and, once Journal deletion is deployed, remove them. Use synthetic demo data.
 - Veterinary answers and Vision classifications are not clinically validated.
 - LLM-based relevance and faithfulness checks reduce unsupported answers but do not guarantee medical correctness.
 - Deterministic health comparisons describe recorded observations rather than continuous symptom duration or clinical progression.

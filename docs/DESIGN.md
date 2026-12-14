@@ -10,9 +10,9 @@ The application separates the user interface, record management, image inference
 
 ## 2. User interface and user flows
 
-The Streamlit application has four tabs. The following existing MS2 interface references are retained as historical mockups; the current assistant additionally generates and validates answers.
+The MS5 frontend has two tabs. **Journal** combines check-ins, dated history and daily weight trends. **Ask PawGuide** uses the selected puppy’s records to answer questions. **Puppy profile** lets the owner switch puppies or replace the profile photo. The four MS2 mockups below document the earlier design.
 
-| Tab | Purpose | Existing interface reference |
+| MS2 tab | Purpose | Historical mockup |
 |---|---|---|
 | Daily Check-in | Enter observations and optionally attach a stool photograph | [Tab 1](../evidence/wireframe%3Amockup/PawGuideMS2_tab1.pdf) |
 | Health Overview | Review longitudinal observations and trends | [Tab 2](../evidence/wireframe%3Amockup/PawGuideMS2_tab2.pdf) |
@@ -21,21 +21,18 @@ The Streamlit application has four tabs. The following existing MS2 interface re
 
 ```mermaid
 flowchart TD
-    U[Open PawGuide] --> T{Choose tab}
-    T --> C[Daily Check-in]
-    C --> S[Save observation]
-    S --> I{Attach image?}
-    I -->|Yes| P[Classify and attach image]
-    I -->|No| D[Record saved]
-    P --> D
-    T --> O[Health Overview]
-    O --> R[Load records and display trends]
-    T --> H[Health History]
-    H --> V[Review records and saved images]
-    T --> A[PawGuide Assistant]
-    A --> Q[Submit question]
-    Q --> E[Read grounded answer or fallback]
-    E --> F[Review supporting passages]
+    U["Open PawGuide"] --> T{"Choose tab"}
+    T --> J["Journal"]
+    T --> A["Ask PawGuide"]
+    J --> S["Select a date or browse history"]
+    S --> C["Add a check-in"]
+    S --> R["Open a saved check-in"]
+    R --> P["View stool photo"]
+    R --> D{"Delete this check-in?"}
+    D -->|Keep| R
+    D -->|Confirm| S
+    A --> Q["Ask a puppy-care question"]
+    Q --> E["Read the answer and sources"]
 ```
 
 ## 3. Solution architecture
@@ -478,7 +475,7 @@ sequenceDiagram
     participant D as SQLite or PostgreSQL
     participant S as Filesystem or GCS
 
-    U->>F: Open Health History
+    U->>F: Select a day in Journal
     F->>B: GET /records/{puppy_id}
     B->>D: Query check-ins and image metadata
 
@@ -486,7 +483,7 @@ sequenceDiagram
         D-->>B: Newest-first rows
         B-->>F: 200 Records and prediction metadata
 
-        opt Display saved photograph
+        opt Owner expands View stool photo
             F->>B: GET /records/{record_id}/image
             B->>D: Look up filename
 
@@ -512,6 +509,10 @@ sequenceDiagram
 ```
 
 
+### 6.4 Delete a check-in
+
+The owner confirms the selected date and record number in Journal. The backend locks the matching check-in, removes the record and its image metadata, and queues its unique photo filename in the same database transaction. A failed commit preserves the record and photo. After commit, the record disappears from history and the backend attempts file removal. A storage failure leaves the filename in `pending_image_deletions`. Each running backend periodically retries pending deletions. Removing a missing file is safe if a previous attempt already removed it.
+
 ## 7. API contracts
 
 FastAPI exposes interactive OpenAPI documentation at `/docs` for each API. The following contracts summarize the implemented endpoints.
@@ -526,6 +527,9 @@ FastAPI exposes interactive OpenAPI documentation at `/docs` for each API. The f
 | POST `/vision/predict` | Multipart `file` | 200: Vision result; no record persistence |
 | POST `/records/{record_id}/image` | Record ID and multipart `file` | 200: `record_id`, `image_saved`, `analysis` |
 | GET `/records/{record_id}/image` | Record ID | 200: Original image bytes |
+| DELETE `/puppies/{puppy_id}/records/{record_id}` | Puppy ID and record ID | 204 with an empty body after the record is removed. An absent or mismatched record returns 404 |
+| GET `/puppies/{puppy_id}/avatar` | Puppy ID | 200 with the saved WebP image. Returns 404 when the default portrait applies |
+| PUT `/puppies/{puppy_id}/avatar` | Puppy ID and multipart `file` | 204 after saving a 256 × 256 WebP portrait |
 | POST `/ask` | `question`, optional `top_k` and `puppy_id` | 200: `question`, `answer`, `passages`, `retrieval_evaluation`; `faithfulness_evaluation` when evaluated |
 
 Example check-in request:

@@ -16,9 +16,19 @@
 .st-key-week_panel {background:#f4f2e7;border:1px solid #dedfd0;border-radius:16px;
   padding:.7rem clamp(.65rem,2vw,1.4rem);gap:.4rem;}
 .st-key-week_panel [role="radiogroup"] {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;}
-.st-key-week_panel [role="radiogroup"] label {display:grid;place-items:center;min-height:44px;
-  margin:0;padding:.25rem;text-align:center;border-radius:12px;cursor:pointer;}
-.st-key-week_panel [role="radiogroup"] label > div:first-child {display:none;}
+/* Preserve the native radio input for keyboard and screen-reader navigation. */
+.st-key-week_panel [role="radiogroup"] label {
+  display:block;position:relative;min-width:0;min-height:44px;width:100%;box-sizing:border-box;
+  margin:0;padding:.3rem 0 .65rem;text-align:center;border-radius:12px;cursor:pointer;}
+.st-key-week_panel [role="radiogroup"] label > div {display:block;padding:0;margin:0;}
+.st-key-week_panel [role="radiogroup"] label > div > div:has(+ [data-testid="stMarkdownContainer"]) {display:none;}
+.st-key-week_panel [role="radiogroup"] p {line-height:1.15;white-space:nowrap;margin:0;font-size:.8rem;}
+.st-key-week_panel [role="radiogroup"] strong {display:block;font-size:1rem;}
+.st-key-week_panel [role="radiogroup"] p span {position:absolute;bottom:.1rem;left:50%;transform:translateX(-50%);font-size:.55rem;}
+.st-key-week_panel [role="radiogroup"] label:has(input:checked) p span {color:#fff;}
+.st-key-day_actions {justify-content:space-between;}
+.st-key-day_actions h2 {padding:0;}
+
 .st-key-week_panel [role="radiogroup"] label:has(input:checked) {background:#31543e;color:#fff;}
 .st-key-week_panel [role="radiogroup"] label:focus-within {outline:2px solid #956a42;outline-offset:1px;}
 .st-key-week_panel [role="radiogroup"] label:hover {box-shadow:inset 0 0 0 1px #8ea68e;}
@@ -55,5 +65,6 @@
   body:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mobile_history {display:none;}
 }
 @media (max-width:768px) {
-  [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
+  [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {display:none;}
+  .st-key-day_actions {flex-direction:column;align-items:flex-start;}
 }

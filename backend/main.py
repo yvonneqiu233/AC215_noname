@@ -5,12 +5,14 @@ Cloud Run uses Cloud SQL PostgreSQL and Google Cloud Storage.
 The backend owns these records; model services only compute results.
 The prototype identifies puppies by ID and has no authentication layer.
 """
+import asyncio
 import hashlib
 import json
 import os
 import sqlite3
 import time
 import uuid
+from contextlib import asynccontextmanager, suppress
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated
@@ -25,6 +27,7 @@ from sqlalchemy.exc import IntegrityError
 
 from avatars import router as avatar_router
 from database import (
+    DATABASE_BACKEND,
     db_connection,
     execute_sql,
     fetch_all,
@@ -32,7 +35,12 @@ from database import (
     initialize_database,
 )
 from faithfulness_guard import evaluate_faithfulness
-from health_context import citation_errors, load_health_context, record_summary_fallback, retrieval_query
+from health_context import (
+    citation_errors,
+    load_health_context,
+    record_summary_fallback,
+    retrieval_query,
+)
 from llm import generate_answer
 from retrieval_guard import evaluate_evidence
 from storage import (
@@ -47,8 +55,47 @@ from storage import (
 # Docker Compose mounts a named volume at /app/runtime so restarting/removing
 # the container (without removing volumes) preserves records and image files.
 
+def clean_deleted_photo(filename):
+    # Storage deletion is idempotent. Multiple pods may process the same filename.
+    try:
+        delete_image(filename)
+        with db_connection() as conn:
+            execute_sql(conn, "DELETE FROM pending_image_deletions WHERE image_filename = :filename",
+                        {"filename": filename})
+    except Exception:
+        logger.exception("Photo cleanup pending for %s", filename)
+
+
+def retry_photo_deletions():
+    with db_connection() as conn:
+        pending = fetch_all(conn, "SELECT image_filename FROM pending_image_deletions")
+    for row in pending:
+        clean_deleted_photo(row["image_filename"])
+
+
+async def photo_cleanup_loop():
+    while True:
+        await asyncio.sleep(60)
+        try:
+            await asyncio.to_thread(retry_photo_deletions)
+        except Exception:
+            logger.exception("Could not read pending photo deletions")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    worker = asyncio.create_task(photo_cleanup_loop())
+    try:
+        yield
+    finally:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
+
+
 # Construct the backend web server.
 app = FastAPI(
+    lifespan=lifespan,
     title="PawGuide API",
     version="0.1.0",
     description="Backend API for puppy health monitoring"
@@ -191,6 +238,29 @@ def get_records(puppy_id: str):
         "puppy_id": puppy_id,
         "records": records,
     }
+
+
+@app.delete("/puppies/{puppy_id}/records/{record_id}", status_code=204)
+def delete_checkin(puppy_id: str, record_id: int):
+    """Delete one check-in and its optional photograph."""
+    params = {"puppy_id": puppy_id, "record_id": record_id}
+    with db_connection() as conn:
+        # Serialize attachment changes before reading the file name.
+        query = "SELECT id FROM checkins WHERE id = :record_id AND puppy_id = :puppy_id"
+        if DATABASE_BACKEND == "sqlite":
+            conn.execute("BEGIN IMMEDIATE")
+        else:
+            query += " FOR UPDATE"
+        if fetch_one(conn, query, params) is None:
+            raise HTTPException(404, "Check-in not found")
+        image = fetch_one(conn, "SELECT image_filename FROM checkin_images WHERE record_id = :record_id", params)
+        execute_sql(conn, "DELETE FROM checkin_images WHERE record_id = :record_id", params)
+        execute_sql(conn, "DELETE FROM checkins WHERE id = :record_id AND puppy_id = :puppy_id", params)
+        if image:
+            execute_sql(conn, "INSERT INTO pending_image_deletions (image_filename) VALUES (:image_filename)", image)
+    if image:
+        clean_deleted_photo(image["image_filename"])
+    return Response(status_code=204)
 
 
 # 4. RAG INTEGRATION

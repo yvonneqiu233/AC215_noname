@@ -4,7 +4,7 @@ AC215 | Updated for Milestone 5, December 2026
 
 This document describes the automated tests, coverage, CI workflows, and procedures for reproducing the PawGuide test results. See [DESIGN.md](DESIGN.md) for the application architecture and API contracts.
 
-The MS4 counts in sections 1–3 are historical. Section 4 records the MS5 gates and their measurement scopes.
+Section 2 dates the component results. Section 3 includes historical integration runs. Section 4 records the MS5 coverage gates and their measurement scopes.
 
 ## 1. Testing strategy
 
@@ -12,7 +12,7 @@ PawGuide separates component-level tests from cross-service integration tests. C
 
 ```mermaid
 flowchart TD
-    A[Component tests: 382] --> B[System integration tests]
+    A[Component tests] --> B[System integration tests]
     B --> C[Default CI: isolated services]
     B --> D[Optional live Gemini tests]
     C --> E[Vision model release gate]
@@ -22,6 +22,8 @@ flowchart TD
 
 
 ## 2. Component tests
+
+The four-component snapshot below was documented on December 13, 2026 in commit `ee198d57`.
 
 | Component | Tests passed locally | Scope |
 | --- | ---: | --- |
@@ -34,6 +36,28 @@ flowchart TD
 Backend tests isolate external HTTP and LLM dependencies. The storage implementation adds eight database tests and 23 image storage tests, including temporary SQLite/filesystem and mocked PostgreSQL/GCS operations. The earlier 126-test backend run recorded 94.66% coverage; the expanded 157-test run recorded 90.57% overall, 80% for database.py and 93% for storage.py. They cover successful requests, invalid inputs, unavailable upstream services, insufficient evidence, conditional retrieval retry, unfaithful answers and safe fallbacks. Monitoring tests check the terminal `rag_quality` event and its outcome fields.
 
 RAG API tests use controlled encoder and ChromaDB dependencies to test retrieval logic without requiring the full veterinary index. Vision tests include synthetic checkpoints and controlled training/cloud dependencies; they do not require retraining the production model. Frontend tests use Streamlit AppTest and mocked HTTP responses rather than a browser automation framework.
+
+### Journal record deletion
+
+Local Journal verification on December 14, 2026 used Python 3.13 and the same 70% coverage thresholds as the component workflows.
+
+| Component | Tests passed | Line coverage |
+| --- | ---: | ---: |
+| Frontend | 48 | 91.50% |
+| Backend | 213 | 93.38% |
+
+The frontend deletion test exercises the Streamlit confirmation dialog with mocked HTTP. The backend deletion test uses a temporary SQLite database and local image storage. It checks a mismatched puppy ID, a repeat delete, rollback after a deferred constraint rejects the database commit, and cleanup retry after a storage failure.
+
+A separate local acceptance run connected Streamlit AppTest to a running FastAPI server using two synthetic same-day check-ins. **Keep check-in** preserved both entries and the photo. **Delete permanently** removed only the selected entry and its image file. The image endpoint then returned 404, and a fresh Journal session still showed the other entry.
+
+The extended `test_record_image_round_trip` also passed on December 14 against separate local FastAPI and Vision processes with the CI synthetic ResNet checkpoint and temporary SQLite storage. The existing PR integration workflow runs the same test against its Compose stack.
+
+Run the two focused tests from the repository root with the component environments installed:
+
+```bash
+(cd app && .venv/bin/python -m pytest -q tests/test_frontend.py::test_delete_requires_confirmation_and_refreshes_journal)
+(cd backend && .venv/bin/python -m pytest -q tests/test_records.py::test_delete_removes_only_selected_record_and_photo)
+```
 
 ## 3. System integration tests
 
@@ -52,7 +76,7 @@ Location: `tests/integration/test_system.py`.
 | Record isolation | Puppy-specific record queries |
 | Backend vision prediction | Backend-to-Vision HTTP forwarding and inference |
 | Invalid image rejection | Upload validation across services |
-| Record image round trip | Image upload, inference, persistence, retrieval and duplicate rejection |
+| Record image round trip | Image upload, inference, retrieval, duplicate rejection, confirmed API deletion, image 404 and preservation of a same-day sibling record |
 
 The integration suite uses actual HTTP requests rather than mocked service responses. Test records use distinct puppy identifiers. Image tests use generated image bytes and verify the prediction response contract, not the correctness of the predicted clinical class.
 

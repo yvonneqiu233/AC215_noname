@@ -181,18 +181,28 @@ week = [(today - timedelta(days=offset)).isoformat() for offset in range(6, -1, 
 selected_key = f"journal_day_{puppy_id}"
 week_key = f"journal_week_{puppy_id}"
 edit_key = f"journal_edit_{puppy_id}"
+calendar_key = f"journal_calendar_{puppy_id}"
 question_key = f"question_{puppy_id}"
 
 
 def select_day(day):
     st.session_state[selected_key] = day
-    st.session_state[edit_key] = False
+    st.session_state.pop(edit_key, None)
+    st.session_state[calendar_key] = date.fromisoformat(day)
     st.session_state[week_key] = day if day in week else None
     st.session_state["journal_navigation"] = "Journal"
 
 
 def select_week_day():
     select_day(st.session_state[week_key])
+
+
+def select_calendar_day():
+    day = st.session_state[calendar_key]
+    if day is None:
+        st.session_state[calendar_key] = date.fromisoformat(st.session_state.get(selected_key, week[-1]))
+    else:
+        select_day(day.isoformat())
 
 
 def ask_about_trends():
@@ -205,6 +215,7 @@ def daily_form(selected):
     form_area = st.empty()
     with form_area.form(f"checkin_{puppy_id}_{selected}", clear_on_submit=True):
 
+        st.subheader(f"Check-in for {date.fromisoformat(selected):%b %d}")
         col1, col2 = st.columns(2)
 
         with col1:
@@ -227,12 +238,6 @@ def daily_form(selected):
 
         with col2:
             st.subheader("Measurements")
-            observation_date = st.date_input(
-                "Observation date",
-                value=date.fromisoformat(selected),
-                key=f"observation_date_{puppy_id}_{selected}"
-            )
-
             age_weeks = st.number_input(
                 "Age (weeks)",
                 min_value=1,
@@ -264,6 +269,8 @@ def daily_form(selected):
             type="primary"
         )
 
+        st.form_submit_button("Cancel", on_click=st.session_state.update, args=({edit_key: False},))
+
     if submitted:
 
         # Validate image size before saving anything
@@ -275,7 +282,7 @@ def daily_form(selected):
 
         else:
             record = {
-                "observation_date": observation_date.isoformat(),
+                "observation_date": selected,
                 "age_weeks": int(age_weeks),
                 "weight_kg": (
                     float(weight_kg)
@@ -293,7 +300,7 @@ def daily_form(selected):
             try:
                 saved = save_checkin(record, puppy_id) #backend returned json response
                 record_id = saved["record_id"]
-                saved_day = observation_date.isoformat()
+                saved_day = selected
                 form_area.empty()
 
                 st.success(
@@ -373,8 +380,33 @@ def daily_form(selected):
     return saved_day
 
 
+def close_delete_confirmation():
+    st.session_state.pop("pending_checkin_delete", None)
+
+
+@st.dialog("Delete check-in?", on_dismiss=close_delete_confirmation)
+def confirm_delete(puppy_id, record_id, day):
+    st.write(f"Delete the check-in from {date.fromisoformat(day):%b %d, %Y} "
+             f"(Record #{record_id}) and any attached photo? This cannot be undone.")
+    with st.container(horizontal=True):
+        if st.button("Keep check-in"):
+            close_delete_confirmation()
+            st.rerun()
+        confirmed = st.button("Delete permanently", type="primary")
+    if confirmed:
+        try:
+            response = requests.delete(f"{API_URL}/puppies/{puppy_id}/records/{record_id}", timeout=15)
+            if response.status_code != 404:
+                response.raise_for_status()
+        except requests.RequestException:
+            st.error("Could not confirm deletion. Check your journal before retrying.")
+        else:
+            close_delete_confirmation()
+            st.rerun()
+
+
 def show_entries(entries):
-    for _, record in entries.iterrows():
+    for position, (_, record) in enumerate(entries.iterrows()):
 
         observation_date = record["observation_date"]
         weight_label = f"{record.weight_kg:.1f} kg" if pd.notna(record.weight_kg) else "No weight"
@@ -382,7 +414,7 @@ def show_entries(entries):
         with st.expander(
             f"{observation_date} — "
             f"{weight_label} · {record.appetite} appetite "
-            f"(Record #{record['id']})", expanded=True
+            f"(Record #{record['id']})", expanded=(position == 0)
         ):
 
             # Age
@@ -439,33 +471,37 @@ def show_entries(entries):
             if record.get("has_image"):
 
                 st.divider()
-                st.subheader("Stool Photograph")
-
-                image_url = (
-                    f"{API_URL}/records/"
-                    f"{int(record['id'])}/image"
+                photo_panel = st.expander(
+                    "View stool photo", expanded=False, on_change="rerun",
+                    key=f"record_photo_{puppy_id}_{record['id']}",
                 )
+                if photo_panel.open:
+                    with photo_panel:
+                        image_url = (
+                            f"{API_URL}/records/"
+                            f"{int(record['id'])}/image"
+                        )
 
-                # Fetch bytes from the backend server-side: its Compose
-                # hostname is not necessarily reachable in the user's browser.
-                try:
-                    image_response = requests.get(
-                        image_url,
-                        timeout=15
-                    )
+                        # Fetch bytes from the backend server-side: its Compose
+                        # hostname is not necessarily reachable in the user's browser.
+                        try:
+                            image_response = requests.get(
+                                image_url,
+                                timeout=15
+                            )
 
-                    image_response.raise_for_status()
+                            image_response.raise_for_status()
 
-                    st.image(
-                        image_response.content,
-                        caption="Saved stool photograph",
-                        width=300
-                    )
+                            st.image(
+                                image_response.content,
+                                caption="Saved stool photograph",
+                                width=300
+                            )
 
-                except requests.RequestException:
-                    st.warning(
-                        "The saved photograph could not be loaded."
-                    )
+                        except requests.RequestException:
+                            st.warning(
+                                "The saved photograph could not be loaded."
+                            )
 
                 st.subheader("Vision Analysis")
 
@@ -495,6 +531,12 @@ def show_entries(entries):
                     "to this check-in."
                 )
 
+            target = (puppy_id, int(record["id"]))
+            if st.button("Delete check-in", key=f"delete_{puppy_id}_{record['id']}", icon=":material/delete:"):
+                st.session_state["pending_checkin_delete"] = target
+            if st.session_state.get("pending_checkin_delete") == target:
+                confirm_delete(*target, observation_date)
+
 
 def browse_history(records, location):
     if records.empty:
@@ -521,11 +563,11 @@ history_menu = st.container(key="mobile_history")
 journal, ask_page = st.tabs(["Journal", "Ask PawGuide"], key="journal_navigation", on_change="rerun")
 with journal:
     week_panel = st.container(key="week_panel")
-    day_heading = st.empty()
-    detail_area = st.container()
+    with st.container(key="day_actions", horizontal=True, vertical_alignment="center"):
+        day_heading = st.empty()
+        add_action = st.empty()
     entries = records if records.empty else records[records["observation_date"] == selected]
-    editing = st.session_state.get(edit_key, False)
-    show_form = editing or (entries.empty and selected == week[-1])
+    show_form = st.session_state.get(edit_key, entries.empty and selected == week[-1])
     saved_day = daily_form(selected) if show_form else None
     if saved_day:
         selected = saved_day
@@ -538,22 +580,30 @@ with journal:
         entries = records if records.empty else records[records["observation_date"] == selected]
 
     day_heading.header(f"Journal · {date.fromisoformat(selected):%B %d, %Y}")
-    with detail_area:
+    with st.container():
         if not entries.empty:
             show_entries(entries)
         elif not records.attrs.get("unavailable"):
             st.caption(f"{date.fromisoformat(selected):%b %d} · No check-ins recorded.")
     if not show_form or saved_day:
         label = "Add another check-in" if not entries.empty else f"Add check-in for {date.fromisoformat(selected):%b %d}"
-        st.button(label, on_click=st.session_state.update, args=({edit_key: True},))
+        add_action.button(label, type="primary", on_click=st.session_state.update, args=({edit_key: True},))
     with week_panel:
         logged = set(records["observation_date"]) if not records.empty else set()
         if week_key not in st.session_state:
             st.session_state[week_key] = selected if selected in week else None
+        with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+            st.markdown("**Check-in days**")
+            with st.popover("Choose date", icon=":material/calendar_month:"):
+                if calendar_key not in st.session_state:
+                    st.session_state[calendar_key] = date.fromisoformat(selected)
+                st.date_input("Journal date", key=calendar_key, on_change=select_calendar_day,
+                              min_value=date(1900, 1, 1), max_value=max(today, date.fromisoformat(selected)))
         st.radio("Check-in days", week, index=None, horizontal=True, key=week_key,
-                 on_change=select_week_day,
-                 format_func=lambda day: f"{date.fromisoformat(day):%a} {date.fromisoformat(day).day}"
-                 + (" ●" if day in logged else ""))
+                 width="stretch", label_visibility="collapsed", on_change=select_week_day,
+                 format_func=lambda day: f"{date.fromisoformat(day):%a} **{date.fromisoformat(day).day}**"
+                 + (" :green[●]" if day in logged else ""))
+        st.caption("● Recorded")
     st.divider()
     st.header("Recent trends")
     st.caption("Last 30 days · across all check-ins")
@@ -583,25 +633,33 @@ with journal:
 
         if not weight_df.empty:
 
-            weight_df["observation_date"] = pd.to_datetime(
-                weight_df["observation_date"]
-            )
-
-            weight_df = weight_df.sort_values(
-                "observation_date"
-            )
-
-            if weight_df["observation_date"].nunique() == 1:
-                st.write(f"{weight_df.iloc[0]['weight_kg']:.2f} kg on {weight_df.iloc[0]['observation_date']:%b %d, %Y}")
+            # A day is represented by its last recorded non-missing weight.
+            daily = weight_df.sort_values("id").drop_duplicates("observation_date", keep="last")
+            daily = daily.sort_values("observation_date")
+            if len(daily) == 1:
+                row = daily.iloc[0]
+                st.write(f"{row.weight_kg:.2f} kg on {date.fromisoformat(row.observation_date):%b %d, %Y}")
                 st.caption("Record weight on another day to see a trend.")
             else:
-                st.line_chart(
-                    weight_df,
-                    x="observation_date",
-                    y="weight_kg",
-                    x_label="Observation Date",
-                    y_label="Weight (kg)"
+                days = daily["observation_date"].tolist()
+                tick_days = [days[round(i * (len(days) - 1) / (min(len(days), 5) - 1))]
+                             for i in range(min(len(days), 5))]
+                st.vega_lite_chart(
+                    daily[["observation_date", "weight_kg"]],
+                    {
+                        "mark": {"type": "line", "point": True},
+                        "encoding": {
+                            "x": {"field": "observation_date", "type": "temporal", "title": "Date",
+                                  "scale": {"type": "utc"}, "axis": {"values": tick_days, "format": "%b %d"}},
+                            "y": {"field": "weight_kg", "type": "quantitative", "title": "Weight (kg)"},
+                            "tooltip": [
+                                {"field": "observation_date", "type": "nominal", "title": "Date"},
+                                {"field": "weight_kg", "type": "quantitative", "title": "Weight (kg)"},
+                            ],
+                        },
+                    }, width="stretch",
                 )
+                st.caption("Last recorded weight for each day.")
 
         else:
 

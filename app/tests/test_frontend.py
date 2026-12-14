@@ -281,8 +281,9 @@ def test_custom_checkin_payload(api):
 
     widget(
         at.date_input,
-        "Observation date",
-    ).set_value(date(2026, 11, 27))
+        "Journal date",
+    ).set_value(date(2026, 11, 27)).run()
+    widget(at.button, "Add check-in for Nov 27").click().run()
 
     widget(
         at.number_input,
@@ -796,3 +797,33 @@ def test_history_navigation_from_ask(api, sample_record, location):
     assert at.session_state["journal_navigation"] == "Journal"
     assert at.radio[0].value == earlier
     assert contains(at.markdown, "Eating well")
+
+def test_cancel_backfill_keeps_date_and_does_not_save(api):
+    day = date.today() - timedelta(days=12)
+    at = run_app()
+    at.date_input[0].set_value(day).run()
+    widget(at.button, f"Add check-in for {day:%b %d}").click().run()
+    widget(at.text_area, "Additional observations").set_value("Unsaved draft")
+    widget(at.button, "Cancel").click().run()
+    assert not at.exception
+    assert at.date_input[0].value == day
+    assert not any(button.label == "Save Check-in" for button in at.button)
+    api["post"].assert_not_called()
+
+
+def test_delete_requires_confirmation_and_refreshes_journal(api, sample_record, monkeypatch):
+    api["records"] = [sample_record]
+    def delete_record(url, **kwargs):
+        api["records"].clear()
+        return make_response({})
+    delete = Mock(side_effect=delete_record)
+    monkeypatch.setattr(requests, "delete", delete)
+    at = run_app()
+    widget(at.button, "Delete check-in").click().run()
+    widget(at.button, "Keep check-in").click().run()
+    delete.assert_not_called()
+    widget(at.button, "Delete check-in").click().run()
+    widget(at.button, "Delete permanently").click().run()
+    delete.assert_called_once_with(f"{API_URL}/puppies/puppy_001/records/{sample_record['id']}", timeout=15)
+    assert not at.exception
+    assert not any(button.label == "Delete check-in" for button in at.button)

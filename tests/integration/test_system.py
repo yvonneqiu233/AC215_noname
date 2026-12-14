@@ -406,6 +406,16 @@ def test_record_image_round_trip(record, image_bytes):
 
     assert duplicate.status_code == 409
 
+    sibling = requests.post(f"{BACKEND_URL}/records", json=record["payload"], timeout=15)
+    assert sibling.status_code == 201, sibling.text
+    delete_url = f"{BACKEND_URL}/puppies/{record['puppy_id']}/records/{record_id}"
+    deleted = requests.delete(delete_url, timeout=15)
+    assert deleted.status_code == 204, deleted.text
+    assert requests.get(image_url, timeout=15).status_code == 404
+    remaining = requests.get(history.url, timeout=15)
+    assert remaining.status_code == 200, remaining.text
+    assert [row["id"] for row in remaining.json()["records"]] == [sibling.json()["record_id"]]
+
 
 @pytest.mark.skipif(
     os.getenv("RUN_LIVE_LLM_TESTS") != "1",
