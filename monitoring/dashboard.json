@@ -9,7 +9,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m]))"
+                "prometheusQuery": "sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m]))"
               },
               "plotType": "LINE"
             }
@@ -29,7 +29,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_initial_insufficient\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_initial_evaluated\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_initial_insufficient\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_initial_evaluated\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }
@@ -49,7 +49,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_final_insufficient\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_final_evaluated\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_final_insufficient\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_final_evaluated\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }
@@ -69,7 +69,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retries\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retries\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }
@@ -89,7 +89,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retry_recovered\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_retry_completed\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retry_recovered\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_retry_completed\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }
@@ -109,7 +109,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_failed\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_evaluated\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_failed\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_evaluated\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }
@@ -129,7 +129,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_fallbacks\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_http_success\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_fallbacks\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_http_success\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }
@@ -149,7 +149,7 @@
           "dataSets": [
             {
               "timeSeriesQuery": {
-                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_service_errors\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"cloud_run_revision\",service_name=\"pawguide-backend\"}[10m])) > 0)"
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_service_errors\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
               },
               "plotType": "LINE"
             }

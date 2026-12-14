@@ -1,0 +1,210 @@
+[
+  {
+    "createTime": "2026-11-27T00:18:46.956788142Z",
+    "description": "RAG requests with a completed faithfulness evaluation",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.faithful=true OR jsonPayload.faithful=false)",
+    "metricDescriptor": {
+      "description": "RAG requests with a completed faithfulness evaluation",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_faithfulness_evaluated",
+      "type": "logging.googleapis.com/user/rag_faithfulness_evaluated",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_faithfulness_evaluated",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_faithfulness_evaluated",
+    "updateTime": "2026-12-14T04:06:13.216427289Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:48.922363459Z",
+    "description": "RAG requests that failed the faithfulness gate",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.faithful=false)",
+    "metricDescriptor": {
+      "description": "RAG requests that failed the faithfulness gate",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_faithfulness_failed",
+      "type": "logging.googleapis.com/user/rag_faithfulness_failed",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_faithfulness_failed",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_faithfulness_failed",
+    "updateTime": "2026-12-14T04:06:15.115037655Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:56.733846255Z",
+    "description": "RAG requests that returned a safe fallback response",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.fallback_used=true)",
+    "metricDescriptor": {
+      "description": "RAG requests that returned a safe fallback response",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_fallbacks",
+      "type": "logging.googleapis.com/user/rag_fallbacks",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_fallbacks",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_fallbacks",
+    "updateTime": "2026-12-14T04:06:23.586923496Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:43.011932799Z",
+    "description": "RAG requests with a completed final evidence gate",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.final_evidence_sufficient=true OR jsonPayload.final_evidence_sufficient=false)",
+    "metricDescriptor": {
+      "description": "RAG requests with a completed final evidence gate",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_final_evaluated",
+      "type": "logging.googleapis.com/user/rag_final_evaluated",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_final_evaluated",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_final_evaluated",
+    "updateTime": "2026-12-14T04:06:08.956429179Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:44.935519201Z",
+    "description": "RAG requests that failed the final evidence gate",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.final_evidence_sufficient=false)",
+    "metricDescriptor": {
+      "description": "RAG requests that failed the final evidence gate",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_final_insufficient",
+      "type": "logging.googleapis.com/user/rag_final_insufficient",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_final_insufficient",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_final_insufficient",
+    "updateTime": "2026-12-14T04:06:11.032179363Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:59.178423442Z",
+    "description": "RAG requests that returned HTTP 200",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.http_status=200)",
+    "metricDescriptor": {
+      "description": "RAG requests that returned HTTP 200",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_http_success",
+      "type": "logging.googleapis.com/user/rag_http_success",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_http_success",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_http_success",
+    "updateTime": "2026-12-14T04:06:26.484429640Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:38.311040483Z",
+    "description": "RAG requests with a completed initial evidence gate",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.initial_evidence_sufficient=true OR jsonPayload.initial_evidence_sufficient=false)",
+    "metricDescriptor": {
+      "description": "RAG requests with a completed initial evidence gate",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_initial_evaluated",
+      "type": "logging.googleapis.com/user/rag_initial_evaluated",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_initial_evaluated",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_initial_evaluated",
+    "updateTime": "2026-12-14T04:06:04.551696201Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:40.333648812Z",
+    "description": "RAG requests that failed the initial evidence gate",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.initial_evidence_sufficient=false)",
+    "metricDescriptor": {
+      "description": "RAG requests that failed the initial evidence gate",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_initial_insufficient",
+      "type": "logging.googleapis.com/user/rag_initial_insufficient",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_initial_insufficient",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_initial_insufficient",
+    "updateTime": "2026-12-14T04:06:06.701960217Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:50.778804657Z",
+    "description": "RAG requests that attempted retrieval retry",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.retry_performed=true)",
+    "metricDescriptor": {
+      "description": "RAG requests that attempted retrieval retry",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_retries",
+      "type": "logging.googleapis.com/user/rag_retries",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_retries",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_retries",
+    "updateTime": "2026-12-14T04:06:17.041423771Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:52.644594990Z",
+    "description": "RAG retries with a completed final evidence gate",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.retry_performed=true AND (jsonPayload.final_evidence_sufficient=true OR jsonPayload.final_evidence_sufficient=false))",
+    "metricDescriptor": {
+      "description": "RAG retries with a completed final evidence gate",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_retry_completed",
+      "type": "logging.googleapis.com/user/rag_retry_completed",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_retry_completed",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_retry_completed",
+    "updateTime": "2026-12-14T04:06:19.292865519Z"
+  },
+  {
+    "createTime": "2026-11-27T00:18:54.528405707Z",
+    "description": "RAG retries that recovered sufficient evidence",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.retry_performed=true AND jsonPayload.final_evidence_sufficient=true)",
+    "metricDescriptor": {
+      "description": "RAG retries that recovered sufficient evidence",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_retry_recovered",
+      "type": "logging.googleapis.com/user/rag_retry_recovered",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_retry_recovered",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_retry_recovered",
+    "updateTime": "2026-12-14T04:06:21.452664108Z"
+  },
+  {
+    "createTime": "2026-11-27T00:19:01.269733319Z",
+    "description": "RAG requests that encountered HTTP 5xx errors",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\" AND (jsonPayload.http_status>=500 AND jsonPayload.http_status<600)",
+    "metricDescriptor": {
+      "description": "RAG requests that encountered HTTP 5xx errors",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_service_errors",
+      "type": "logging.googleapis.com/user/rag_service_errors",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_service_errors",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_service_errors",
+    "updateTime": "2026-12-14T04:06:29.170250853Z"
+  },
+  {
+    "createTime": "2026-11-27T00:17:22.008769435Z",
+    "description": "Total RAG quality events emitted by PawGuide backend",
+    "filter": "(\n  (\n    resource.type=\"cloud_run_revision\"\n    AND resource.labels.service_name=\"pawguide-backend\"\n  )\n  OR\n  (\n    resource.type=\"k8s_container\"\n    AND resource.labels.cluster_name=\"pawguide-cluster\"\n    AND resource.labels.namespace_name=\"pawguide\"\n    AND resource.labels.container_name=\"backend\"\n  )\n)\nAND jsonPayload.event=\"rag_quality\"",
+    "metricDescriptor": {
+      "description": "Total RAG quality events emitted by PawGuide backend",
+      "metricKind": "DELTA",
+      "name": "projects/new-acp-workspace/metricDescriptors/logging.googleapis.com/user/rag_total_requests",
+      "type": "logging.googleapis.com/user/rag_total_requests",
+      "unit": "1",
+      "valueType": "INT64"
+    },
+    "name": "rag_total_requests",
+    "resourceName": "projects/new-acp-workspace/metrics/rag_total_requests",
+    "updateTime": "2026-12-14T04:06:02.396291710Z"
+  }
+]
