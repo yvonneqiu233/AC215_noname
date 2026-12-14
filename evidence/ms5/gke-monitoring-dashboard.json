@@ -1,0 +1,178 @@
+{
+  "displayName": "PawGuide - RAG Quality Monitoring",
+  "etag": "1ceb79b864e70171f5dce06bd9d5c5db",
+  "gridLayout": {
+    "columns": "2",
+    "widgets": [
+      {
+        "title": "RAG Request Volume (10 min)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m]))"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Requests",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Initial Evidence Insufficiency Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_initial_insufficient\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_initial_evaluated\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Final Evidence Insufficiency Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_final_insufficient\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_final_evaluated\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Retrieval Retry Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retries\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Retry Recovery Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_retry_recovered\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_retry_completed\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Faithfulness Failure Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_failed\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_faithfulness_evaluated\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Safe Fallback Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_fallbacks\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_http_success\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Service Error Rate (%)",
+        "xyChart": {
+          "chartOptions": {
+            "mode": "COLOR"
+          },
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "targetAxis": "Y1",
+              "timeSeriesQuery": {
+                "prometheusQuery": "100 * (sum(increase({\"logging.googleapis.com/user/rag_service_errors\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) or vector(0)) / (sum(increase({\"logging.googleapis.com/user/rag_total_requests\",monitored_resource=\"k8s_container\",cluster_name=\"pawguide-cluster\",namespace_name=\"pawguide\",container_name=\"backend\"}[10m])) > 0)"
+              }
+            }
+          ],
+          "yAxis": {
+            "label": "Percentage (%)",
+            "scale": "LINEAR"
+          }
+        }
+      }
+    ]
+  },
+  "name": "projects/214105608631/dashboards/ac73c257-cbe9-4ac4-9b26-6dc57352498d"
+}

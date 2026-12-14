@@ -43,10 +43,37 @@ if [[ -n "$EXISTING_DASHBOARD" ]]; then
 
     echo "Updating existing PawGuide dashboard..."
 
+    ETAG="$(gcloud monitoring dashboards describe "$EXISTING_DASHBOARD" \
+        --project "$PROJECT" \
+        --format="value(etag)")"
+
+    if [[ -z "$ETAG" ]]; then
+        echo "Failed to retrieve dashboard etag."
+        exit 1
+    fi
+
+    TEMP_CONFIG="$(mktemp)"
+    trap 'rm -f "$TEMP_CONFIG"' EXIT
+
+    python - "$CONFIG_FILE" "$TEMP_CONFIG" "$ETAG" "$EXISTING_DASHBOARD" <<'PYTHON'
+import json
+import sys
+
+source, target, etag, name = sys.argv[1:]
+
+with open(source) as f:
+    config = json.load(f)
+
+config["etag"] = etag
+config["name"] = name
+
+with open(target, "w") as f:
+    json.dump(config, f, indent=2)
+PYTHON
+
     gcloud monitoring dashboards update "$EXISTING_DASHBOARD" \
         --project "$PROJECT" \
-        --config-from-file="$CONFIG_FILE"
-
+        --config-from-file="$TEMP_CONFIG"
 else
 
     echo "Creating PawGuide RAG quality dashboard..."

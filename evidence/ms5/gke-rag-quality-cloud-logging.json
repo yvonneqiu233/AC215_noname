@@ -1,0 +1,472 @@
+[
+  {
+    "insertId": "jmlqysff6440vj86",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "fallback_used": true,
+      "final_evidence_sufficient": false,
+      "http_status": 200,
+      "initial_evidence_sufficient": false,
+      "latency_ms": 2648.63,
+      "outcome": "insufficient_evidence",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": true
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-14T04:08:30.300043403Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-14T04:08:28.900180433Z"
+  },
+  {
+    "insertId": "hniy98fni6maddun",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "faithful": true,
+      "fallback_used": false,
+      "final_evidence_sufficient": true,
+      "http_status": 200,
+      "initial_evidence_sufficient": true,
+      "latency_ms": 5668.75,
+      "outcome": "success",
+      "requested_top_k": 3,
+      "retry_performed": false
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-14T04:08:25.305381750Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-14T04:08:21.570231310Z"
+  },
+  {
+    "insertId": "dodwhgmnp287tiyf",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "fallback_used": true,
+      "final_evidence_sufficient": false,
+      "http_status": 200,
+      "initial_evidence_sufficient": false,
+      "latency_ms": 2451.84,
+      "outcome": "insufficient_evidence",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": true
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-14T04:08:10.299270654Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-14T04:08:08.802510014Z"
+  },
+  {
+    "insertId": "2kizjqr60kcx33h8",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "faithful": true,
+      "fallback_used": false,
+      "final_evidence_sufficient": true,
+      "http_status": 200,
+      "initial_evidence_sufficient": true,
+      "latency_ms": 5937.49,
+      "outcome": "success",
+      "requested_top_k": 3,
+      "retry_performed": false
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T22:10:35.304365711Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T22:10:34.060713001Z"
+  },
+  {
+    "insertId": "94ve55e0m6lvfc5m",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "fallback_used": true,
+      "final_evidence_sufficient": false,
+      "http_status": 200,
+      "initial_evidence_sufficient": false,
+      "latency_ms": 2532.47,
+      "outcome": "insufficient_evidence",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": true
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T22:08:45.305498803Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T22:08:43.108801853Z"
+  },
+  {
+    "insertId": "57m6co1ol8gsivaa",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "faithful": true,
+      "fallback_used": false,
+      "final_evidence_sufficient": true,
+      "http_status": 200,
+      "initial_evidence_sufficient": true,
+      "latency_ms": 4287.28,
+      "outcome": "success",
+      "requested_top_k": 3,
+      "retry_performed": false
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T22:05:25.306563502Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T22:05:24.198589938Z"
+  },
+  {
+    "insertId": "zighj9o51xlpmpr1",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "faithful": false,
+      "fallback_used": true,
+      "final_evidence_sufficient": true,
+      "http_status": 200,
+      "initial_evidence_sufficient": true,
+      "latency_ms": 5693.75,
+      "outcome": "unfaithful_answer",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": false
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T21:38:20.296582902Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T21:38:19.178546443Z"
+  },
+  {
+    "insertId": "wcm75l7usnhn91h3",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "faithful": true,
+      "fallback_used": false,
+      "final_evidence_sufficient": true,
+      "http_status": 200,
+      "initial_evidence_sufficient": true,
+      "latency_ms": 3775.65,
+      "outcome": "success",
+      "requested_top_k": 3,
+      "retry_performed": false
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T21:37:35.306029766Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T21:37:34.623543687Z"
+  },
+  {
+    "insertId": "sdyd7j096p2gunra",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "faithful": false,
+      "fallback_used": true,
+      "final_evidence_sufficient": true,
+      "http_status": 200,
+      "initial_evidence_sufficient": true,
+      "latency_ms": 5010.22,
+      "outcome": "unfaithful_answer",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": false
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T21:35:25.296829774Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T21:35:21.202341737Z"
+  },
+  {
+    "insertId": "4ohnhkxpuj7as0k5",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "fallback_used": true,
+      "final_evidence_sufficient": false,
+      "http_status": 200,
+      "initial_evidence_sufficient": false,
+      "latency_ms": 2520.84,
+      "outcome": "insufficient_evidence",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": true
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T21:35:00.303789290Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T21:34:56.998194758Z"
+  },
+  {
+    "insertId": "igd2q4lt2oszo1d4",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "fallback_used": true,
+      "final_evidence_sufficient": false,
+      "http_status": 200,
+      "initial_evidence_sufficient": false,
+      "latency_ms": 2235.98,
+      "outcome": "insufficient_evidence",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": true
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T21:34:25.299278975Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T21:34:23.174481286Z"
+  },
+  {
+    "insertId": "by6bg5oak98x08eu",
+    "jsonPayload": {
+      "event": "rag_quality",
+      "fallback_used": true,
+      "final_evidence_sufficient": false,
+      "http_status": 200,
+      "initial_evidence_sufficient": false,
+      "latency_ms": 3629.4,
+      "outcome": "insufficient_evidence",
+      "record_summary_returned": true,
+      "requested_top_k": 3,
+      "retry_performed": true
+    },
+    "labels": {
+      "compute.googleapis.com/resource_name": "gk3-pawguide-cluster-nap-1ipckj9x-700aeb74-rpwt",
+      "k8s-pod/app": "backend",
+      "k8s-pod/pod-template-hash": "668f87866f",
+      "k8s-pod/topology_kubernetes_io/region": "us-east1",
+      "k8s-pod/topology_kubernetes_io/zone": "us-east1-c",
+      "logging.gke.io/top_level_controller_name": "backend",
+      "logging.gke.io/top_level_controller_type": "Deployment"
+    },
+    "logName": "projects/new-acp-workspace/logs/stdout",
+    "receiveTimestamp": "2026-12-13T21:32:05.309061901Z",
+    "resource": {
+      "labels": {
+        "cluster_name": "pawguide-cluster",
+        "container_name": "backend",
+        "location": "us-east1",
+        "namespace_name": "pawguide",
+        "pod_name": "backend-668f87866f-fklf5",
+        "project_id": "new-acp-workspace"
+      },
+      "type": "k8s_container"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-12-13T21:32:01.581218807Z"
+  }
+]

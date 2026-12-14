@@ -1124,6 +1124,32 @@ Supporting evidence:
 - [Scaling down](evidence/ms5/scaling-down.txt)
 - [Persistence during scaling](evidence/ms5/scaling-persistence-test.txt)
 
+### GKE logging and monitoring
+
+The existing RAG observability infrastructure was migrated from Cloud Run to GKE. GKE system and workload logging are enabled, and structured `rag_quality` events are collected by Google Cloud Logging.
+
+All 13 log-based metrics were updated to support both Cloud Run and GKE, while the eight Cloud Monitoring dashboard charts were updated to monitor GKE backend traffic specifically.
+
+The monitoring setup scripts support repeatable configuration updates, including dynamic retrieval of the dashboard etag to prevent conflicting updates.
+
+Production verification confirmed structured logging, successful RAG responses, retrieval retries, safe fallbacks, deterministic record summaries, and live dashboard data.
+
+To reproduce the monitoring configuration:
+
+```bash
+bash scripts/setup-monitoring.sh
+bash scripts/setup-dashboard.sh
+```
+
+Supporting evidence:
+
+- [GKE logging configuration](evidence/ms5/gke-logging-config.txt)
+- [Structured production logs](evidence/ms5/gke-rag-quality-cloud-logging.json)
+- [Log-based metrics](evidence/ms5/gke-monitoring-metrics.json)
+- [Dashboard configuration](evidence/ms5/gke-monitoring-dashboard.json)
+- [Monitoring dashboard — Part 1](evidence/ms5/gke-monitoring-dashboard1.png)
+- [Monitoring dashboard — Part 2](evidence/ms5/gke-monitoring-dashboard2.png)
+
 ### Kubernetes operational runbook
 
 Authorized project operators can connect to the existing cluster:

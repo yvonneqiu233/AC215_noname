@@ -5,17 +5,27 @@ set -euo pipefail
 
 # Google Cloud project configuration.
 PROJECT="new-acp-workspace"
-SERVICE="pawguide-backend"
 
 # Restrict all metrics to structured RAG quality events
 # emitted by the PawGuide backend service.
-BASE_FILTER="resource.type=\"cloud_run_revision\"
-AND resource.labels.service_name=\"$SERVICE\"
-AND jsonPayload.event=\"rag_quality\""
+BASE_FILTER='(
+  (
+    resource.type="cloud_run_revision"
+    AND resource.labels.service_name="pawguide-backend"
+  )
+  OR
+  (
+    resource.type="k8s_container"
+    AND resource.labels.cluster_name="pawguide-cluster"
+    AND resource.labels.namespace_name="pawguide"
+    AND resource.labels.container_name="backend"
+  )
+)
+AND jsonPayload.event="rag_quality"'
 
 
 create_metric() {
-    # Create a metric only if it does not already exist.
+    # Create or update a metric using the current configuration.
     # This allows the setup script to be run repeatedly.
     local name="$1"
     local description="$2"
@@ -31,7 +41,11 @@ create_metric() {
         --project "$PROJECT" \
         >/dev/null 2>&1; then
 
-        echo "Metric already exists: $name"
+        echo "Updating metric: $name"
+        gcloud logging metrics update "$name" \
+            --project "$PROJECT" \
+            --description="$description" \
+            --log-filter="$filter"
 
     else
 
