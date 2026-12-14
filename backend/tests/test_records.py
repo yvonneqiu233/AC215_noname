@@ -1,4 +1,6 @@
 
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -375,3 +377,44 @@ def test_database_transaction_rollback(client):
         ).fetchone()[0]
 
     assert count == 0
+
+
+def test_delete_removes_only_selected_record_and_photo(client, monkeypatch, tmp_path):
+    import storage
+
+    monkeypatch.setattr(storage, "IMAGE_DIR", tmp_path / "images")
+    payload = {"puppy_id": "mochi", "observation_date": "2026-12-02"}
+    first, second = [client.post("/records", json=payload).json()["record_id"] for _ in range(2)]
+    with database.db_connection() as conn:
+        conn.execute("INSERT INTO checkin_images (record_id, image_filename, analysis_status) VALUES (?, ?, ?)",
+                     (first, "sample.png", "not_analyzed"))
+    storage.save_image("sample.png", b"sample")
+    url = f"/puppies/mochi/records/{first}"
+    assert client.delete(f"/puppies/other/records/{first}").status_code == 404
+    # Make SQLite reject the transaction at commit, after the DELETE statements.
+    with database.db_connection() as conn:
+        conn.execute("CREATE TABLE commit_guard (record_id INTEGER REFERENCES checkins(id) DEFERRABLE INITIALLY DEFERRED)")
+        conn.execute("INSERT INTO commit_guard VALUES (?)", (first,))
+    with pytest.raises(sqlite3.IntegrityError):
+        client.delete(url)
+    assert client.get(f"/records/{first}/image").content == b"sample"
+    with database.db_connection() as conn:
+        assert conn.execute("SELECT count(*) FROM pending_image_deletions").fetchone()[0] == 0
+        conn.execute("DELETE FROM commit_guard")
+
+    with monkeypatch.context() as m:
+        def unavailable(filename):
+            raise OSError("storage unavailable")
+        m.setattr(main, "delete_image", unavailable)
+        assert client.delete(url).status_code == 204
+    assert client.get(f"/records/{first}/image").status_code == 404
+    assert (storage.IMAGE_DIR / "sample.png").exists()
+    with database.db_connection() as conn:
+        assert conn.execute("SELECT image_filename FROM pending_image_deletions").fetchone()[0] == "sample.png"
+    main.retry_photo_deletions()
+    with database.db_connection() as conn:
+        assert conn.execute("SELECT count(*) FROM pending_image_deletions").fetchone()[0] == 0
+    assert client.delete(url).status_code == 404
+    assert not (storage.IMAGE_DIR / "sample.png").exists()
+    assert [r["id"] for r in client.get("/records/mochi").json()["records"]] == [second]
+    assert client.delete(f"/puppies/mochi/records/{second}").status_code == 204

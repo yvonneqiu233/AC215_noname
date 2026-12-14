@@ -133,12 +133,14 @@ def initialize_database():
     """
 
     with db_connection() as conn:
-        if DATABASE_BACKEND == "sqlite":
-            conn.execute(checkins_sql)
-            conn.execute(images_sql)
-        else:
-            conn.execute(text(checkins_sql))
-            conn.execute(text(images_sql))
+        execute_sql(conn, checkins_sql)
+        execute_sql(conn, images_sql)
+        execute_sql(conn, """
+            CREATE TABLE IF NOT EXISTS pending_image_deletions (
+                image_filename TEXT PRIMARY KEY
+            )
+        """)
+
 
 def execute_sql(conn, statement, params=None):
     """Execute SQL using either SQLite or PostgreSQL."""
