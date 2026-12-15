@@ -729,8 +729,12 @@ with ask_page:
     question = st.text_area(
         "Ask PawGuide",
         key=question_key,
-        placeholder="What should I monitor if my puppy has diarrhea?",
-        height=120
+        placeholder=(
+            "What stool consistency did I record for Mochi on December 8? "
+            "Separately, what are two common causes of diarrhea in dogs according to the veterinary handbook? "
+            "Please cite Mochi’s check-ins for the first answer and the handbook for the second."
+        ),
+        height=200
     )
 
     if st.button("Ask PawGuide", type="primary"):
