@@ -467,3 +467,8 @@ calculations.
 These tests verify computation, API propagation and UI behavior,
 not clinical correctness. Production personalized-answer behavior
 requires a separate live smoke test.
+### Login-free journals
+
+Frontend component tests exercise the first visit, personal check-in controls, profile switching, the profile-specific assistant example and read-only demo navigation. Backend tests verify that creating or deleting a demo record, attaching an image and replacing Mochi’s avatar each return 403. The demo assistant’s date window ends on the last sample check-in.
+
+For browser acceptance, open the site in a fresh browser profile, explore Mochi, then choose **Add my puppy** and enter a name. Save a check-in, reload and verify that the same journal and record return. Switch to Mochi and check that the personal record and write controls disappear. Switch back using **Your journals** and delete the test check-in. A fresh browser profile should show the welcome screen.

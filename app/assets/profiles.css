@@ -1,0 +1,17 @@
+.picker {font:inherit;color:#20392f}
+[hidden] {display:none!important}
+nav {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+button,select,input {font:inherit;color:inherit;border:1px solid #9aafa0;border-radius:.7rem;background:#fffdf8;padding:.55rem .85rem;min-height:44px;box-sizing:border-box}
+button,select,summary {cursor:pointer}
+button:hover {background:#e8eee3}
+.add,button[type=submit] {background:#365b43;color:white;border-color:#365b43}
+.add:hover,button[type=submit]:hover {background:#294938}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:3px solid #98723e;outline-offset:2px}
+form {margin-top:.7rem;padding:1.15rem;max-width:32rem;border-radius:1rem;border:1px solid #cdd8cb;background:#fffdf8}
+form label {display:grid;gap:.3rem;font-weight:600}
+form input {width:100%;font-weight:400}
+form p,.notice {font-size:.9rem}
+details {margin:.6rem 0 1rem}
+details label {margin-top:.55rem}
+.switch {display:flex;align-items:center;gap:.4rem}
+@media(max-width:500px){nav, .switch {gap:.4rem}.switch select{max-width:12rem}}

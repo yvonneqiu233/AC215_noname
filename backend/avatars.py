@@ -7,6 +7,7 @@ from fastapi import APIRouter, File, HTTPException, Path, UploadFile
 from fastapi.responses import Response
 from PIL import Image, ImageOps
 
+from demo import require_writable_journal
 from storage import get_image, save_image
 
 router = APIRouter()
@@ -30,6 +31,7 @@ def get_avatar(puppy_id: PuppyID):
 
 @router.put("/puppies/{puppy_id}/avatar", status_code=204)
 def replace_avatar(puppy_id: PuppyID, file: Annotated[UploadFile, File()]):
+    require_writable_journal(puppy_id)
     raw = file.file.read(MAX_UPLOAD + 1)
     if len(raw) > MAX_UPLOAD:
         raise HTTPException(413, "Choose a photo smaller than 5 MiB.")

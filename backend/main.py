@@ -34,6 +34,7 @@ from database import (
     fetch_one,
     initialize_database,
 )
+from demo import require_writable_journal
 from faithfulness_guard import evaluate_faithfulness
 from health_context import (
     citation_errors,
@@ -146,6 +147,7 @@ def health():
 @app.post("/records", status_code=201)
 def create_record(record: CheckIn):
     """Save an observation and return its record ID."""
+    require_writable_journal(record.puppy_id)
 
     with db_connection() as conn:
         row = fetch_one(
@@ -243,6 +245,7 @@ def get_records(puppy_id: str):
 @app.delete("/puppies/{puppy_id}/records/{record_id}", status_code=204)
 def delete_checkin(puppy_id: str, record_id: int):
     """Delete one check-in and its optional photograph."""
+    require_writable_journal(puppy_id)
     params = {"puppy_id": puppy_id, "record_id": record_id}
     with db_connection() as conn:
         # Serialize attachment changes before reading the file name.
@@ -820,7 +823,7 @@ def upload_record_image(
     with db_connection() as conn:
         checkin = fetch_one(
             conn,
-            "SELECT id FROM checkins WHERE id = :record_id",
+            "SELECT puppy_id FROM checkins WHERE id = :record_id",
             {"record_id": record_id},
         )
 
@@ -837,6 +840,7 @@ def upload_record_image(
     if checkin is None:
         raise HTTPException(404, "Check-in not found")
 
+    require_writable_journal(checkin["puppy_id"])
     if existing is not None:
         raise HTTPException(
             409,

@@ -68,3 +68,7 @@
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {display:none;}
   .st-key-day_actions {flex-direction:column;align-items:flex-start;}
 }
+
+.journal-initial {display:grid;place-items:center;flex:none;border-radius:50%;
+  width:clamp(64px,8vw,96px);aspect-ratio:1;background:#eff1dc;color:#35543e;
+  font:500 2.5rem Georgia,serif;}
