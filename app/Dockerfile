@@ -13,7 +13,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 # Copy Streamlit application
-COPY main.py ./
+COPY main.py puppy_profiles.py ./
 COPY assets/ ./assets/
 COPY .streamlit/ ./.streamlit/
 

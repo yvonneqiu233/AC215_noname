@@ -157,11 +157,17 @@ def compute_record_changes(records: list[dict]) -> dict:
 
 def load_health_context(puppy_id: str, today: date | None = None) -> dict:
     """Select at most 14 latest check-ins in an inclusive 30-calendar-day window."""
-    from database import db_connection, fetch_all
+    from database import db_connection, fetch_all, fetch_one
+    from demo import DEMO_PUPPY_ID
 
-    today = today or date.today()
-    start = today - timedelta(days=WINDOW_DAYS - 1)
     with db_connection() as conn:
+        if today is None and puppy_id == DEMO_PUPPY_ID:
+            latest = fetch_one(conn, "SELECT MAX(observation_date) AS day FROM checkins WHERE puppy_id = :id",
+                               {"id": puppy_id})
+            if latest["day"]:
+                today = date.fromisoformat(str(latest["day"]))
+        today = today or date.today()
+        start = today - timedelta(days=WINDOW_DAYS - 1)
         rows = fetch_all(conn, """
             SELECT c.id, c.observation_date, c.age_weeks, c.weight_kg,
                    c.appetite, c.activity, c.stool_consistency, c.notes,

@@ -10,7 +10,7 @@ The application separates the user interface, record management, image inference
 
 ## 2. User interface and user flows
 
-The MS5 frontend has two tabs. **Journal** combines check-ins, dated history and daily weight trends. **Ask PawGuide** uses the selected puppy’s records to answer questions. **Puppy profile** lets the owner switch puppies or replace the profile photo. The four MS2 mockups below document the earlier design.
+The MS5 frontend has two tabs. **Journal** combines check-ins, dated history and daily weight trends. **Ask PawGuide** uses the selected puppy’s records to answer questions. **Explore Mochi’s journal** opens the existing read-only sample. **Add my puppy** creates a browser-remembered profile with a random 128-bit ID. **Your journals** switches the active profile and **Puppy profile** lets the owner upload a photo. The backend returns 403 for attempts to add or delete sample check-ins, attach a sample record photo, or update the sample avatar. The four MS2 mockups below document the earlier design.
 
 | MS2 tab | Purpose | Historical mockup |
 |---|---|---|

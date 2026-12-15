@@ -7,10 +7,13 @@ responses. No backend server or cloud credentials are required.
 
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 import requests
+
+import puppy_profiles
 from streamlit.testing.v1 import AppTest
 
 APP_FILE = Path(__file__).resolve().parents[1] / "main.py"
@@ -49,6 +52,12 @@ def api(monkeypatch):
             ],
         },
     }
+
+    state["profile"] = ("personal_puppy", "Maple")
+    def browser_picker(**kwargs):
+        selected = state["profile"]
+        return SimpleNamespace(profile={"id": selected[0], "name": selected[1]} if selected else None)
+    monkeypatch.setattr(puppy_profiles, "_picker", browser_picker)
 
     def fake_get(url, **kwargs):
         if url == f"{API_URL}/health":
@@ -141,6 +150,8 @@ def ask_question(at, question):
 
 
 def save_checkin(at):
+    if any(b.label == "Add first check-in" for b in at.button):
+        widget(at.button, "Add first check-in").click().run()
     widget(
         at.button,
         "Save Check-in",
@@ -155,7 +166,7 @@ def save_checkin(at):
 def sample_record():
     return {
         "id": 101,
-        "puppy_id": "puppy_001",
+        "puppy_id": "personal_puppy",
         "observation_date": date.today().isoformat(),
         "age_weeks": 12,
         "weight_kg": 4.5,
@@ -216,7 +227,7 @@ def test_empty_health_history(api):
     )
 
     api["get"].assert_any_call(
-        f"{API_URL}/records/puppy_001",
+        f"{API_URL}/records/personal_puppy",
         timeout=10,
     )
 
@@ -253,7 +264,7 @@ def test_default_checkin_payload(api):
     api["post"].assert_called_once_with(
         f"{API_URL}/records",
         json={
-            "puppy_id": "puppy_001",
+            "puppy_id": "personal_puppy",
             "observation_date": date.today().isoformat(),
             "age_weeks": 12,
             "weight_kg": None,
@@ -320,7 +331,7 @@ def test_custom_checkin_payload(api):
     api["post"].assert_called_once_with(
         f"{API_URL}/records",
         json={
-            "puppy_id": "puppy_001",
+            "puppy_id": "personal_puppy",
             "observation_date": "2026-11-27",
             "age_weeks": 16,
             "weight_kg": 5.2,
@@ -478,7 +489,7 @@ def test_assistant_request_contract(api):
         json={
             "question": "What causes puppy diarrhea?",
             "top_k": 3,
-            "puppy_id": "puppy_001",
+            "puppy_id": "personal_puppy",
         },
         timeout=120,
     )
@@ -589,7 +600,8 @@ def test_assistant_invalid_response(api, payload):
 
 def test_assistant_uses_selected_puppy(api):
     at = run_app()
-    widget(at.text_input, "Puppy ID").set_value("puppy_two").run()
+    api["profile"] = ("puppy_two", "Birch")
+    at.run()
     ask_question(at, "How has appetite changed?")
     assert api["post"].call_args.kwargs["json"]["puppy_id"] == "puppy_two"
 
@@ -603,7 +615,7 @@ def test_record_fallback_is_identified_as_partial_answer(api):
 @pytest.mark.parametrize("has_records", [True, False])
 def test_assistant_displays_health_context(api, has_records):
     api["answer"]["health_context"] = {
-        "puppy_id": "puppy_001", "window_start": "2026-11-01",
+        "puppy_id": "personal_puppy", "window_start": "2026-11-01",
         "window_end": "2026-11-30", "record_count": int(has_records),
         "has_more_records": has_records,
         "records": [{"id": 17, "observation_date": "2026-11-30",
@@ -651,7 +663,7 @@ def test_assistant_displays_deterministic_changes(
     api, pattern, delta, expected
 ):
     api["answer"]["health_context"] = {
-        "puppy_id": "puppy_001",
+        "puppy_id": "personal_puppy",
         "window_start": "2026-11-01",
         "window_end": "2026-11-30",
         "record_count": 2,
@@ -701,6 +713,7 @@ def test_upload_displays_appearance_without_probability(api):
         }}),
     ]
     at = run_app()
+    widget(at.button, "Add first check-in").click().run()
     widget(at.file_uploader, "Upload stool photograph (optional)").set_value(("sample.jpg", b"test image", "image/jpeg"))
     save_checkin(at)
     assert contains(at.markdown, "Your observation")
@@ -734,7 +747,8 @@ def test_avatar_upload_targets_selected_puppy(api, monkeypatch):
     put = Mock(return_value=make_response({}))
     monkeypatch.setattr(requests, "put", put)
     at = run_app()
-    widget(at.text_input, "Puppy ID").set_value("snowball").run()
+    api["profile"] = ("snowball", "Snowball")
+    at.run()
     photo = (APP_FILE.parent / "assets" / "puppy-avatar.webp").read_bytes()
     widget(at.file_uploader, "Change profile photo").set_value(("puppy.webp", photo, "image/webp"))
     widget(at.button, "Save photo").click().run()
@@ -765,7 +779,7 @@ def test_history_opens_older_day_outside_week_and_trend_window(api, sample_recor
     old = (date.today() - timedelta(days=40)).isoformat()
     api["records"] = [{**sample_record, "observation_date": old}]
     at = run_app()
-    at.button(key=f"{location}_puppy_001_{old}").click().run()
+    at.button(key=f"{location}_personal_puppy_{old}").click().run()
     assert not at.exception
     assert at.radio[0].value is None
     assert contains(at.markdown, "Eating well")
@@ -780,7 +794,7 @@ def test_trend_question_is_prefilled_without_sending(api, sample_record):
     widget(at.button, "Ask about these changes").click().run()
     assert not at.exception
     assert at.session_state["journal_navigation"] == "Ask PawGuide"
-    assert "Mochi" in widget(at.text_area, "Ask PawGuide").value
+    assert "Maple" in widget(at.text_area, "Ask PawGuide").value
     api["post"].assert_not_called()
 
 
@@ -792,7 +806,7 @@ def test_history_navigation_from_ask(api, sample_record, location):
     widget(at.button, "Ask about these changes").click().run()
     assert at.session_state["journal_navigation"] == "Ask PawGuide"
     assert contains(at.sidebar.header, "History")
-    at.button(key=f"{location}_puppy_001_{earlier}").click().run()
+    at.button(key=f"{location}_personal_puppy_{earlier}").click().run()
     assert not at.exception
     assert at.session_state["journal_navigation"] == "Journal"
     assert at.radio[0].value == earlier
@@ -824,6 +838,31 @@ def test_delete_requires_confirmation_and_refreshes_journal(api, sample_record, 
     delete.assert_not_called()
     widget(at.button, "Delete check-in").click().run()
     widget(at.button, "Delete permanently").click().run()
-    delete.assert_called_once_with(f"{API_URL}/puppies/puppy_001/records/{sample_record['id']}", timeout=15)
+    delete.assert_called_once_with(f"{API_URL}/puppies/personal_puppy/records/{sample_record['id']}", timeout=15)
     assert not at.exception
     assert not any(button.label == "Delete check-in" for button in at.button)
+
+def test_welcome_waits_for_a_journal(api):
+    api["profile"] = None
+    at = run_app()
+    assert not at.tabs
+    api["get"].assert_not_called()
+    api["post"].assert_not_called()
+
+
+def test_demo_is_read_only_and_opens_latest_record(api, sample_record):
+    api["profile"] = ("puppy_001", "Mochi")
+    api["records"] = [{**sample_record, "puppy_id": "puppy_001", "observation_date": "2026-12-08"}]
+    at = run_app()
+    assert contains(at.header, "December 08, 2026")
+    assert contains(at.markdown, "Eating well")
+    assert not at.file_uploader
+    assert not any(b.label.startswith(("Add", "Save", "Delete")) for b in at.button)
+    assert "Mochi on December 8" in widget(at.text_area, "Ask PawGuide").proto.placeholder
+    ask_question(at, "What did Mochi record?")
+    assert api["post"].call_args.kwargs["json"]["puppy_id"] == "puppy_001"
+    api["profile"] = ("personal_puppy", "Maple")
+    api["records"] = []
+    at.run()
+    assert any(b.label == "Add first check-in" for b in at.button)
+    assert "Mochi" not in widget(at.text_area, "Ask PawGuide").proto.placeholder

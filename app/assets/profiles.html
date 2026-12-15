@@ -1,0 +1,17 @@
+<div class="picker">
+  <nav aria-label="Puppy journals">
+    <button class="sample" type="button">Explore Mochi’s journal</button>
+    <label class="switch" hidden>Your journals <select aria-label="Your journals"></select></label>
+    <button class="add" type="button" aria-expanded="false">Add my puppy</button>
+  </nav>
+  <form hidden>
+    <label>Puppy name <input name="name" required maxlength="60" autocomplete="off" placeholder="e.g. Maple"></label>
+    <p>Your browser remembers this journal. Return here on the same device to add check-ins and photos.</p>
+    <details><summary>Already have a puppy ID?</summary>
+      <label>Existing puppy ID <input name="existing" maxlength="64" pattern="[A-Za-z0-9_\-]{1,64}" autocomplete="off"></label>
+    </details>
+    <button type="submit">Open my journal</button>
+    <button type="button" class="cancel">Cancel</button>
+  </form>
+  <p class="notice" role="status" hidden></p>
+</div>

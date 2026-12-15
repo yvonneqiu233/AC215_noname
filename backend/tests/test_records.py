@@ -418,3 +418,22 @@ def test_delete_removes_only_selected_record_and_photo(client, monkeypatch, tmp_
     assert not (storage.IMAGE_DIR / "sample.png").exists()
     assert [r["id"] for r in client.get("/records/mochi").json()["records"]] == [second]
     assert client.delete(f"/puppies/mochi/records/{second}").status_code == 204
+
+
+def test_shared_demo_protects_records_images_and_avatar(client):
+    payload = {"puppy_id": "puppy_001", "observation_date": "2026-12-08"}
+    with database.db_connection() as conn:
+        row = database.fetch_one(conn, """
+            INSERT INTO checkins (puppy_id, observation_date)
+            VALUES (:puppy_id, :observation_date) RETURNING id
+        """, payload)
+    record_id = row["id"]
+    assert client.post("/records", json=payload).status_code == 403
+    assert client.delete(f"/puppies/puppy_001/records/{record_id}").status_code == 403
+    photo = {"file": ("sample.jpg", b"sample", "image/jpeg")}
+    assert client.post(f"/records/{record_id}/image", files=photo).status_code == 403
+    assert client.put("/puppies/puppy_001/avatar", files=photo).status_code == 403
+    assert [r["id"] for r in client.get("/records/puppy_001").json()["records"]] == [record_id]
+    context = main.load_health_context("puppy_001")
+    assert context["window_end"] == "2026-12-08"
+    assert context["records"][0]["id"] == record_id

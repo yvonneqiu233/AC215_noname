@@ -27,7 +27,9 @@ This is an educational prototype without application-level user authentication o
 
 ## Using the care journal
 
-The following workflow has been verified locally on `milestone5`.
+Choose **Explore Mochi’s journal** for a read-only example with saved check-ins and a question that draws on both Mochi’s records and the veterinary handbook. The sample opens on its most recent recorded day.
+
+Choose **Add my puppy**, enter a name and select **Open my journal**. Select **Add first check-in** to start, or **Puppy profile** to add a photo. This browser remembers the journal selection and name in site storage. Clearing site data or changing browsers removes that shortcut. To reconnect an existing journal, expand **Already have a puppy ID?** and enter its ID. You can find your journal ID under **Puppy profile**. Profiles on a shared browser are available to anyone using it.
 
 - In **Journal**, select a day from the week strip or use **Choose date** to backfill an older day. A dot marks days with saved check-ins. New check-ins use the selected date.
 - Open a record to review it. The latest entry for that day opens by default. Select **View stool photo** to load its photograph. The weight chart shows the last recorded weight for each day with a measurement.
@@ -51,8 +53,7 @@ measurements, and saved Vision classification labels/probabilities. It uses up t
 14 check-ins in the last 30 calendar days. Original photographs are not sent to
 the LLM. Answers can cite owner records as `[Record ID]` and veterinary passages
 as `[1]`, `[2]`; expand **Health records used** to inspect the supplied context.
-Switch the puppy ID in **Puppy profile** to use that puppy’s records. Display names remain
-session-only; IDs do not provide access control.
+Use **Your journals** to switch the record context. The sample uses the 30 days ending on Mochi’s latest check-in. Personal journals use the current date. Journal IDs identify records in this login-free prototype and do not authenticate owners.
 
 Before LLM generation, the backend deterministically computes recorded weight differences, categorical changes in appetite, activity and stool consistency, observation gaps, and agreement between owner-reported stool consistency and Vision classifications.
 

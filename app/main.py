@@ -2,13 +2,11 @@
 
 All persistent reads and writes go through the backend API. Streamlit reruns
 this script on interaction; forms and submit buttons gate the write requests.
-The interface selects a puppy by ID; display names are session-only.
-This is a prototype without user accounts or record-level access control.
+The browser remembers personal journals. The shared Mochi journal is read-only.
 """
 import base64
 import logging
 import os
-import re
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
@@ -17,6 +15,8 @@ import pandas as pd
 import requests
 import streamlit as st
 
+from puppy_profiles import DEMO_ID, selected_profile
+
 logger = logging.getLogger(__name__)
 
 # Compose supplies the backend's service name; localhost supports native runs.
@@ -24,10 +24,6 @@ API_URL = os.getenv(
     "PAWGUIDE_API_URL",
     "http://localhost:8000"
 )
-
-# Default profile preserves access to the original demo history.
-DEMO_PUPPY_ID = "puppy_001"
-DEMO_PUPPY_NAME = "Mochi"
 
 st.set_page_config(
     page_title="PawGuide",
@@ -108,43 +104,53 @@ def show_photo_result(label):
     st.caption("The model describes the appearance in the photo. A photo alone cannot establish a diagnosis.")
 
 
-with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
-    st.html('<div class="paw-brand"><span aria-hidden="true">✿</span>PawGuide</div>')
+st.html('<div class="paw-brand"><span aria-hidden="true">✿</span>PawGuide</div>')
+intro = st.empty()
+profile = selected_profile()
+if profile is None:
+    sample_photo = base64.b64encode((ASSETS / "puppy-avatar.webp").read_bytes()).decode("ascii")
+    intro.html(f'<section class="journal-cover"><div><h1>Your puppy’s care journal</h1>'
+               '<p>Explore Mochi’s sample journal or start one for your own puppy.</p></div>'
+               f'<img alt="Mochi" src="data:image/webp;base64,{sample_photo}"></section>')
+    st.stop()
+
+puppy_id, puppy_name = profile
+is_demo = puppy_id == DEMO_ID
+if st.session_state.get("active_journal") != puppy_id:
+    st.session_state.pop("pending_checkin_delete", None)
+    st.session_state["journal_navigation"] = "Journal"
+    st.session_state["active_journal"] = puppy_id
+
+avatar_url = f"{API_URL}/puppies/{puppy_id}/avatar"
+if not is_demo:
     with st.popover("Puppy profile", icon=":material/manage_accounts:"):
-        puppy_id = st.text_input(
-            "Puppy ID", value=DEMO_PUPPY_ID, key="profile_puppy_id",
-            help="Use the same ID to return to this history, or enter another puppy’s ID."
-        ).strip()
-        puppy_name = st.text_input(
-            "Display name", value=DEMO_PUPPY_NAME, key="profile_puppy_name",
-            help="Saved for this session."
-        ).strip()
-        valid_id = bool(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", puppy_id))
-        if valid_id:
-            avatar_url = f"{API_URL}/puppies/{puppy_id}/avatar"
-            with st.form(f"avatar_{puppy_id}", clear_on_submit=True):
-                uploaded_avatar = st.file_uploader(
-                    "Change profile photo", type=["jpg", "jpeg", "png", "webp"],
-                    max_upload_size=5, key=f"avatar_upload_{puppy_id}",
-                )
-                save_avatar = st.form_submit_button("Save photo")
-            if save_avatar:
-                if uploaded_avatar is None:
-                    st.info("Choose a photo first.")
-                else:
-                    try:
-                        saved_avatar = requests.put(
-                            avatar_url,
-                            files={"file": (uploaded_avatar.name, uploaded_avatar.getvalue(), uploaded_avatar.type)},
-                            timeout=20,
-                        )
-                        saved_avatar.raise_for_status()
-                        st.success("Profile photo saved.")
-                    except requests.RequestException as exc:
-                        if exc.response is not None and exc.response.status_code in (413, 422):
-                            st.error("Choose a readable JPG, PNG or WebP under 5 MiB and 25 megapixels.")
-                        else:
-                            st.error("Could not save the profile photo. Please try again.")
+        with st.form(f"avatar_{puppy_id}", clear_on_submit=True):
+            uploaded_avatar = st.file_uploader(
+                "Change profile photo", type=["jpg", "jpeg", "png", "webp"],
+                max_upload_size=5, key=f"avatar_upload_{puppy_id}",
+            )
+            save_avatar = st.form_submit_button("Save photo")
+        if save_avatar:
+            if uploaded_avatar is None:
+                st.info("Choose a photo first.")
+            else:
+                try:
+                    saved_avatar = requests.put(
+                        avatar_url,
+                        files={"file": (uploaded_avatar.name, uploaded_avatar.getvalue(), uploaded_avatar.type)},
+                        timeout=20,
+                    )
+                    saved_avatar.raise_for_status()
+                    st.success("Profile photo saved.")
+                except requests.RequestException as exc:
+                    if exc.response is not None and exc.response.status_code in (413, 422):
+                        st.error("Choose a readable JPG, PNG or WebP under 5 MiB and 25 megapixels.")
+                    else:
+                        st.error("Could not save the profile photo. Please try again.")
+
+        with st.expander("Journal ID"):
+            st.code(puppy_id, language=None)
+            st.caption("Save this ID to reopen your journal in another browser.")
 
         try:
             response = requests.get(
@@ -157,26 +163,26 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
             st.error("Backend disconnected")
 
 
-avatar = ASSETS / "puppy-avatar.webp"
-portrait_bytes = avatar.read_bytes()
-if valid_id:
-    try:
-        saved_photo = requests.get(avatar_url, timeout=5)
-        if saved_photo.status_code != 404:
-            saved_photo.raise_for_status()
-            portrait_bytes = saved_photo.content
-    except requests.RequestException:
-        st.caption("Saved profile photo unavailable. Showing the default photo.")
-photo = base64.b64encode(portrait_bytes).decode("ascii")
+portrait_bytes = (ASSETS / "puppy-avatar.webp").read_bytes() if is_demo else None
+try:
+    saved_photo = requests.get(avatar_url, timeout=5)
+    if saved_photo.status_code != 404:
+        saved_photo.raise_for_status()
+        portrait_bytes = saved_photo.content
+except requests.RequestException:
+    st.caption("Saved profile photo unavailable.")
+if portrait_bytes:
+    photo = base64.b64encode(portrait_bytes).decode("ascii")
+    portrait = f'<img alt="Puppy profile photo" src="data:image/webp;base64,{photo}">'
+else:
+    portrait = f'<span class="journal-initial" aria-hidden="true">{escape(puppy_name[0].upper())}</span>'
 
-# IDs are used in URL paths, so accept only safe, unambiguous characters.
-if not valid_id:
-    st.error("Puppy ID must contain 1–64 letters, numbers, underscores or hyphens.")
-    st.stop()
-
-puppy_name = puppy_name or puppy_id
-
+records = get_health_records(puppy_id)
 today = date.today()
+if not records.empty:
+    records = records.sort_values(["observation_date", "id"], ascending=False)
+    if is_demo:
+        today = date.fromisoformat(str(records.iloc[0]["observation_date"]))
 week = [(today - timedelta(days=offset)).isoformat() for offset in range(6, -1, -1)]
 selected_key = f"journal_day_{puppy_id}"
 week_key = f"journal_week_{puppy_id}"
@@ -531,6 +537,8 @@ def show_entries(entries):
                     "to this check-in."
                 )
 
+            if is_demo:
+                continue
             target = (puppy_id, int(record["id"]))
             if st.button("Delete check-in", key=f"delete_{puppy_id}_{record['id']}", icon=":material/delete:"):
                 st.session_state["pending_checkin_delete"] = target
@@ -554,9 +562,6 @@ def browse_history(records, location):
                           on_click=select_day, args=(day,))
 
 
-records = get_health_records(puppy_id)
-if not records.empty:
-    records = records.sort_values(["observation_date", "id"], ascending=False)
 selected = st.session_state.get(selected_key, week[-1])
 cover = st.empty()
 history_menu = st.container(key="mobile_history")
@@ -567,7 +572,7 @@ with journal:
         day_heading = st.empty()
         add_action = st.empty()
     entries = records if records.empty else records[records["observation_date"] == selected]
-    show_form = st.session_state.get(edit_key, entries.empty and selected == week[-1])
+    show_form = not is_demo and st.session_state.get(edit_key, False)
     saved_day = daily_form(selected) if show_form else None
     if saved_day:
         selected = saved_day
@@ -585,8 +590,10 @@ with journal:
             show_entries(entries)
         elif not records.attrs.get("unavailable"):
             st.caption(f"{date.fromisoformat(selected):%b %d} · No check-ins recorded.")
-    if not show_form or saved_day:
+    if not is_demo and (not show_form or saved_day):
         label = "Add another check-in" if not entries.empty else f"Add check-in for {date.fromisoformat(selected):%b %d}"
+        if records.empty and not records.attrs.get("unavailable") and selected == week[-1]:
+            label = "Add first check-in"
         add_action.button(label, type="primary", on_click=st.session_state.update, args=({edit_key: True},))
     with week_panel:
         logged = set(records["observation_date"]) if not records.empty else set()
@@ -701,12 +708,14 @@ else:
     last_day = date.fromisoformat(str(records["observation_date"].max()))
     journal_status = ("Today’s check-in is saved." if last_day == today else
                       f"Last check-in · {last_day:%b %d, %Y}")
+if is_demo:
+    journal_status = "Read-only sample · " + (f"Check-ins through {today:%b %d, %Y}" if not records.empty else journal_status)
 with cover:
     st.html(f"""
       <section class="journal-cover">
         <div><time datetime="{today.isoformat()}">{today:%A, %B %d}</time>
         <h1>{escape(puppy_name)}’s care journal</h1><p>{journal_status}</p></div>
-        <img alt="Puppy profile photo" src="data:image/webp;base64,{photo}">
+        {portrait}
       </section>
     """)
 # Keep history in the same position across both pages.
@@ -733,6 +742,7 @@ with ask_page:
             "What stool consistency did I record for Mochi on December 8? "
             "Separately, what are two common causes of diarrhea in dogs according to the veterinary handbook? "
             "Please cite Mochi’s check-ins for the first answer and the handbook for the second."
+            if is_demo else "According to the veterinary handbook, what are two common causes of diarrhea in dogs?"
         ),
         height=200
     )
