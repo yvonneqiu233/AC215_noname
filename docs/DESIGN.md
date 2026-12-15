@@ -1,6 +1,6 @@
 # PawGuide — Application Design Document
 
-**Milestone 4 | AC215 | November 2026**
+**AC215 | Updated for Milestone 5, December 2026**
 
 ## 1. Application overview
 
@@ -10,7 +10,26 @@ The application separates the user interface, record management, image inference
 
 ## 2. User interface and user flows
 
-The MS5 frontend has two tabs. **Journal** combines check-ins, dated history and daily weight trends. **Ask PawGuide** uses the selected puppy’s records to answer questions. **Explore Mochi’s journal** opens the existing read-only sample. **Add my puppy** creates a browser-remembered profile with a random 128-bit ID. **Your journals** switches the active profile and **Puppy profile** lets the owner upload a photo. The backend returns 403 for attempts to add or delete sample check-ins, attach a sample record photo, or update the sample avatar. The four MS2 mockups below document the earlier design.
+On a first visit, **Explore Mochi’s journal** opens the shared sample. Visitors can read its check-ins, expand a stool photo, review daily weight trends and use **Ask PawGuide**. **Add my puppy** opens a personal journal with an automatically generated ID. A returning visitor resumes the last selected journal in the same browser.
+
+```mermaid
+flowchart TD
+    U["Open PawGuide"] --> S{"Saved selection in this browser?"}
+    S -->|Yes| J["Open selected journal"]
+    S -->|No| W["Welcome"]
+    W --> M["Explore Mochi’s journal"]
+    W --> P["Add my puppy"]
+    P --> N["Enter name to create or reopen journal"]
+    M --> J
+    N --> J
+    J --> R["Browse dated records and photos"]
+    J --> A["Ask PawGuide using selected records"]
+    J -->|Personal journal only| E["Add or delete check-ins or change avatar"]
+```
+
+**Your journals** switches between saved personal profiles. **Puppy profile** shows the journal ID and lets the owner replace the avatar. After clearing site data or switching browsers, a visitor can reopen the original records by supplying the existing ID and a display name.
+
+The four MS2 mockups below document the original interface. The current UI groups these workflows under **Journal** and **Ask PawGuide**.
 
 | MS2 tab | Purpose | Historical mockup |
 |---|---|---|
@@ -19,27 +38,12 @@ The MS5 frontend has two tabs. **Journal** combines check-ins, dated history and
 | Health History | Review saved observations, images and classifications | [Tab 3](../evidence/wireframe%3Amockup/PawGuideMS2_tab3.pdf) |
 | PawGuide Assistant | Ask veterinary questions and review answers and supporting passages | [Tab 4](../evidence/wireframe%3Amockup/PawGuideMS2_tab4.pdf) |
 
-```mermaid
-flowchart TD
-    U["Open PawGuide"] --> T{"Choose tab"}
-    T --> J["Journal"]
-    T --> A["Ask PawGuide"]
-    J --> S["Select a date or browse history"]
-    S --> C["Add a check-in"]
-    S --> R["Open a saved check-in"]
-    R --> P["View stool photo"]
-    R --> D{"Delete this check-in?"}
-    D -->|Keep| R
-    D -->|Confirm| S
-    A --> Q["Ask a puppy-care question"]
-    Q --> E["Read the answer and sources"]
-```
-
 ## 3. Solution architecture
 
 ```mermaid
 flowchart TD
-    U[Pet owner] --> UI[Streamlit frontend]
+    U["Visitor’s browser"] --> UI["Streamlit frontend"]
+    U --> LS[("Browser localStorage: journal IDs, names and selection")]
     UI --> B[FastAPI backend]
     B --> DB[database.py]
     B --> FS[storage.py]
@@ -53,6 +57,8 @@ flowchart TD
     R --> C[(ChromaDB veterinary collection)]
     V --> M[ResNet18 checkpoint]
 ```
+
+The journal picker generates new IDs from 16 random bytes and stores each ID, its display name and the active selection in browser localStorage. Creating a profile requires no backend registration. Saving the first check-in writes a record through FastAPI. Avatars use the backend image store.
 
 The backend owns records and coordinates model services. The RAG API performs vector retrieval but does not generate answers. The Vision API performs image inference but does not persist user photographs. Gemini performs evidence assessment, answer generation and faithfulness assessment through backend modules. The frontend communicates with the backend rather than directly accessing model services or storage.
 
@@ -158,7 +164,7 @@ Federation, Artifact Registry and namespace-scoped Kubernetes RBAC.
 
 ```mermaid
 flowchart TD
-    A[Push to main] --> B[Four component CI workflows]
+    A["App change on main or manual run on main"] --> B[Four component CI workflows]
     B --> C[System integration tests]
     C --> D[Training input fingerprint]
     D --> E{Approved checkpoint exists?}
@@ -305,7 +311,8 @@ sequenceDiagram
     F->>B: POST /ask (question, top_k, puppy_id)
 
     opt Puppy ID supplied
-        B->>D: Load recent health records
+        B->>D: Load bounded check-ins for the selected journal
+        Note over B,D: Personal window ends today. Sample window ends on Mochi’s latest check-in.
         D-->>B: Records and image predictions
         B->>B: Compute deterministic observed_changes
         Note over B: Weight differences, category comparisons and date gaps
@@ -418,7 +425,9 @@ sequenceDiagram
     alt Invalid request
         B-->>F: 422 Validation error
         F-->>U: Display validation message
-    else Valid request
+    else Read-only sample
+        B-->>F: 403 Sample journal is read-only
+    else Personal check-in
         B->>D: Insert check-in
         D-->>B: Record ID
         B-->>F: 201 Created, record_id
@@ -427,7 +436,9 @@ sequenceDiagram
             F->>B: POST /records/{record_id}/image
             B->>D: Verify record and absence of image
 
-            alt Missing record or duplicate image
+            alt Record belongs to Mochi
+                B-->>F: 403 Sample journal is read-only
+            else Missing record or duplicate image
                 B-->>F: 404 Not found or 409 Conflict
             else Invalid image size or empty image
                 B-->>F: 413 Too large or 422 Invalid image
@@ -511,7 +522,7 @@ sequenceDiagram
 
 ### 6.4 Delete a check-in
 
-The owner confirms the selected date and record number in Journal. The backend locks the matching check-in, removes the record and its image metadata, and queues its unique photo filename in the same database transaction. A failed commit preserves the record and photo. After commit, the record disappears from history and the backend attempts file removal. A storage failure leaves the filename in `pending_image_deletions`. Each running backend periodically retries pending deletions. Removing a missing file is safe if a previous attempt already removed it.
+Personal journals offer deletion after the owner confirms the selected date and record number. The sample hides this control, and the backend rejects a delete request targeting its ID with 403 before looking up a record. The backend locks the matching check-in, removes the record and its image metadata, and queues its unique photo filename in the same database transaction. A failed commit preserves the record and photo. After commit, the record disappears from history and the backend attempts file removal. A storage failure leaves the filename in `pending_image_deletions`. Each running backend periodically retries pending deletions. Removing a missing file is safe if a previous attempt already removed it.
 
 ## 7. API contracts
 
@@ -532,11 +543,11 @@ FastAPI exposes interactive OpenAPI documentation at `/docs` for each API. The f
 | PUT `/puppies/{puppy_id}/avatar` | Puppy ID and multipart `file` | 204 after saving a 256 × 256 WebP portrait |
 | POST `/ask` | `question`, optional `top_k` and `puppy_id` | 200: `question`, `answer`, `passages`, `retrieval_evaluation`; `faithfulness_evaluation` when evaluated |
 
-Example check-in request:
+Example check-in for a personal journal (substitute your journal ID):
 
 ```json
 {
-  "puppy_id": "puppy_001",
+  "puppy_id": "dog_0123456789abcdef0123456789abcdef",
   "observation_date": "2026-11-29",
   "age_weeks": 12,
   "weight_kg": 4.5,
@@ -549,10 +560,14 @@ Example check-in request:
 
 `puppy_id` must be nonempty and `observation_date` must be a valid date. Age and weight are optional; if supplied, age must be at least 1 week and weight must be positive. Appetite, activity and stool consistency default to `Unknown`; notes default to an empty string.
 
-Example assistant request:
+Example assistant request for the read-only sample:
 
 ```json
-{"question": "What should I monitor if my puppy has diarrhea?", "top_k": 3}
+{
+  "question": "What stool consistency did I record for Mochi on December 8? Separately, what are two common causes of diarrhea in dogs according to the veterinary handbook? Please cite Mochi’s check-ins for the first answer and the handbook for the second.",
+  "top_k": 3,
+  "puppy_id": "puppy_001"
+}
 ```
 
 The retrieval evaluation contains `evidence_sufficient`, `retry_performed` and an `evaluations` list. Each evaluated round contains `round`, `top_k` (actual returned passage count), `relevance_scores`, `evidence_sufficient` and `reason`. Faithfulness evaluation contains `faithful`, `unsupported_claims` and `reason`. Early fallback responses omit the faithfulness evaluation when generation was not attempted.
@@ -579,9 +594,10 @@ The configured ResNet18 model predicts one of four stool categories: `Diarrhoea`
 
 | Status | Meaning in this application |
 |---|---|
-| 404 | Missing check-in or saved image |
+| 403 | Write to the shared sample (create/delete check-in, attach record photo, or replace avatar) |
+| 404 | Missing or mismatched check-in, record photo or custom avatar |
 | 409 | Duplicate image attachment |
-| 413 | Image exceeds 10 MiB |
+| 413 | Stool photo exceeds 10 MiB or avatar exceeds 5 MiB |
 | 422 | Invalid request, empty image or unsupported/invalid image |
 | 502 | Malformed upstream response; linked-image endpoint also maps upstream HTTP failures here |
 | 503 | Model-service communication/authentication failure or unavailable Gemini stage |
@@ -594,6 +610,8 @@ A RAG quality fallback is a valid HTTP 200 response, not a service outage. Image
 | Path | Responsibility |
 |---|---|
 | `app/main.py` | Streamlit interface and backend HTTP calls |
+| `app/puppy_profiles.py`, `app/assets/profiles.js` | Browser journal selection, storage and validation of the active profile |
+| `backend/demo.py`, `backend/avatars.py` | Shared sample write protection and avatar storage endpoints |
 | `backend/main.py` | API routes, validation, service orchestration and quality logging |
 | `backend/database.py` | SQLite/PostgreSQL schema, connections, transactions and SQL helpers |
 | `backend/storage.py` | Local filesystem/GCS image operations |
@@ -673,8 +691,9 @@ the prototype still has no user accounts or record-level access control.
 
 `health_context.py` queries existing check-ins and their linked image metadata
 using the selected ID. It selects the latest 14 records within the inclusive
-30-calendar-day window ending on the backend's current date, excludes future
-dates, and presents those records in chronological order. Notes are capped at
+30-calendar-day window and presents them in chronological order. For personal
+journals the window ends on the backend’s current date. For Mochi it ends on
+the sample’s latest check-in, so its documented example stays reproducible as time passes. Notes are capped at
 1,000 characters per record with a truncation flag. The response includes
 `health_context` with the window, count, limit, additional-record flag, and the
 actual bounded records supplied to Gemini. No history produces an empty context;

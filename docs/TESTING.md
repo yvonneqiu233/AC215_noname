@@ -37,6 +37,14 @@ Backend tests isolate external HTTP and LLM dependencies. The storage implementa
 
 RAG API tests use controlled encoder and ChromaDB dependencies to test retrieval logic without requiring the full veterinary index. Vision tests include synthetic checkpoints and controlled training/cloud dependencies; they do not require retraining the production model. Frontend tests use Streamlit AppTest and mocked HTTP responses rather than a browser automation framework.
 
+### Login-free journals
+
+The Streamlit component tests supply a simulated browser selection and mock backend HTTP. They exercise the first visit, personal check-in controls, profile switching, the profile-specific assistant example and read-only demo navigation. Backend tests verify that creating or deleting a demo record, attaching an image and replacing Mochi’s avatar each return 403. The demo assistant’s date window ends on the last sample check-in.
+
+On December 14, 2026, the local frontend suite passed 50 tests with 92.12% line coverage and the backend suite passed 214 with 93.52%. A local browser run verified creation, saving a check-in, refresh, switching and deletion. On GKE, the new-visitor page, creation form, read-only Mochi history and restoration of the selected sample after refresh were verified in the deployed UI. [PR #8](https://github.com/yvonneqiu233/AC215_noname/pull/8) · [GKE deployment](https://github.com/yvonneqiu233/AC215_noname/actions/runs/49432546749)
+
+To repeat the browser check, open the site in a fresh browser profile, explore Mochi, then choose **Add my puppy** and enter a name. Save a check-in, reload and verify that the same journal and record return. Switch to Mochi and check that the personal record and write controls disappear. Switch back using **Your journals** and delete the test check-in. A fresh browser profile should show the welcome screen.
+
 ### Journal record deletion
 
 Local Journal verification on December 14, 2026 used Python 3.13 and the same 70% coverage thresholds as the component workflows.
@@ -309,11 +317,11 @@ The results above are based on recorded terminal output, separate from automated
 
 Detailed workflow configurations and automated test source files are available in the repository. Runtime logging and monitoring evidence are linked in [DESIGN.md](DESIGN.md).
 
-- [Successful ML retraining and CD workflow](evidence/ms5/MS5_ML_CD_workflow_success.png)
-- [Final Kubernetes deployments](evidence/ms5/MS5_final_deployments.txt)
-- [Final running Pods](evidence/ms5/MS5_final_pods.txt)
-- [Final deployed image versions](evidence/ms5/MS5_final_images.txt)
-- [Final public health check](evidence/ms5/MS5_final_public_health.txt)
+- [Successful ML retraining and CD workflow](../evidence/ms5/MS5_ML_CD_workflow_success.png)
+- [Final Kubernetes deployments](../evidence/ms5/MS5_final_deployments.txt)
+- [Final running Pods](../evidence/ms5/MS5_final_pods.txt)
+- [Final deployed image versions](../evidence/ms5/MS5_final_images.txt)
+- [Final public health check](../evidence/ms5/MS5_final_public_health.txt)
 
 ## Personalized check-in context tests
 
@@ -467,8 +475,3 @@ calculations.
 These tests verify computation, API propagation and UI behavior,
 not clinical correctness. Production personalized-answer behavior
 requires a separate live smoke test.
-### Login-free journals
-
-Frontend component tests exercise the first visit, personal check-in controls, profile switching, the profile-specific assistant example and read-only demo navigation. Backend tests verify that creating or deleting a demo record, attaching an image and replacing Mochi’s avatar each return 403. The demo assistant’s date window ends on the last sample check-in.
-
-For browser acceptance, open the site in a fresh browser profile, explore Mochi, then choose **Add my puppy** and enter a name. Save a check-in, reload and verify that the same journal and record return. Switch to Mochi and check that the personal record and write controls disappear. Switch back using **Your journals** and delete the test check-in. A fresh browser profile should show the welcome screen.
