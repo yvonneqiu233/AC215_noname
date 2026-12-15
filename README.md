@@ -29,17 +29,17 @@ This is an educational prototype without application-level user authentication o
 
 Choose **Explore Mochi’s journal** for a read-only example with saved check-ins and a question that draws on both Mochi’s records and the veterinary handbook. The sample opens on its most recent recorded day.
 
-Choose **Add my puppy**, enter a name and select **Open my journal**. Select **Add first check-in** to start, or **Puppy profile** to add a photo. This browser remembers the journal selection and name in site storage. Clearing site data or changing browsers removes that shortcut. To reconnect an existing journal, expand **Already have a puppy ID?** and enter its ID. You can find your journal ID under **Puppy profile**. Profiles on a shared browser are available to anyone using it.
+Choose **Add my puppy**, enter a name and select **Open my journal**. Select **Add first check-in** to start, or **Puppy profile** to add a photo. This browser remembers the journal selection and name in site storage. Clearing site data or changing browsers removes that shortcut. To reconnect an existing journal, choose **Add my puppy**, enter a display name, expand **Already have a puppy ID?**, and enter the saved ID. You can find your journal ID under **Puppy profile**. Profiles on a shared browser are available to anyone using it.
 
 - In **Journal**, select a day from the week strip or use **Choose date** to backfill an older day. A dot marks days with saved check-ins. New check-ins use the selected date.
 - Open a record to review it. The latest entry for that day opens by default. Select **View stool photo** to load its photograph. The weight chart shows the last recorded weight for each day with a measurement.
-- To remove one entry, select **Delete check-in** in that record. Check the date and record number in the confirmation, then choose **Keep check-in** to cancel or **Delete permanently** to remove the record and its attached photo. Other check-ins on the same day remain in the journal.
+- To remove one entry from a personal journal, select **Delete check-in** in that record. Check the date and record number in the confirmation, then choose **Keep check-in** to cancel or **Delete permanently** to remove the record and its attached photo. Other check-ins on the same day remain in the journal.
 
 [Local deletion acceptance tests](docs/TESTING.md#journal-record-deletion)
 
 ## MS5 Vision model release
 
-The `Deploy to GKE` workflow runs the four component suites and system integration tests on a push to `main`. After they pass, it looks up an approved checkpoint for the committed training inputs. The first run for a new input combination prepares the DVC image snapshot with the reviewed group assignments, builds a digest-pinned training image, then submits the existing ResNet-18 trainer as a Vertex AI CustomJob. Changes to `data/vision/raw-v1.dvc`, the group mapping, training code, dependencies or release policy produce a new input fingerprint. Update the group CSV alongside new images to keep related images in one split. App-only updates reuse the approved checkpoint. A manual run on `main` follows the same rules.
+The `Deploy to GKE` workflow runs the four component suites and system integration tests on application changes pushed to `main`. Changes confined to Markdown, `docs/` or `evidence/` skip deployment. After the tests pass, it looks up an approved checkpoint for the committed training inputs. The first run for a new input combination prepares the DVC image snapshot with the reviewed group assignments, builds a digest-pinned training image, then submits the existing ResNet-18 trainer as a Vertex AI CustomJob. Changes to `data/vision/raw-v1.dvc`, the group mapping, training code, dependencies or release policy produce a new input fingerprint. Update the group CSV alongside new images to keep related images in one split. App-only updates reuse the approved checkpoint. A manual run on `main` follows the same rules.
 
 A candidate needs **validation macro-F1 ≥ 0.75**. Macro-F1 gives each of the four classes equal weight. The floor allows a modest margin below the reference model's validation result of 0.7836. Test macro-F1 is reported separately. The gate checks the run status, candidate version, data manifest and checkpoint bytes. A failed check stops the workflow before application images are built or deployed. The approval JSON records the version, GCS checkpoint URI, SHA-256, dataset identity and score. The build verifies the downloaded checkpoint hash again. After GKE rollout, a request to `/predict` must return the approved version, checksum and dataset identity. The workflow saves the response for inspection. A failed post-rollout check marks the deployment run failed and requires operator review.
 
@@ -52,7 +52,7 @@ The Assistant includes the selected puppy's recent check-ins: owner-entered text
 measurements, and saved Vision classification labels/probabilities. It uses up to
 14 check-ins in the last 30 calendar days. Original photographs are not sent to
 the LLM. Answers can cite owner records as `[Record ID]` and veterinary passages
-as `[1]`, `[2]`; expand **Health records used** to inspect the supplied context.
+as `[1]`, `[2]`; expand **View N check-ins** below the answer to inspect the supplied records.
 Use **Your journals** to switch the record context. The sample uses the 30 days ending on Mochi’s latest check-in. Personal journals use the current date. Journal IDs identify records in this login-free prototype and do not authenticate owners.
 
 Before LLM generation, the backend deterministically computes recorded weight differences, categorical changes in appetite, activity and stool consistency, observation gaps, and agreement between owner-reported stool consistency and Vision classifications.
@@ -182,8 +182,12 @@ RAG and Vision APIs. The current endpoints are:
 | `POST` | `/records/{record_id}/image` | Validate, classify, and save one stool photograph associated with a record |
 | `GET` | `/records/{record_id}/image` | Serve the stored photograph when the user opens it |
 | `DELETE` | `/puppies/{puppy_id}/records/{record_id}` | Remove the specified check-in and its attached photograph. Returns 204 on success or 404 if the record does not belong to that puppy or no longer exists |
+| `GET` | `/puppies/{puppy_id}/avatar` | Return the saved WebP portrait, or 404 when none has been uploaded |
+| `PUT` | `/puppies/{puppy_id}/avatar` | Replace the personal journal’s portrait with an uploaded JPG, PNG or WebP |
 | `POST` | `/vision/predict` | Forward an image to the Vision API without saving a check-in |
 | `POST` | `/ask` | Retrieve evidence, evaluate sufficiency, generate and validate an answer or return a safe fallback |
+
+The backend returns 403 for attempts to add or delete a Mochi check-in, attach a photo to one of Mochi’s records, or replace Mochi’s avatar. Sample history, saved photos and Ask PawGuide remain available.
 
 The backend selects storage through `database.py` and `storage.py`. It uses Python's built-in **SQLite** database at
 `backend/runtime/pawguide.db` when run locally, or `/app/runtime/pawguide.db`
@@ -1217,7 +1221,7 @@ The cluster, database, storage buckets, service identities, and secrets must alr
 
 ### Current limitations
 
-- The public prototype uses HTTP and identifies records by puppy ID. Anyone using the same ID can view its check-ins and, once Journal deletion is deployed, remove them. Use synthetic demo data.
+- The public prototype uses HTTP and identifies records by puppy ID. Anyone with a personal journal’s ID can reopen it, view, add or delete its check-ins, or replace its avatar. Mochi’s public sample is read-only. Use synthetic demo data.
 - Veterinary answers and Vision classifications are not clinically validated.
 - LLM-based relevance and faithfulness checks reduce unsupported answers but do not guarantee medical correctness.
 - Deterministic health comparisons describe recorded observations rather than continuous symptom duration or clinical progression.
